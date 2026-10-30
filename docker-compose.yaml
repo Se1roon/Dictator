@@ -1,0 +1,27 @@
+name: dictator
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/dictator
+    depends_on:
+      - php
+    networks:
+      - dictator-network
+
+  php:
+    build: 
+      context: .
+      dockerfile: docker/php/Dockerfile
+    volumes:
+      - .:/dictator
+    networks:
+      - dictator-network
+
+networks:
+  dictator-network:
