@@ -1,0 +1,329 @@
+/* ==========================================================================
+   Auth pages (login / register)
+   ========================================================================== 
+*/
+
+:root {
+    --color-primary: #0a7d5a;
+    --color-primary-hover: #086a4c;
+    --color-primary-ring: rgba(10, 125, 90, 0.18);
+
+    --color-text: #15262a;
+    --color-text-muted: #5f6b6e;
+    --color-text-subtle: #8a9497;
+
+    --color-border: #d9dee0;
+    --color-border-hover: #bfc7ca;
+    --color-bg: #ffffff;
+
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --radius: 4px;
+}
+
+/* ---- Base ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-text);
+    background: var(--color-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* ---- Layout -------------------------------------------------------------- */
+
+.auth {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: 40px 64px;
+}
+
+.auth__topbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.auth__topbar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+}
+
+.auth__topbar-link img {
+    width: 12px;
+    height: 12px;
+}
+
+.auth__main {
+    display: grid;
+    place-items: center;
+    padding-block: 48px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+}
+
+/* ---- Heading ------------------------------------------------------------- */
+
+.auth-card__eyebrow {
+    margin: 0 0 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+}
+
+.auth-card__title {
+    margin: 0 0 14px;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+}
+
+.auth-card__subtitle {
+    margin: 0 0 28px;
+    font-size: 15px;
+    color: var(--color-text-muted);
+}
+
+/* ---- Form ---------------------------------------------------------------- */
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form__label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.form__input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form__input::placeholder {
+    color: var(--color-text-subtle);
+}
+
+.form__input:hover {
+    border-color: var(--color-border-hover);
+}
+
+.form__input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-ring);
+}
+
+.form__hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+/* Password field with show/hide toggle */
+
+.form__password {
+    position: relative;
+}
+
+.form__password .form__input {
+    padding-right: 48px;
+}
+
+.form__toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+/* Icons are drawn in --color-text; dimmed to look muted until hovered. */
+.form__toggle img {
+    width: 18px;
+    height: 18px;
+    opacity: 0.7;
+    transition: opacity 0.15s ease;
+}
+
+.form__toggle:hover img {
+    opacity: 1;
+}
+
+.form__toggle .icon-eye {
+    display: none;
+}
+
+.form__toggle[aria-pressed="true"] .icon-eye {
+    display: block;
+}
+
+.form__toggle[aria-pressed="true"] .icon-eye-off {
+    display: none;
+}
+
+/* Checkbox row */
+
+.form__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 4px;
+}
+
+.form__check {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.form__checkbox {
+    appearance: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.form__checkbox:hover {
+    border-color: var(--color-border-hover);
+}
+
+.form__checkbox:checked {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 12px;
+}
+
+.form__link-strong {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Submit button */
+
+.button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 42px;
+    margin-top: 8px;
+    padding: 0 20px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--color-primary);
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.button:hover {
+    background: var(--color-primary-hover);
+}
+
+.button img {
+    width: 14px;
+    height: 14px;
+}
+
+/* ---- Responsive ---------------------------------------------------------- */
+
+@media (max-width: 600px) {
+    .auth {
+        padding: 24px 20px;
+    }
+
+    .auth__main {
+        place-items: start center;
+        padding-block: 40px 24px;
+    }
+
+    .auth-card__title {
+        font-size: 28px;
+    }
+
+    .form__row {
+        flex-wrap: wrap;
+    }
+}
