@@ -9,16 +9,25 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/auth.css">
+    <script src="/scripts/theme-toggle.js"></script>
     <script src="/scripts/password-toggle.js" defer></script>
 </head>
 <body>
     <div class="auth">
         <header class="auth__topbar">
-            <span>Already have an account?</span>
-            <a class="auth__topbar-link" href="/login">
-                Sign in
-                <img src="/assets/arrow-up-right.svg" alt="" width="12" height="12">
-            </a>
+            <button class="theme-toggle" type="button" data-theme-toggle
+                    aria-pressed="false" aria-label="Switch to dark theme" hidden>
+                <span class="icon icon--moon" aria-hidden="true"></span>
+                <span class="icon icon--sun" aria-hidden="true"></span>
+            </button>
+
+            <p class="auth__topbar-cta">
+                <span>Already have an account?</span>
+                <a class="auth__topbar-link" href="/login">
+                    Sign in
+                    <span class="icon icon--arrow-up-right" aria-hidden="true"></span>
+                </a>
+            </p>
         </header>
 
         <main class="auth__main">
@@ -48,8 +57,8 @@
                                    minlength="12" aria-describedby="password-hint" required>
                             <button class="form__toggle" type="button" data-password-toggle
                                     aria-controls="password" aria-pressed="false" aria-label="Show password">
-                                <img class="icon-eye-off" src="/assets/eye-off.svg" alt="" width="18" height="18">
-                                <img class="icon-eye" src="/assets/eye.svg" alt="" width="18" height="18">
+                                <span class="icon icon--eye-off" aria-hidden="true"></span>
+                                <span class="icon icon--eye" aria-hidden="true"></span>
                             </button>
                         </div>
                         <p class="form__hint" id="password-hint">At least 12 characters, including a number and a symbol.</p>
@@ -63,7 +72,7 @@
                     </div>
 
                     <button class="button" type="submit">
-                        <img src="/assets/arrow-right.svg" alt="" width="14" height="14">
+                        <span class="icon icon--arrow-right" aria-hidden="true"></span>
                         Create your account
                     </button>
                 </form>

@@ -3,10 +3,14 @@
    ========================================================================== 
 */
 
+/* Light theme (default): white / green */
 :root {
+    color-scheme: light;
+
     --color-primary: #0a7d5a;
     --color-primary-hover: #086a4c;
     --color-primary-ring: rgba(10, 125, 90, 0.18);
+    --color-on-primary: #ffffff;
 
     --color-text: #15262a;
     --color-text-muted: #5f6b6e;
@@ -16,10 +20,32 @@
     --color-border-hover: #bfc7ca;
     --color-bg: #ffffff;
 
+    --checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E");
+
     --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     --radius: 4px;
+}
+
+/* Dark theme: black / purple. Set by /scripts/theme-toggle.js. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-primary: #a78bfa;
+    --color-primary-hover: #c4b5fd;
+    --color-primary-ring: rgba(167, 139, 250, 0.28);
+    --color-on-primary: #120d1f;
+
+    --color-text: #ecebf2;
+    --color-text-muted: #a3a1b0;
+    --color-text-subtle: #6f6c7d;
+
+    --color-border: #2c2a35;
+    --color-border-hover: #423f4f;
+    --color-bg: #0b0a0f;
+
+    --checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23120d1f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E");
 }
 
 /* ---- Base ---------------------------------------------------------------- */
@@ -38,7 +64,29 @@ body {
     color: var(--color-text);
     background: var(--color-bg);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
+
+/* ---- Icons --------------------------------------------------------------- */
+
+/* SVG files are used as masks and filled with currentColor, so icons follow
+   the surrounding text colour (and therefore the theme). */
+.icon {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.icon--arrow-right    { --icon: url("/assets/arrow-right.svg"); }
+.icon--arrow-up-right { --icon: url("/assets/arrow-up-right.svg"); }
+.icon--eye            { --icon: url("/assets/eye.svg"); }
+.icon--eye-off        { --icon: url("/assets/eye-off.svg"); }
+.icon--moon           { --icon: url("/assets/moon.svg"); }
+.icon--sun            { --icon: url("/assets/sun.svg"); }
 
 a {
     color: var(--color-primary);
@@ -65,11 +113,19 @@ a:hover {
 
 .auth__topbar {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 16px;
     font-size: 13px;
     color: var(--color-text-muted);
+}
+
+.auth__topbar-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0 0 0 auto; /* stays right even if the theme toggle is hidden */
 }
 
 .auth__topbar-link {
@@ -79,9 +135,44 @@ a:hover {
     font-weight: 600;
 }
 
-.auth__topbar-link img {
+.auth__topbar-link .icon {
     width: 12px;
     height: 12px;
+}
+
+/* Theme toggle: moon in light mode, sun in dark mode. */
+
+.theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+    color: var(--color-primary);
+    border-color: var(--color-border-hover);
+}
+
+.theme-toggle .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.theme-toggle .icon--sun,
+.theme-toggle[aria-pressed="true"] .icon--moon {
+    display: none;
+}
+
+.theme-toggle[aria-pressed="true"] .icon--sun {
+    display: block;
 }
 
 .auth__main {
@@ -195,33 +286,32 @@ a:hover {
     width: 32px;
     height: 32px;
     padding: 0;
+    color: var(--color-text-muted);
     background: none;
     border: 0;
     border-radius: var(--radius);
     cursor: pointer;
+    transition: color 0.15s ease;
 }
 
-/* Icons are drawn in --color-text; dimmed to look muted until hovered. */
-.form__toggle img {
+.form__toggle:hover {
+    color: var(--color-text);
+}
+
+.form__toggle .icon {
     width: 18px;
     height: 18px;
-    opacity: 0.7;
-    transition: opacity 0.15s ease;
 }
 
-.form__toggle:hover img {
-    opacity: 1;
-}
-
-.form__toggle .icon-eye {
+.form__toggle .icon--eye {
     display: none;
 }
 
-.form__toggle[aria-pressed="true"] .icon-eye {
+.form__toggle[aria-pressed="true"] .icon--eye {
     display: block;
 }
 
-.form__toggle[aria-pressed="true"] .icon-eye-off {
+.form__toggle[aria-pressed="true"] .icon--eye-off {
     display: none;
 }
 
@@ -264,7 +354,7 @@ a:hover {
 .form__checkbox:checked {
     background-color: var(--color-primary);
     border-color: var(--color-primary);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E");
+    background-image: var(--checkmark);
     background-position: center;
     background-repeat: no-repeat;
     background-size: 12px;
@@ -290,7 +380,7 @@ a:hover {
     font: inherit;
     font-size: 14px;
     font-weight: 600;
-    color: #ffffff;
+    color: var(--color-on-primary);
     background: var(--color-primary);
     border: 0;
     border-radius: var(--radius);
@@ -302,7 +392,7 @@ a:hover {
     background: var(--color-primary-hover);
 }
 
-.button img {
+.button .icon {
     width: 14px;
     height: 14px;
 }
