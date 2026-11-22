@@ -10,6 +10,6 @@ final class ErrorController extends AppController
     {
         $this->render('notFound', [
             'pageTitle' => 'Dictator | Error'
-        ]);
+        ], 404);
     }
 }

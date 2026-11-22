@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/src/core/Session.php';
 require_once dirname(__DIR__) . '/src/controllers/ErrorController.php';
 require_once dirname(__DIR__) . '/src/controllers/AuthController.php';
 require_once dirname(__DIR__) . '/Routing.php';
+
+Session::start();
 
 $routing = new Routing();
 
@@ -17,7 +20,6 @@ $routeFound = $routing->dispatch(
 );
 
 if (!$routeFound) {
-    http_response_code(404);
     (new ErrorController())->notFound();
 }
 ?>
