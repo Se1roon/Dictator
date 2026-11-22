@@ -9,7 +9,7 @@ abstract class AppController
 {
     protected function render(string $template, array $variables = [], int $status = 200): void
     {
-        $templatePath = dirname(__DIR__, 2) . '/public/views/' . $template . '.html.php';
+        $templatePath = dirname(__DIR__) . '/views/' . $template . '.html.php';
 
         if (!is_file($templatePath))
             throw new \RuntimeException('View not found: ' . $template);
