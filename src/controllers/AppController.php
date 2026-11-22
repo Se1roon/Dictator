@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/core/Csrf.php';
 require_once dirname(__DIR__) . '/core/Flash.php';
+require_once dirname(__DIR__) . '/core/helpers.php';
 
 abstract class AppController
 {
@@ -28,5 +29,20 @@ abstract class AppController
     {
         header('Location: ' . $path, true, $status);
         exit;
+    }
+
+    /**
+     * Reads a POST field as a string. Missing fields and arrays (e.g. name[]=x) become ''.
+     */
+    protected function postString(string $key): string
+    {
+        $value = $_POST[$key] ?? '';
+
+        return is_string($value) ? $value : '';
+    }
+
+    protected function hasValidCsrfToken(): bool
+    {
+        return Csrf::isValid($_POST[Csrf::FIELD_NAME] ?? null);
     }
 };
