@@ -19,6 +19,16 @@ final class UserRepository
         $this->db = $db ?? Database::connection();
     }
 
+    public function findById(int $id): ?User
+    {
+        $statement = $this->db->prepare('SELECT ' . self::COLUMNS . ' FROM users WHERE id = :id');
+        $statement->execute(['id' => $id]);
+
+        $row = $statement->fetch();
+
+        return $row === false ? null : User::fromRow($row);
+    }
+
     /**
      * Finds a user by email, ignoring letter case.
      */
@@ -65,5 +75,11 @@ final class UserRepository
     {
         $statement = $this->db->prepare('UPDATE users SET last_login_at = now() WHERE id = :id');
         $statement->execute(['id' => $id]);
+    }
+
+    public function updatePasswordHash(int $id, string $passwordHash): void
+    {
+        $statement = $this->db->prepare('UPDATE users SET password_hash = :password_hash WHERE id = :id');
+        $statement->execute(['id' => $id, 'password_hash' => $passwordHash]);
     }
 }

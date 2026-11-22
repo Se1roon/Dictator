@@ -31,6 +31,14 @@ final class Csrf
         );
     }
 
+    /**
+     * Discards the current token; the next token() call creates a new one.
+     */
+    public static function reset(): void
+    {
+        unset($_SESSION[self::SESSION_KEY]);
+    }
+
     public static function isValid(mixed $token): bool
     {
         $expected = $_SESSION[self::SESSION_KEY] ?? null;
