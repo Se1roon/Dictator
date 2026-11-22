@@ -35,6 +35,12 @@ docker compose down -v
 docker compose up -d
 ```
 
+Nowy skrypt SQL można też dograć do istniejącej bazy bez utraty danych (przykład dla `02-remember-tokens.sql`):
+
+```bash
+docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/02-remember-tokens.sql'
+```
+
 ## Struktura projektu
 
 Krótki opis najważniejszych katalogów.
