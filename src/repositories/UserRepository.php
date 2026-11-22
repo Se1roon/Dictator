@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/core/Database.php';
+require_once dirname(__DIR__) . '/models/User.php';
+require_once dirname(__DIR__) . '/exceptions/EmailAlreadyTakenException.php';
+
+final class UserRepository
+{
+    private const COLUMNS = 'id, name, email, password_hash, created_at, updated_at, last_login_at';
+
+    private const UNIQUE_VIOLATION = '23505'; ## ? Postgres SQLSTATE code
+
+    private readonly PDO $db;
+
+    public function __construct(?PDO $db = null)
+    {
+        $this->db = $db ?? Database::connection();
+    }
+
+    /**
+     * Finds a user by email, ignoring letter case.
+     */
+    public function findByEmail(string $email): ?User
+    {
+        $statement = $this->db->prepare(
+            'SELECT ' . self::COLUMNS . ' FROM users WHERE lower(email) = lower(:email)'
+        );
+        $statement->execute(['email' => $email]);
+
+        $row = $statement->fetch();
+
+        return $row === false ? null : User::fromRow($row);
+    }
+
+    /**
+     * @throws EmailAlreadyTakenException when another account uses this email.
+     */
+    public function create(string $name, string $email, string $passwordHash): User
+    {
+        $statement = $this->db->prepare(
+            'INSERT INTO users (name, email, password_hash)
+             VALUES (:name, :email, :password_hash)
+             RETURNING ' . self::COLUMNS
+        );
+
+        try {
+            $statement->execute([
+                'name' => $name,
+                'email' => $email,
+                'password_hash' => $passwordHash,
+            ]);
+        } catch (PDOException $exception) {
+            if ($exception->getCode() === self::UNIQUE_VIOLATION)
+                throw new EmailAlreadyTakenException($email, $exception);
+
+            throw $exception;
+        }
+
+        return User::fromRow($statement->fetch());
+    }
+
+    public function updateLastLogin(int $id): void
+    {
+        $statement = $this->db->prepare('UPDATE users SET last_login_at = now() WHERE id = :id');
+        $statement->execute(['id' => $id]);
+    }
+}

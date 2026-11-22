@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+final readonly class User
+{
+    public function __construct(
+        public int $id,
+        public string $name,
+        public string $email,
+        public string $passwordHash,
+        public DateTimeImmutable $createdAt,
+        public DateTimeImmutable $updatedAt,
+        public ?DateTimeImmutable $lastLoginAt,
+    ) {}
+
+    /**
+     * Builds a User from a row of the users table.
+     */
+    public static function fromRow(array $row): self
+    {
+        return new self(
+            id: (int) $row['id'],
+            name: $row['name'],
+            email: $row['email'],
+            passwordHash: $row['password_hash'],
+            createdAt: new DateTimeImmutable($row['created_at']),
+            updatedAt: new DateTimeImmutable($row['updated_at']),
+            lastLoginAt: $row['last_login_at'] !== null
+                ? new DateTimeImmutable($row['last_login_at'])
+                : null,
+        );
+    }
+}
