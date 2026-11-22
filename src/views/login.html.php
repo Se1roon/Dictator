@@ -36,6 +36,10 @@
                 <h1 class="auth-card__title">Back in control.</h1>
                 <p class="auth-card__subtitle">Sign in to keep an eye on what keeps you running.</p>
 
+                <?php if (!empty($success)): ?>
+                    <p class="alert alert--success" role="status"><?= e($success) ?></p>
+                <?php endif; ?>
+
                 <form class="form" action="/login" method="post">
                     <div class="form__field">
                         <label class="form__label" for="email">Email</label>

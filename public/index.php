@@ -13,6 +13,7 @@ $routing = new Routing();
 
 $routing->get('/login', AuthController::class, 'login');
 $routing->get('/register', AuthController::class, 'register');
+$routing->post('/register', AuthController::class, 'handleRegister');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],
