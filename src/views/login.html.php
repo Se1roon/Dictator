@@ -40,18 +40,27 @@
                     <p class="alert alert--success" role="status"><?= e($success) ?></p>
                 <?php endif; ?>
 
+                <?php if (isset($errors['form'])): ?>
+                    <p class="alert alert--error" id="login-error" role="alert"><?= e($errors['form']) ?></p>
+                <?php endif; ?>
+
                 <form class="form" action="/login" method="post">
+                    <?= Csrf::field() ?>
+
                     <div class="form__field">
                         <label class="form__label" for="email">Email</label>
                         <input class="form__input" type="email" id="email" name="email"
-                               placeholder="jamie@acme.io" autocomplete="email" required>
+                               value="<?= e($old['email'] ?? '') ?>"
+                               placeholder="jamie@acme.io" autocomplete="email" required
+                               <?php if (isset($errors['form'])): ?>aria-invalid="true" aria-describedby="login-error"<?php endif; ?>>
                     </div>
 
                     <div class="form__field">
                         <label class="form__label" for="password">Password</label>
                         <div class="form__password">
                             <input class="form__input" type="password" id="password" name="password"
-                                   placeholder="Enter your password" autocomplete="current-password" required>
+                                   placeholder="Enter your password" autocomplete="current-password" required
+                                   <?php if (isset($errors['form'])): ?>aria-invalid="true" aria-describedby="login-error"<?php endif; ?>>
                             <button class="form__toggle" type="button" data-password-toggle
                                     aria-controls="password" aria-pressed="false" aria-label="Show password">
                                 <span class="icon icon--eye-off" aria-hidden="true"></span>

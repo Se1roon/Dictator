@@ -146,6 +146,20 @@ a:hover {
     height: 12px;
 }
 
+/* A <button> that looks like a link, e.g. "Sign out" (a form button, since it must POST) */
+.link-button {
+    padding: 0;
+    font: inherit;
+    color: var(--color-primary);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.link-button:hover {
+    text-decoration: underline;
+}
+
 /* Theme toggle: moon in light mode, sun in dark mode. */
 
 .theme-toggle {

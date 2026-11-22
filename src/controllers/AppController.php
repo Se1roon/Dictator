@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/core/Csrf.php';
 require_once dirname(__DIR__) . '/core/Flash.php';
 require_once dirname(__DIR__) . '/core/helpers.php';
+require_once dirname(__DIR__) . '/core/Auth.php';
 
 abstract class AppController
 {
@@ -44,5 +45,22 @@ abstract class AppController
     protected function hasValidCsrfToken(): bool
     {
         return Csrf::isValid($_POST[Csrf::FIELD_NAME] ?? null);
+    }
+
+    /**
+     * For pages that need a signed-in user. Sends guests to the login page.
+     */
+    protected function requireAuth(): User
+    {
+        return Auth::user() ?? $this->redirect('/login');
+    }
+
+    /**
+     * For login/register. Sends signed-in users to their dashboard.
+     */
+    protected function requireGuest(): void
+    {
+        if (Auth::check())
+            $this->redirect('/dashboard');
     }
 };

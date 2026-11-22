@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/src/core/Session.php';
 require_once dirname(__DIR__) . '/src/controllers/ErrorController.php';
 require_once dirname(__DIR__) . '/src/controllers/AuthController.php';
+require_once dirname(__DIR__) . '/src/controllers/DashboardController.php';
 require_once dirname(__DIR__) . '/Routing.php';
 
 Session::start();
@@ -12,8 +13,13 @@ Session::start();
 $routing = new Routing();
 
 $routing->get('/login', AuthController::class, 'login');
+$routing->post('/login', AuthController::class, 'handleLogin');
+$routing->post('/logout', AuthController::class, 'logout');
 $routing->get('/register', AuthController::class, 'register');
 $routing->post('/register', AuthController::class, 'handleRegister');
+
+$routing->get('/', DashboardController::class, 'index');
+$routing->get('/dashboard', DashboardController::class, 'index');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],

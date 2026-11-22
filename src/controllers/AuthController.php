@@ -15,19 +15,69 @@ final class AuthController extends AppController
 
     public function login(): void
     {
-        $this->render('login', [
-            'pageTitle' => 'Dictator | Login',
-            'success' => Flash::pull('success'),
-        ]);
+        $this->requireGuest();
+        $this->renderLoginForm(success: Flash::pull('success'));
+    }
+
+    public function handleLogin(): void
+    {
+        $this->requireGuest();
+
+        $email = trim($this->postString('email'));
+        $password = $this->postString('password');
+        $old = ['email' => $email];
+
+        if (!$this->hasValidCsrfToken()) {
+            $this->renderLoginForm(['form' => 'Your session has expired. Please sign in again.'], $old, 403);
+            return;
+        }
+
+        if ($email === '' || $password === '') {
+            $this->renderLoginForm(['form' => 'Enter your email and password.'], $old, 422);
+            return;
+        }
+
+        $users = new UserRepository();
+        ## ? Over-long passwords can't belong to anyone (registration caps them), so skip the lookup
+        $user = mb_strlen($password) <= self::PASSWORD_MAX_LENGTH ? $users->findByEmail($email) : null;
+
+        ## ? Same message for an unknown email and a wrong password, so nobody can probe which emails exist
+        if (!Password::verify($password, $user?->passwordHash)) {
+            $this->renderLoginForm(['form' => 'Incorrect email or password.'], $old, 422);
+            return;
+        }
+
+        if (Password::needsRehash($user->passwordHash))
+            $users->updatePasswordHash($user->id, Password::hash($password));
+
+        $users->updateLastLogin($user->id);
+        Auth::login($user);
+
+        $this->redirect('/dashboard');
+    }
+
+    public function logout(): void
+    {
+        ## ? Without a valid token another site could sign the user out; just ignore the request then
+        if (!$this->hasValidCsrfToken())
+            $this->redirect('/dashboard');
+
+        Auth::logout();
+        Flash::set('success', 'You have been signed out.');
+
+        $this->redirect('/login');
     }
 
     public function register(): void
     {
+        $this->requireGuest();
         $this->renderRegisterForm();
     }
 
     public function handleRegister(): void
     {
+        $this->requireGuest();
+
         $input = [
             'name' => trim($this->postString('name')),
             'email' => trim($this->postString('email')),
@@ -111,6 +161,20 @@ final class AuthController extends AppController
             $errors['terms'] = 'Accept the terms to create an account.';
 
         return $errors;
+    }
+
+    private function renderLoginForm(
+        array $errors = [],
+        array $old = [],
+        int $status = 200,
+        ?string $success = null,
+    ): void {
+        $this->render('login', [
+            'pageTitle' => 'Dictator | Login',
+            'errors' => $errors,
+            'old' => $old,
+            'success' => $success,
+        ], $status);
     }
 
     private function renderRegisterForm(array $errors = [], array $old = [], int $status = 200): void
