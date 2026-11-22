@@ -71,7 +71,8 @@
 
                     <div class="form__row">
                         <label class="form__check">
-                            <input class="form__checkbox" type="checkbox" name="remember" value="1">
+                            <input class="form__checkbox" type="checkbox" name="remember" value="1"
+                                   <?= !empty($old['remember']) ? 'checked' : '' ?>>
                             Keep me signed in
                         </label>
                         <a class="form__link-strong" href="/forgot-password">Forgot password?</a>

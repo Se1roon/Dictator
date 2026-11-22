@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/AppController.php';
 require_once dirname(__DIR__) . '/core/Password.php';
+require_once dirname(__DIR__) . '/core/LoginThrottle.php';
 require_once dirname(__DIR__) . '/repositories/UserRepository.php';
 
 final class AuthController extends AppController
@@ -25,7 +26,8 @@ final class AuthController extends AppController
 
         $email = trim($this->postString('email'));
         $password = $this->postString('password');
-        $old = ['email' => $email];
+        $remember = $this->postString('remember') === '1';
+        $old = ['email' => $email, 'remember' => $remember];
 
         if (!$this->hasValidCsrfToken()) {
             $this->renderLoginForm(['form' => 'Your session has expired. Please sign in again.'], $old, 403);
@@ -37,21 +39,43 @@ final class AuthController extends AppController
             return;
         }
 
+        ## ? No account can have such an email; the database would also reject it
+        if (!mb_check_encoding($email, 'UTF-8') || mb_strlen($email) > self::EMAIL_MAX_LENGTH) {
+            $this->renderLoginForm(['form' => 'Incorrect email or password.'], $old, 422);
+            return;
+        }
+
+        $ip = $this->clientIp();
+        $throttle = new LoginThrottle();
+        $waitSeconds = $throttle->secondsUntilAllowed($email, $ip);
+
+        if ($waitSeconds > 0) {
+            header('Retry-After: ' . $waitSeconds);
+            $minutes = (int) ceil($waitSeconds / 60);
+            $this->renderLoginForm([
+                'form' => 'Too many sign-in attempts. Try again in ' . $minutes . ' minute' . ($minutes === 1 ? '' : 's') . '.',
+            ], $old, 429);
+            return;
+        }
+
         $users = new UserRepository();
         ## ? Over-long passwords can't belong to anyone (registration caps them), so skip the lookup
         $user = mb_strlen($password) <= self::PASSWORD_MAX_LENGTH ? $users->findByEmail($email) : null;
 
         ## ? Same message for an unknown email and a wrong password, so nobody can probe which emails exist
         if (!Password::verify($password, $user?->passwordHash)) {
+            $throttle->recordFailure($email, $ip);
             $this->renderLoginForm(['form' => 'Incorrect email or password.'], $old, 422);
             return;
         }
+
+        $throttle->clear($email, $ip);
 
         if (Password::needsRehash($user->passwordHash))
             $users->updatePasswordHash($user->id, Password::hash($password));
 
         $users->updateLastLogin($user->id);
-        Auth::login($user);
+        Auth::login($user, $remember);
 
         $this->redirect('/dashboard');
     }

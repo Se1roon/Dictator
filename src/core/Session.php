@@ -30,7 +30,7 @@ final class Session
         session_start();
     }
 
-    private static function isHttps(): bool
+    public static function isHttps(): bool
     {
         return !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     }

@@ -42,6 +42,16 @@ abstract class AppController
         return is_string($value) ? $value : '';
     }
 
+    /**
+     * The visitor's IP as seen by Nginx. Behind another proxy or load balancer this would be the proxy's IP.
+     */
+    protected function clientIp(): string
+    {
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+
+        return filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : '0.0.0.0';
+    }
+
     protected function hasValidCsrfToken(): bool
     {
         return Csrf::isValid($_POST[Csrf::FIELD_NAME] ?? null);
