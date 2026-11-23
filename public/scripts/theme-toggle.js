@@ -28,22 +28,28 @@
         : (prefersDark ? 'dark' : 'light');
 
     document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-            const sync = () => {
-                const isDark = root.dataset.theme === 'dark';
+        // A page can have several toggles (e.g. desktop top bar and mobile header); keep them all in sync.
+        const buttons = document.querySelectorAll('[data-theme-toggle]');
 
+        const syncAll = () => {
+            const isDark = root.dataset.theme === 'dark';
+
+            buttons.forEach((button) => {
                 button.setAttribute('aria-pressed', String(isDark));
                 button.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-            };
+            });
+        };
 
+        buttons.forEach((button) => {
             button.addEventListener('click', () => {
                 root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
                 save(root.dataset.theme);
-                sync();
+                syncAll();
             });
 
-            sync();
             button.hidden = false; // Only shown when JS can actually toggle.
         });
+
+        syncAll();
     });
 })();

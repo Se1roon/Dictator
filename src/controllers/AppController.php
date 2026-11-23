@@ -9,17 +9,51 @@ require_once dirname(__DIR__) . '/core/Auth.php';
 
 abstract class AppController
 {
+    /**
+     * Renders a full-page view (login, register, error pages).
+     */
     protected function render(string $template, array $variables = [], int $status = 200): void
+    {
+        $html = $this->renderToString($template, $variables);
+
+        http_response_code($status);
+        echo $html;
+    }
+
+    /**
+     * Renders a signed-in page: the view's HTML goes inside the app layout (sidebar, top bar).
+     *
+     * @param array{pageTitle: string, activeNav: string, breadcrumbs: list<string>} $variables
+     *        plus any variables the view itself needs
+     */
+    protected function renderApp(string $template, array $variables, int $status = 200): void
+    {
+        $user = Auth::user() ?? throw new \LogicException('renderApp() needs a signed-in user; call requireAuth() first.');
+
+        $this->render('layouts/app', $variables + [
+            'content' => $this->renderToString($template, $variables + ['user' => $user]),
+            'user' => $user,
+        ], $status);
+    }
+
+    private function renderToString(string $template, array $variables): string
     {
         $templatePath = dirname(__DIR__) . '/views/' . $template . '.html.php';
 
         if (!is_file($templatePath))
             throw new \RuntimeException('View not found: ' . $template);
 
-        http_response_code($status);
-
         extract($variables, EXTR_SKIP); ## ? Make elemets of the array available as variables
-        require $templatePath;          ## ? Include contents of a file
+
+        ob_start();
+
+        try {
+            require $templatePath;      ## ? Include contents of a file
+            return (string) ob_get_clean();
+        } catch (\Throwable $exception) {
+            ob_end_clean();
+            throw $exception;
+        }
     }
 
     /**
@@ -66,11 +100,11 @@ abstract class AppController
     }
 
     /**
-     * For login/register. Sends signed-in users to their dashboard.
+     * For login/register. Sends signed-in users to the overview.
      */
     protected function requireGuest(): void
     {
         if (Auth::check())
-            $this->redirect('/dashboard');
+            $this->redirect('/');
     }
 };

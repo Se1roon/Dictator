@@ -1,0 +1,105 @@
+<?php
+/**
+ * Layout for signed-in pages. Rendered by AppController::renderApp().
+ *
+ * Variables: $content (the page's HTML), $user (User), $pageTitle,
+ *            $activeNav ('overview' | 'incidents' | 'alert-settings'), $breadcrumbs (list of labels).
+ */
+
+$navItems = [
+    ['key' => 'overview', 'href' => '/', 'label' => 'Overview', 'icon' => 'layout-grid'],
+    ['key' => 'incidents', 'href' => '/incidents', 'label' => 'Incidents', 'icon' => 'alert-circle'],
+    ['key' => 'alert-settings', 'href' => '/alert-settings', 'label' => 'Alert settings', 'icon' => 'bell'],
+];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= e($pageTitle) ?></title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles/base.css">
+    <link rel="stylesheet" href="/styles/app.css">
+    <script src="/scripts/theme-toggle.js"></script>
+</head>
+<body class="app-body">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="app">
+        <aside class="sidebar">
+            <a class="brand" href="/">
+                <span class="brand__mark"><span class="icon icon--activity" aria-hidden="true"></span></span>
+                dictator
+            </a>
+
+            <nav class="nav" aria-label="Main">
+                <p class="nav__label">Workspace</p>
+                <ul class="nav__list">
+                    <?php foreach ($navItems as $item): ?>
+                        <li>
+                            <a class="nav__link" href="<?= e($item['href']) ?>"
+                               <?= $item['key'] === $activeNav ? 'aria-current="page"' : '' ?>>
+                                <span class="icon icon--<?= e($item['icon']) ?>" aria-hidden="true"></span>
+                                <span><?= e($item['label']) ?></span>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </nav>
+
+            <div class="user">
+                <span class="user__avatar" aria-hidden="true"><?= e(initials($user->name)) ?></span>
+                <span class="user__text">
+                    <span class="user__name"><?= e($user->name) ?></span>
+                    <span class="user__role">Workspace owner</span>
+                </span>
+
+                <button class="theme-toggle sidebar-button" type="button" data-theme-toggle
+                        aria-pressed="false" aria-label="Switch to dark theme" hidden>
+                    <span class="icon icon--moon" aria-hidden="true"></span>
+                    <span class="icon icon--sun" aria-hidden="true"></span>
+                </button>
+
+                <form action="/logout" method="post">
+                    <?= Csrf::field() ?>
+                    <button class="sidebar-button" type="submit" aria-label="Sign out" title="Sign out">
+                        <span class="icon icon--log-out" aria-hidden="true"></span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="app__main">
+            <header class="topbar">
+                <nav class="breadcrumbs" aria-label="Breadcrumb">
+                    <ol>
+                        <li>Workspace</li>
+                        <?php foreach ($breadcrumbs as $index => $label): ?>
+                            <li <?= $index === array_key_last($breadcrumbs) ? 'aria-current="page"' : '' ?>><?= e($label) ?></li>
+                        <?php endforeach; ?>
+                    </ol>
+                </nav>
+
+                <div class="topbar__actions">
+                    <button class="theme-toggle" type="button" data-theme-toggle
+                            aria-pressed="false" aria-label="Switch to dark theme" hidden>
+                        <span class="icon icon--moon" aria-hidden="true"></span>
+                        <span class="icon icon--sun" aria-hidden="true"></span>
+                    </button>
+                    <a class="icon-link" href="/incidents" aria-label="Incidents" title="Incidents">
+                        <span class="icon icon--bell" aria-hidden="true"></span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="page" id="main" tabindex="-1">
+                <?= $content ?>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
