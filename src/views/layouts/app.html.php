@@ -3,7 +3,8 @@
  * Layout for signed-in pages. Rendered by AppController::renderApp().
  *
  * Variables: $content (the page's HTML), $user (User), $pageTitle,
- *            $activeNav ('overview' | 'incidents' | 'alert-settings'), $breadcrumbs (list of labels).
+ *            $activeNav ('overview' | 'incidents' | 'alert-settings'), $breadcrumbs (list of labels),
+ *            $flashSuccess, $flashError (one-time messages, may be null).
  */
 
 $navItems = [
@@ -25,6 +26,7 @@ $navItems = [
     <link rel="stylesheet" href="/styles/base.css">
     <link rel="stylesheet" href="/styles/app.css">
     <script src="/scripts/theme-toggle.js"></script>
+    <script src="/scripts/app.js" defer></script>
 </head>
 <body class="app-body">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -79,7 +81,7 @@ $navItems = [
                     <ol>
                         <li>Workspace</li>
                         <?php foreach ($breadcrumbs as $index => $label): ?>
-                            <li <?= $index === array_key_last($breadcrumbs) ? 'aria-current="page"' : '' ?>><?= e($label) ?></li>
+                            <li<?= $index === array_key_last($breadcrumbs) ? ' aria-current="page"' : '' ?>><?= e($label) ?></li>
                         <?php endforeach; ?>
                     </ol>
                 </nav>
@@ -97,6 +99,13 @@ $navItems = [
             </header>
 
             <main class="page" id="main" tabindex="-1">
+                <?php if (!empty($flashSuccess)): ?>
+                    <p class="alert alert--success" role="status"><?= e($flashSuccess) ?></p>
+                <?php endif; ?>
+                <?php if (!empty($flashError)): ?>
+                    <p class="alert alert--error" role="alert"><?= e($flashError) ?></p>
+                <?php endif; ?>
+
                 <?= $content ?>
             </main>
         </div>

@@ -24,4 +24,23 @@ final class Flash
 
         return is_string($message) ? $message : null;
     }
+
+    /**
+     * Data for the next page, e.g. a form's errors and values after redirecting back to it.
+     */
+    public static function setData(string $key, array $data): void
+    {
+        $_SESSION[self::SESSION_KEY . '_data'][$key] = $data;
+    }
+
+    /**
+     * Returns the data and removes it; null when nothing was stored.
+     */
+    public static function pullData(string $key): ?array
+    {
+        $data = $_SESSION[self::SESSION_KEY . '_data'][$key] ?? null;
+        unset($_SESSION[self::SESSION_KEY . '_data'][$key]);
+
+        return is_array($data) ? $data : null;
+    }
 }

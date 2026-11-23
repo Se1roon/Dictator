@@ -11,6 +11,7 @@ require_once dirname(__DIR__) . '/src/core/Session.php';
 require_once dirname(__DIR__) . '/src/controllers/ErrorController.php';
 require_once dirname(__DIR__) . '/src/controllers/AuthController.php';
 require_once dirname(__DIR__) . '/src/controllers/DashboardController.php';
+require_once dirname(__DIR__) . '/src/controllers/ServersController.php';
 require_once dirname(__DIR__) . '/src/controllers/IncidentsController.php';
 require_once dirname(__DIR__) . '/src/controllers/AlertSettingsController.php';
 require_once dirname(__DIR__) . '/Routing.php';
@@ -26,6 +27,16 @@ $routing->get('/register', AuthController::class, 'register');
 $routing->post('/register', AuthController::class, 'handleRegister');
 
 $routing->get('/', DashboardController::class, 'index');
+$routing->get('/servers/new', DashboardController::class, 'newServer');
+
+$routing->post('/servers', ServersController::class, 'store');
+$routing->get('/servers/{id}', ServersController::class, 'show');
+$routing->get('/servers/{id}/edit', ServersController::class, 'edit');
+$routing->post('/servers/{id}', ServersController::class, 'update');
+$routing->post('/servers/{id}/pause', ServersController::class, 'pause');
+$routing->post('/servers/{id}/resume', ServersController::class, 'resume');
+$routing->post('/servers/{id}/delete', ServersController::class, 'destroy');
+
 $routing->get('/incidents', IncidentsController::class, 'index');
 $routing->get('/alert-settings', AlertSettingsController::class, 'index');
 
