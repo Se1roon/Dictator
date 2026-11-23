@@ -77,14 +77,14 @@ final class AuthController extends AppController
         $users->updateLastLogin($user->id);
         Auth::login($user, $remember);
 
-        $this->redirect('/dashboard');
+        $this->redirect('/');
     }
 
     public function logout(): void
     {
         ## ? Without a valid token another site could sign the user out; just ignore the request then
         if (!$this->hasValidCsrfToken())
-            $this->redirect('/dashboard');
+            $this->redirect('/');
 
         Auth::logout();
         Flash::set('success', 'You have been signed out.');

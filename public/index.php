@@ -11,6 +11,8 @@ require_once dirname(__DIR__) . '/src/core/Session.php';
 require_once dirname(__DIR__) . '/src/controllers/ErrorController.php';
 require_once dirname(__DIR__) . '/src/controllers/AuthController.php';
 require_once dirname(__DIR__) . '/src/controllers/DashboardController.php';
+require_once dirname(__DIR__) . '/src/controllers/IncidentsController.php';
+require_once dirname(__DIR__) . '/src/controllers/AlertSettingsController.php';
 require_once dirname(__DIR__) . '/Routing.php';
 
 Session::start();
@@ -24,7 +26,8 @@ $routing->get('/register', AuthController::class, 'register');
 $routing->post('/register', AuthController::class, 'handleRegister');
 
 $routing->get('/', DashboardController::class, 'index');
-$routing->get('/dashboard', DashboardController::class, 'index');
+$routing->get('/incidents', IncidentsController::class, 'index');
+$routing->get('/alert-settings', AlertSettingsController::class, 'index');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],
