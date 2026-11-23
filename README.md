@@ -28,18 +28,28 @@ Aplikacja: http://localhost:8080
 
 Baza danych jest dostępna z hosta pod `localhost:5432` (port można zmienić przez `POSTGRES_HOST_PORT` w `.env`).
 
-Skrypty SQL z `docker/db/init/` uruchamiają się tylko przy pierwszym starcie, gdy wolumen bazy jest pusty. Reset bazy:
+### Migracje bazy danych
+
+Schemat bazy jest opisany plikami SQL w `migrations/`. Brakujące migracje uruchamiają się automatycznie przy każdym starcie kontenera `php`. Ręcznie:
+
+```bash
+docker compose exec php php bin/migrate.php
+```
+
+- Nowa migracja to nowy plik z kolejnym numerem, np. `migrations/0004_create_servers.sql`.
+- Każdy plik wykonuje się w osobnej transakcji, więc nie dodawaj `BEGIN`/`COMMIT`.
+- Wykonane migracje są zapisywane w tabeli `schema_migrations`. Nie edytuj pliku, który został już wykonany — dodaj nowy.
+
+Reset bazy (usuwa wszystkie dane):
 
 ```bash
 docker compose down -v
 docker compose up -d
 ```
 
-Nowy skrypt SQL można też dograć do istniejącej bazy bez utraty danych (przykład dla `02-remember-tokens.sql`):
+### Błędy
 
-```bash
-docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/02-remember-tokens.sql'
-```
+Odwiedzający widzą ogólną stronę błędu, a szczegóły trafiają do logów (`docker compose logs php`). Aby widzieć szczegóły także w przeglądarce, ustaw `APP_DEBUG=true` w `.env` (tylko lokalnie).
 
 ## Struktura projektu
 
