@@ -1,0 +1,409 @@
+/* ==========================================================================
+   Shared styles for every page: colours, base, icons, buttons, forms, alerts
+   Page-specific styles: auth.css (login/register/errors), app.css (signed-in pages)
+   ==========================================================================
+*/
+
+/* Light theme (default): white / green */
+:root {
+    color-scheme: light;
+
+    --color-primary: #0a7d5a;
+    --color-primary-hover: #086a4c;
+    --color-primary-ring: rgba(10, 125, 90, 0.18);
+    --color-on-primary: #ffffff;
+
+    --color-text: #15262a;
+    --color-text-muted: #5f6b6e;
+    --color-text-subtle: #8a9497;
+
+    --color-border: #d9dee0;
+    --color-border-hover: #bfc7ca;
+    --color-bg: #ffffff;
+    --color-canvas: #f4f6f5;   /* behind cards on app pages */
+    --color-surface: #ffffff;  /* cards, top bar */
+
+    --color-danger: #c0392b;
+    --color-danger-ring: rgba(192, 57, 43, 0.16);
+
+    /* Sidebar (dark in both themes) */
+    --sidebar-bg: #111d20;
+    --sidebar-border: rgba(255, 255, 255, 0.08);
+    --sidebar-text: #e6ecec;
+    --sidebar-text-muted: #94a3a5;
+    --sidebar-active-bg: rgba(255, 255, 255, 0.07);
+    --sidebar-accent: #3ddc97;
+    --brand-mark-bg: #3ddc97;
+    --brand-mark-fg: #0d1b1e;
+
+    --checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E");
+
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --radius: 4px;
+    --radius-card: 6px;
+}
+
+/* Dark theme: black / purple. Set by /scripts/theme-toggle.js. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-primary: #a78bfa;
+    --color-primary-hover: #c4b5fd;
+    --color-primary-ring: rgba(167, 139, 250, 0.28);
+    --color-on-primary: #120d1f;
+
+    --color-text: #ecebf2;
+    --color-text-muted: #a3a1b0;
+    --color-text-subtle: #6f6c7d;
+
+    --color-border: #2c2a35;
+    --color-border-hover: #423f4f;
+    --color-bg: #0b0a0f;
+    --color-canvas: #0b0a0f;
+    --color-surface: #131119;
+
+    --color-danger: #f87171;
+    --color-danger-ring: rgba(248, 113, 113, 0.24);
+
+    --sidebar-bg: #08070c;
+    --sidebar-border: rgba(255, 255, 255, 0.06);
+    --sidebar-text: #ecebf2;
+    --sidebar-text-muted: #8d8a9c;
+    --sidebar-active-bg: rgba(167, 139, 250, 0.12);
+    --sidebar-accent: #a78bfa;
+    --brand-mark-bg: #a78bfa;
+    --brand-mark-fg: #120d1f;
+
+    --checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23120d1f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E");
+}
+
+/* ---- Base ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-text);
+    background: var(--color-bg);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* ---- Icons --------------------------------------------------------------- */
+
+/* SVG files are used as masks and filled with currentColor, so icons follow
+   the surrounding text colour (and therefore the theme). */
+.icon {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.icon--activity       { --icon: url("/assets/activity.svg"); }
+.icon--alert-circle   { --icon: url("/assets/alert-circle.svg"); }
+.icon--arrow-right    { --icon: url("/assets/arrow-right.svg"); }
+.icon--arrow-up-right { --icon: url("/assets/arrow-up-right.svg"); }
+.icon--bell           { --icon: url("/assets/bell.svg"); }
+.icon--eye            { --icon: url("/assets/eye.svg"); }
+.icon--eye-off        { --icon: url("/assets/eye-off.svg"); }
+.icon--layout-grid    { --icon: url("/assets/layout-grid.svg"); }
+.icon--log-out        { --icon: url("/assets/log-out.svg"); }
+.icon--moon           { --icon: url("/assets/moon.svg"); }
+.icon--sun            { --icon: url("/assets/sun.svg"); }
+
+/* ---- Buttons ------------------------------------------------------------- */
+
+.button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 20px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-on-primary);
+    background: var(--color-primary);
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.button:hover {
+    background: var(--color-primary-hover);
+}
+
+a.button:hover {
+    text-decoration: none;
+}
+
+.button .icon {
+    width: 14px;
+    height: 14px;
+}
+
+/* Theme toggle: moon in light mode, sun in dark mode. */
+
+.theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+    color: var(--color-primary);
+    border-color: var(--color-border-hover);
+}
+
+.theme-toggle .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.theme-toggle .icon--sun,
+.theme-toggle[aria-pressed="true"] .icon--moon {
+    display: none;
+}
+
+.theme-toggle[aria-pressed="true"] .icon--sun {
+    display: block;
+}
+
+/* ---- Forms --------------------------------------------------------------- */
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form__label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.form__input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form__input::placeholder {
+    color: var(--color-text-subtle);
+}
+
+.form__input:hover {
+    border-color: var(--color-border-hover);
+}
+
+.form__input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-ring);
+}
+
+.form__hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+/* Validation errors (set by the server) */
+
+.form__input[aria-invalid="true"],
+.form__checkbox[aria-invalid="true"] {
+    border-color: var(--color-danger);
+}
+
+.form__input[aria-invalid="true"]:focus {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 3px var(--color-danger-ring);
+}
+
+.form__error {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-danger);
+}
+
+/* Password field with show/hide toggle */
+
+.form__password {
+    position: relative;
+}
+
+.form__password .form__input {
+    padding-right: 48px;
+}
+
+.form__toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.form__toggle:hover {
+    color: var(--color-text);
+}
+
+.form__toggle .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.form__toggle .icon--eye {
+    display: none;
+}
+
+.form__toggle[aria-pressed="true"] .icon--eye {
+    display: block;
+}
+
+.form__toggle[aria-pressed="true"] .icon--eye-off {
+    display: none;
+}
+
+/* Checkbox row */
+
+.form__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 4px;
+}
+
+.form__check {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.form__checkbox {
+    appearance: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.form__checkbox:hover {
+    border-color: var(--color-border-hover);
+}
+
+.form__checkbox:checked {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    background-image: var(--checkmark);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 12px;
+}
+
+.form__link-strong {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---- Alerts -------------------------------------------------------------- */
+
+/* Message box: success after registering, or a form-wide error */
+
+.alert {
+    margin: 0 0 24px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--color-text);
+    border: 1px solid;
+    border-left-width: 3px;
+    border-radius: var(--radius);
+}
+
+.alert--success {
+    background: var(--color-primary-ring);
+    border-color: var(--color-primary);
+}
+
+.alert--error {
+    background: var(--color-danger-ring);
+    border-color: var(--color-danger);
+}
+
+@media (max-width: 600px) {
+    .form__row {
+        flex-wrap: wrap;
+    }
+}
