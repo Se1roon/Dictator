@@ -1,0 +1,464 @@
+/* ==========================================================================
+   Signed-in pages: sidebar, top bar, page content. Load after base.css.
+
+   Desktop: sidebar on the left, top bar with breadcrumbs above the content.
+   Mobile (<= 900px): the sidebar becomes a header (logo + user) and its
+   navigation becomes a tab bar fixed to the bottom of the screen.
+   ==========================================================================
+*/
+
+.app-body {
+    background: var(--color-canvas);
+}
+
+.app {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+/* Visible only when focused with the keyboard */
+.skip-link {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-on-primary);
+    background: var(--color-primary);
+    border-radius: var(--radius);
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+/* ---- Sidebar ------------------------------------------------------------- */
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 28px 20px 20px;
+    color: var(--sidebar-text);
+    background: var(--sidebar-bg);
+}
+
+.sidebar :focus-visible {
+    outline-color: var(--sidebar-accent);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--sidebar-text);
+}
+
+.brand:hover {
+    text-decoration: none;
+}
+
+.brand__mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    color: var(--brand-mark-fg);
+    background: var(--brand-mark-bg);
+    border-radius: 6px;
+}
+
+.brand__mark .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.nav {
+    flex: 1;
+    margin-top: 36px;
+}
+
+.nav__label {
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sidebar-text-muted);
+}
+
+.nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 42px;
+    padding: 0 12px;
+    font-size: 14px;
+    color: var(--sidebar-text-muted);
+    border-radius: var(--radius-card);
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.nav__link:hover {
+    color: var(--sidebar-text);
+    text-decoration: none;
+    background: var(--sidebar-active-bg);
+}
+
+.nav__link .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.nav__link[aria-current="page"] {
+    font-weight: 600;
+    color: var(--sidebar-text);
+    background: var(--sidebar-active-bg);
+}
+
+.nav__link[aria-current="page"] .icon {
+    color: var(--sidebar-accent);
+}
+
+/* User block at the bottom of the sidebar */
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--sidebar-border);
+}
+
+.user__avatar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #15262a;
+    background: #dfe7e5;
+    border-radius: 50%;
+}
+
+.user__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-right: auto;
+    line-height: 1.3;
+}
+
+.user__name {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.user__role {
+    font-size: 11px;
+    color: var(--sidebar-text-muted);
+}
+
+.user form {
+    display: contents;
+}
+
+/* Square icon-only button on the dark sidebar (sign out, mobile theme toggle) */
+.sidebar-button {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--sidebar-text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.sidebar-button:hover {
+    color: var(--sidebar-text);
+    background: var(--sidebar-active-bg);
+}
+
+.sidebar-button .icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* The theme toggle lives in the top bar on desktop; this one is for mobile */
+.sidebar .theme-toggle {
+    display: none;
+}
+
+/* ---- Top bar ------------------------------------------------------------- */
+
+.app__main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    height: 72px;
+    padding: 0 36px;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    list-style: none;
+    color: var(--color-text-muted);
+}
+
+.breadcrumbs li + li::before {
+    content: "/";
+    margin-right: 10px;
+    color: var(--color-text-subtle);
+}
+
+.breadcrumbs [aria-current="page"] {
+    color: var(--color-text);
+}
+
+.topbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.icon-link {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: var(--color-text-muted);
+    border-radius: var(--radius);
+    transition: color 0.15s ease;
+}
+
+.icon-link:hover {
+    color: var(--color-primary);
+}
+
+.icon-link .icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* ---- Page content -------------------------------------------------------- */
+
+.page {
+    flex: 1;
+    padding: 44px 36px 64px;
+}
+
+.page:focus {
+    outline: none; /* focused by the skip link only */
+}
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.page-header__title {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+}
+
+.page-header__subtitle {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+.page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+}
+
+.empty-state {
+    padding: 56px 24px;
+    text-align: center;
+}
+
+.empty-state__title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.empty-state__text {
+    max-width: 440px;
+    margin: 0 auto;
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+/* ---- Mobile -------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .app {
+        display: block;
+    }
+
+    /* Sidebar -> header with logo and user */
+    .sidebar {
+        position: static;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        height: auto;
+        padding: 16px 20px;
+    }
+
+    .brand {
+        font-size: 21px;
+    }
+
+    .brand__mark {
+        width: 26px;
+        height: 26px;
+    }
+
+    .brand__mark .icon {
+        width: 17px;
+        height: 17px;
+    }
+
+    .user {
+        min-width: 0;
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .sidebar .theme-toggle {
+        display: grid;
+    }
+
+    .sidebar .theme-toggle[hidden] {
+        display: none;
+    }
+
+    /* Navigation -> tab bar fixed to the bottom */
+    .nav {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 20;
+        margin: 0;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        background: var(--sidebar-bg);
+        border-top: 1px solid var(--sidebar-border);
+    }
+
+    .nav__label {
+        display: none;
+    }
+
+    .nav__list {
+        flex-direction: row;
+        gap: 4px;
+    }
+
+    .nav__list > li {
+        flex: 1;
+    }
+
+    .nav__link {
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        height: 60px;
+        padding: 0 4px;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .nav__link .icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* The top bar's breadcrumbs and actions are covered by the header and tab bar */
+    .topbar {
+        display: none;
+    }
+
+    .page {
+        padding: 28px 20px calc(110px + env(safe-area-inset-bottom)); /* room for the tab bar */
+    }
+
+    .page-header__title {
+        font-size: 28px;
+    }
+
+    .page-header__actions {
+        width: 100%;
+    }
+}
+
+@media (max-width: 360px) {
+    /* Very narrow: keep the header on one line by dropping the role label */
+    .user__role {
+        display: none;
+    }
+}

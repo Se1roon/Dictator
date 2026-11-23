@@ -8,11 +8,12 @@ final class DashboardController extends AppController
 {
     public function index(): void
     {
-        $user = $this->requireAuth();
+        $this->requireAuth();
 
-        $this->render('dashboard', [
-            'pageTitle' => 'Dictator | Dashboard',
-            'user' => $user,
+        $this->renderApp('dashboard', [
+            'pageTitle' => 'Dictator | Overview',
+            'activeNav' => 'overview',
+            'breadcrumbs' => ['Overview'],
         ]);
     }
 }
