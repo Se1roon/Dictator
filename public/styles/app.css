@@ -351,6 +351,404 @@
     color: var(--color-text-muted);
 }
 
+.empty-state .button {
+    margin-top: 20px;
+}
+
+.card__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+}
+
+.card__title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.card__count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-subtle);
+}
+
+.card__footer {
+    padding: 14px 20px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-border);
+}
+
+/* ---- Badges -------------------------------------------------------------- */
+
+/* Server status: "• Pending", "• Paused" (and Up/Down once checks run) */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    border-radius: var(--radius);
+}
+
+.badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.badge--pending {
+    color: var(--color-text-muted);
+    background: var(--color-neutral-bg);
+}
+
+.badge--paused {
+    color: var(--color-warning);
+    background: var(--color-warning-bg);
+}
+
+/* Protocol label next to a server name: HTTPS, TCP */
+.tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--color-text-subtle);
+}
+
+/* ---- Servers table (Overview) -------------------------------------------- */
+
+.server-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.server-table th {
+    padding: 12px 20px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    background: var(--color-canvas);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.server-table td {
+    padding: 18px 20px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.server-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.server-table tbody tr:hover {
+    background: var(--color-canvas);
+}
+
+.server-table__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+}
+
+.server-link {
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.server-link:hover {
+    color: var(--color-primary);
+}
+
+.server-table__endpoint {
+    display: block;
+    margin-top: 4px;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--color-text-muted);
+}
+
+.server-table__server {
+    max-width: 380px;
+}
+
+.server-table__no-data {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-text-subtle);
+}
+
+.alerts-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-subtle);
+}
+
+.alerts-state--on {
+    color: var(--color-primary);
+}
+
+.server-table__go {
+    width: 52px;
+    text-align: right;
+}
+
+.row-link {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    color: var(--color-text-muted);
+    border-radius: var(--radius);
+}
+
+.row-link:hover {
+    color: var(--color-primary);
+}
+
+/* ---- Server page --------------------------------------------------------- */
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 24px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.back-link .icon {
+    width: 13px;
+    height: 13px;
+}
+
+.server-header {
+    margin-bottom: 18px;
+}
+
+.server-header__main {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+}
+
+.icon-box {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    color: var(--color-primary);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+}
+
+.icon-box .icon {
+    width: 24px;
+    height: 24px;
+}
+
+.server-header__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+
+.server-header__title-row .page-header__title {
+    overflow-wrap: anywhere;
+}
+
+.server-header__endpoint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.server-header__endpoint .icon {
+    width: 12px;
+    height: 12px;
+}
+
+.server-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 0;
+    margin: 0 0 28px;
+    padding: 0;
+    font-size: 12px;
+    list-style: none;
+    color: var(--color-text-muted);
+}
+
+.server-meta li + li {
+    margin-left: 18px;
+    padding-left: 18px;
+    border-left: 1px solid var(--color-border);
+}
+
+.server-meta__mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+/* ---- Dialog (Add server / Edit server) ----------------------------------- */
+
+.modal {
+    width: min(580px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    margin: auto;
+    padding: 0;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    box-shadow: 0 24px 64px rgba(10, 20, 22, 0.24);
+}
+
+.modal::backdrop {
+    background: rgba(17, 29, 32, 0.55);
+}
+
+/* Shown inline (not as a pop-up) when JavaScript is off */
+.modal[open]:not(:modal) {
+    position: static;
+    margin: 32px 0 0;
+}
+
+.modal__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 28px 28px 22px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.modal__title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.modal__subtitle {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.modal__close {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--color-text-muted);
+    border-radius: var(--radius);
+}
+
+.modal__close:hover {
+    color: var(--color-text);
+    background: var(--color-canvas);
+}
+
+.modal__close .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.modal__body {
+    padding: 24px 28px;
+}
+
+.modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 28px;
+    background: var(--color-canvas);
+    border-top: 1px solid var(--color-border);
+}
+
+.modal__footer .button--danger-text {
+    margin-right: auto;
+}
+
+.form__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form__divider {
+    height: 1px;
+    margin: 0;
+    background: var(--color-border);
+    border: 0;
+}
+
+/* "Email alerts" row with a switch on the right */
+.toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.toggle-row__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.toggle-row__label .icon {
+    color: var(--color-primary);
+}
+
+.toggle-row__text {
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.toggle-row__text + .toggle-row__text {
+    margin-top: 6px;
+}
+
 /* ---- Mobile -------------------------------------------------------------- */
 
 @media (max-width: 900px) {
@@ -460,5 +858,79 @@
     /* Very narrow: keep the header on one line by dropping the role label */
     .user__role {
         display: none;
+    }
+}
+
+/* ---- Mobile: servers table as cards, dialog and server page ------------- */
+
+@media (max-width: 900px) {
+    .server-table thead {
+        display: none;
+    }
+
+    .server-table,
+    .server-table tbody,
+    .server-table td {
+        display: block;
+    }
+
+    /* Each server becomes a card: name + status on top, figures below */
+    .server-table tr {
+        display: grid;
+        grid-template-areas:
+            "server server status"
+            "uptime response alerts";
+        grid-template-columns: 1fr 1fr auto;
+        gap: 14px 12px;
+        padding: 18px 20px;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .server-table td {
+        padding: 0;
+        border: 0;
+    }
+
+    .server-table__server   { grid-area: server; max-width: none; min-width: 0; }
+    .server-table__status   { grid-area: status; }
+    .server-table__uptime   { grid-area: uptime; }
+    .server-table__response { grid-area: response; }
+    .server-table__alerts   { grid-area: alerts; text-align: right; }
+
+    .server-table__go {
+        display: none !important; /* the name is the link on mobile */
+    }
+
+    .server-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        font-size: 11px;
+        color: var(--color-text-muted);
+    }
+
+    .page-header__actions .button {
+        flex: 1;
+    }
+
+    .server-meta {
+        flex-direction: column;
+    }
+
+    .server-meta li + li {
+        margin-left: 0;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .modal__header,
+    .modal__body,
+    .modal__footer {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .form__grid {
+        grid-template-columns: 1fr;
     }
 }

@@ -6,6 +6,7 @@ require_once dirname(__DIR__) . '/core/Csrf.php';
 require_once dirname(__DIR__) . '/core/Flash.php';
 require_once dirname(__DIR__) . '/core/helpers.php';
 require_once dirname(__DIR__) . '/core/Auth.php';
+require_once dirname(__DIR__) . '/core/View.php';
 
 abstract class AppController
 {
@@ -14,14 +15,15 @@ abstract class AppController
      */
     protected function render(string $template, array $variables = [], int $status = 200): void
     {
-        $html = $this->renderToString($template, $variables);
+        $html = View::render($template, $variables);
 
         http_response_code($status);
         echo $html;
     }
 
     /**
-     * Renders a signed-in page: the view's HTML goes inside the app layout (sidebar, top bar).
+     * Renders a signed-in page: the view's HTML goes inside the app layout (sidebar, top bar),
+     * together with any one-time success/error message.
      *
      * @param array{pageTitle: string, activeNav: string, breadcrumbs: list<string>} $variables
      *        plus any variables the view itself needs
@@ -31,29 +33,20 @@ abstract class AppController
         $user = Auth::user() ?? throw new \LogicException('renderApp() needs a signed-in user; call requireAuth() first.');
 
         $this->render('layouts/app', $variables + [
-            'content' => $this->renderToString($template, $variables + ['user' => $user]),
+            'content' => View::render($template, $variables + ['user' => $user]),
             'user' => $user,
+            'flashSuccess' => Flash::pull('success'),
+            'flashError' => Flash::pull('error'),
         ], $status);
     }
 
-    private function renderToString(string $template, array $variables): string
+    /**
+     * Shows the 404 page and stops, e.g. for a server that doesn't exist or isn't the user's.
+     */
+    protected function abortNotFound(): never
     {
-        $templatePath = dirname(__DIR__) . '/views/' . $template . '.html.php';
-
-        if (!is_file($templatePath))
-            throw new \RuntimeException('View not found: ' . $template);
-
-        extract($variables, EXTR_SKIP); ## ? Make elemets of the array available as variables
-
-        ob_start();
-
-        try {
-            require $templatePath;      ## ? Include contents of a file
-            return (string) ob_get_clean();
-        } catch (\Throwable $exception) {
-            ob_end_clean();
-            throw $exception;
-        }
+        $this->render('notFound', ['pageTitle' => 'Dictator | Error'], 404);
+        exit;
     }
 
     /**
@@ -89,6 +82,18 @@ abstract class AppController
     protected function hasValidCsrfToken(): bool
     {
         return Csrf::isValid($_POST[Csrf::FIELD_NAME] ?? null);
+    }
+
+    /**
+     * For app forms: without a valid token, go back to $path with a message instead of acting.
+     */
+    protected function requireValidCsrfToken(string $path): void
+    {
+        if ($this->hasValidCsrfToken())
+            return;
+
+        Flash::set('error', 'Your session has expired. Please try again.');
+        $this->redirect($path);
     }
 
     /**
