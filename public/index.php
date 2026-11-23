@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/src/core/ErrorHandler.php';
+
+ErrorHandler::register(debug: filter_var(getenv('APP_DEBUG'), FILTER_VALIDATE_BOOLEAN));
+ob_start(); ## ? Buffer the page, so an error halfway through can replace it with the error page
+
 require_once dirname(__DIR__) . '/src/core/Session.php';
 require_once dirname(__DIR__) . '/src/controllers/ErrorController.php';
 require_once dirname(__DIR__) . '/src/controllers/AuthController.php';

@@ -6,4 +6,6 @@ RUN apk add --no-cache libpq \
     && docker-php-ext-install pdo_pgsql \
     && apk del .build-deps
 
+COPY docker/php/conf.d/dictator.ini /usr/local/etc/php/conf.d/dictator.ini
+
 WORKDIR /dictator
