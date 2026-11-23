@@ -1,10 +1,11 @@
--- Initial schema for Dictator.
--- Runs automatically only when the database volume is empty (see README).
-
-BEGIN;
+-- Users and the shared updated_at trigger function.
+--
+-- Migrations 0001-0003 use IF NOT EXISTS / OR REPLACE because databases created before the
+-- migration runner already have these objects; running them there only records them as applied.
+-- Later migrations don't need this.
 
 -- Keeps updated_at current on every UPDATE. Reusable by any table with that column.
-CREATE FUNCTION set_updated_at() RETURNS trigger
+CREATE OR REPLACE FUNCTION set_updated_at() RETURNS trigger
     LANGUAGE plpgsql
 AS $$
 BEGIN
@@ -13,7 +14,7 @@ BEGIN
 END;
 $$;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id            BIGINT       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name          VARCHAR(100) NOT NULL,
     email         VARCHAR(254) NOT NULL,
@@ -27,11 +28,9 @@ CREATE TABLE users (
 );
 
 -- Email is unique regardless of letter case: Jamie@Acme.io and jamie@acme.io are the same account.
-CREATE UNIQUE INDEX users_email_lower_key ON users (lower(email));
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_key ON users (lower(email));
 
-CREATE TRIGGER users_set_updated_at
+CREATE OR REPLACE TRIGGER users_set_updated_at
     BEFORE UPDATE ON users
     FOR EACH ROW
     EXECUTE FUNCTION set_updated_at();
-
-COMMIT;

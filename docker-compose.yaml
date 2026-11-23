@@ -18,9 +18,12 @@ services:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
+    # Apply pending database migrations, then start PHP-FPM
+    command: ["sh", "-c", "php bin/migrate.php && exec php-fpm"]
     volumes:
       - .:/dictator
     environment:
+      APP_DEBUG: ${APP_DEBUG:-false}
       DB_HOST: db
       DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
@@ -43,7 +46,6 @@ services:
       - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
-      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
