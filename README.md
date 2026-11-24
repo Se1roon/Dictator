@@ -51,6 +51,35 @@ docker compose up -d
 
 Odwiedzający widzą ogólną stronę błędu, a szczegóły trafiają do logów (`docker compose logs php`). Aby widzieć szczegóły także w przeglądarce, ustaw `APP_DEBUG=true` w `.env` (tylko lokalnie).
 
+### Worker sprawdzający serwery
+
+Usługa `worker` (`bin/worker.php`) sprawdza każdy aktywny serwer co ustawiony interwał:
+
+- HTTP/HTTPS: zapytanie `GET` (maks. 5 przekierowań); odpowiedź 2xx oznacza, że serwer działa.
+- TCP: samo nawiązanie połączenia z `host:port`.
+- Limit czasu: 30 s. Serwer jest oznaczany jako „Down” dopiero po 2 nieudanych sprawdzeniach z rzędu.
+- Wyniki trafiają do tabeli `checks`; starsze niż 90 dni są usuwane automatycznie.
+
+Worker działa cały czas, więc po zmianie kodu PHP trzeba go zrestartować. Logi pokazują zmiany statusów serwerów:
+
+```bash
+docker compose restart worker
+docker compose logs -f worker
+```
+
+**Uwaga:** worker łączy się z każdym adresem podanym przez użytkownika, także wewnętrznym (`localhost`, usługi w sieci Dockera). To przydatne przy monitorowaniu własnej infrastruktury, ale w publicznej, wieloużytkownikowej instalacji pozwalałoby użytkownikom sprawdzać sieć wewnętrzną serwera (SSRF).
+
+### Serwer testowy
+
+Usługa `testtarget` to atrapa serwera do testowania monitoringu (tylko development). W aplikacji dodaj serwer z adresem `http://testtarget:8000/health`, a jego zachowanie zmieniaj w przeglądarce:
+
+- http://localhost:8081/mode/down — odpowiada `503`
+- http://localhost:8081/mode/slow — odpowiada po 3 s
+- http://localhost:8081/mode/timeout — nie odpowiada przez 35 s (dłużej niż limit)
+- http://localhost:8081/mode/up — znowu `200`
+
+Pozostałe ścieżki (np. `/status/500`, `/redirect/3`) są opisane w `docker/testtarget/server.php`.
+
 ## Struktura projektu
 
 Krótki opis najważniejszych katalogów.
