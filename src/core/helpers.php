@@ -11,6 +11,22 @@ function e(?string $value): string
 }
 
 /**
+ * Short relative time: "just now", "30s ago", "5m ago", "2h ago", "3d ago".
+ */
+function timeAgo(DateTimeInterface $time, ?DateTimeInterface $now = null): string
+{
+    $seconds = max(0, ($now ?? new DateTimeImmutable())->getTimestamp() - $time->getTimestamp());
+
+    return match (true) {
+        $seconds < 5 => 'just now',
+        $seconds < 60 => $seconds . 's ago',
+        $seconds < 3600 => intdiv($seconds, 60) . 'm ago',
+        $seconds < 86400 => intdiv($seconds, 3600) . 'h ago',
+        default => intdiv($seconds, 86400) . 'd ago',
+    };
+}
+
+/**
  * Up to two capital letters for an avatar: "Jamie Lee" -> "JL", "Cher" -> "C".
  */
 function initials(string $name): string

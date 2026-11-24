@@ -60,7 +60,13 @@
                             <span class="server-table__no-data">No data yet</span>
                         </td>
                         <td class="server-table__response" data-label="Response">
-                            <span class="server-table__no-data">—</span>
+                            <?php if ($server->lastCheckedAt === null): ?>
+                                <span class="server-table__no-data">—</span>
+                            <?php elseif ($server->lastCheckFailed()): ?>
+                                <span class="response response--failed"><?= e($server->lastError) ?></span>
+                            <?php else: ?>
+                                <span class="response"><?= $server->lastResponseMs ?> ms</span>
+                            <?php endif; ?>
                         </td>
                         <td class="server-table__alerts" data-label="Alerts">
                             <span class="alerts-state<?= $server->alertsEnabled ? ' alerts-state--on' : '' ?>">

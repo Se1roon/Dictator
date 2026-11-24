@@ -415,6 +415,75 @@
     background: var(--color-warning-bg);
 }
 
+.badge--up {
+    color: var(--color-primary);
+    background: var(--color-primary-ring);
+}
+
+.badge--down {
+    color: var(--color-danger);
+    background: var(--color-danger-ring);
+}
+
+.text-up {
+    color: var(--color-primary);
+}
+
+.text-down {
+    color: var(--color-danger);
+}
+
+/* Latest response in the servers table: "142 ms", or the error in red */
+.response {
+    font-family: var(--font-mono);
+    font-size: 13px;
+}
+
+.response--failed {
+    font-size: 12px;
+    color: var(--color-danger);
+}
+
+/* ---- Data table (latest checks) ------------------------------------------ */
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.data-table th {
+    padding: 12px 20px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    background: var(--color-canvas);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.data-table td {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.data-table__mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.data-table .data-table__number {
+    text-align: right;
+}
+
 /* Protocol label next to a server name: HTTPS, TCP */
 .tag {
     font-family: var(--font-mono);
@@ -932,5 +1001,18 @@
 
     .form__grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Wide tables scroll sideways on small screens instead of widening the page */
+.table-scroll {
+    overflow-x: auto;
+}
+
+@media (max-width: 900px) {
+    .data-table th,
+    .data-table td {
+        padding: 10px 14px;
+        white-space: nowrap;
     }
 }
