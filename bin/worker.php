@@ -27,4 +27,4 @@ $db = Database::connection();
 
 $log('Worker started.');
 
-(new Monitor($db, new ServerRepository($db), new CheckRepository($db), $log))->run();
+(new Monitor($db, new ServerRepository($db), new CheckRepository($db), new IncidentRepository($db), $log))->run();

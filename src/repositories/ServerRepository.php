@@ -20,8 +20,9 @@ final class ServerRepository
                              status, consecutive_failures, last_checked_at, last_response_ms,
                              last_status_code, last_error';
 
-    private const RESET_MONITORING = "status = 'pending', consecutive_failures = 0, last_checked_at = NULL,
-                                      last_response_ms = NULL, last_status_code = NULL, last_error = NULL";
+    private const RESET_MONITORING = "status = 'pending', consecutive_failures = 0, failing_since = NULL,
+                                      last_checked_at = NULL, last_response_ms = NULL, last_status_code = NULL,
+                                      last_error = NULL";
 
     private readonly PDO $db;
 
@@ -117,14 +118,17 @@ final class ServerRepository
     }
 
     /**
-     * Pausing keeps the original pause time if the server is already paused.
-     * Resuming schedules a check right away.
+     * Pausing keeps the original pause time if the server is already paused, and forgets the up/down
+     * status: after resuming, the server starts fresh (Pending) and is checked right away.
+     * The last check's result is kept for display.
      */
     public function setPaused(int $id, int $userId, bool $paused): bool
     {
         $statement = $this->db->prepare(
             $paused
-                ? 'UPDATE servers SET paused_at = coalesce(paused_at, now()) WHERE id = :id AND user_id = :user_id'
+                ? "UPDATE servers
+                   SET paused_at = coalesce(paused_at, now()), status = 'pending', consecutive_failures = 0, failing_since = NULL
+                   WHERE id = :id AND user_id = :user_id"
                 : 'UPDATE servers SET paused_at = NULL, next_check_at = now() WHERE id = :id AND user_id = :user_id'
         );
         $statement->execute(['id' => $id, 'user_id' => $userId]);
@@ -170,13 +174,22 @@ final class ServerRepository
      * - a successful check makes it "up" and resets the failure count;
      * - a failed check makes it "down" once $failureThreshold checks in a row have failed;
      *   before that the status stays as it was (one missed check isn't an outage).
+     * failing_since remembers when the current streak of failures began.
      *
-     * @return array{previous: string, current: string}|null null if the server was deleted meanwhile
+     * The result is ignored (null returned) if, while it was being checked, the server was deleted,
+     * paused, or given a different endpoint or protocol: it no longer describes the server.
+     *
+     * @param Server $server the server as it was when the check started
+     * @return array{previous: string, current: string, failingSince: ?DateTimeImmutable}|null
      */
-    public function applyCheckResult(int $id, CheckResult $result, int $failureThreshold): ?array
+    public function applyCheckResult(Server $server, CheckResult $result, int $failureThreshold): ?array
     {
         $statement = $this->db->prepare(
-            "WITH previous AS (SELECT id, status FROM servers WHERE id = :id FOR UPDATE)
+            "WITH previous AS (
+                 SELECT id, status FROM servers
+                 WHERE id = :id AND paused_at IS NULL AND endpoint = :endpoint AND protocol = :protocol
+                 FOR UPDATE
+             )
              UPDATE servers AS s
              SET consecutive_failures = CASE WHEN :is_up_a THEN 0 ELSE s.consecutive_failures + 1 END,
                  status = CASE
@@ -184,19 +197,23 @@ final class ServerRepository
                      WHEN s.consecutive_failures + 1 >= :threshold THEN 'down'
                      ELSE s.status
                  END,
+                 failing_since = CASE WHEN :is_up_c THEN NULL ELSE coalesce(s.failing_since, now()) END,
                  last_checked_at = now(),
                  last_response_ms = :response_ms,
                  last_status_code = :status_code,
                  last_error = :error
              FROM previous
              WHERE s.id = previous.id
-             RETURNING previous.status AS previous_status, s.status AS current_status"
+             RETURNING previous.status AS previous_status, s.status AS current_status, s.failing_since"
         );
         $isUp = $result->isUp ? 'true' : 'false';
         $statement->execute([
-            'id' => $id,
-            'is_up_a' => $isUp, ## ? Native prepares can't reuse one placeholder twice
+            'id' => $server->id,
+            'endpoint' => $server->endpoint,
+            'protocol' => $server->protocol,
+            'is_up_a' => $isUp, ## ? Native prepares can't reuse one placeholder
             'is_up_b' => $isUp,
+            'is_up_c' => $isUp,
             'threshold' => $failureThreshold,
             'response_ms' => $result->responseMs,
             'status_code' => $result->statusCode,
@@ -205,6 +222,13 @@ final class ServerRepository
 
         $row = $statement->fetch();
 
-        return $row === false ? null : ['previous' => $row['previous_status'], 'current' => $row['current_status']];
+        if ($row === false)
+            return null;
+
+        return [
+            'previous' => $row['previous_status'],
+            'current' => $row['current_status'],
+            'failingSince' => $row['failing_since'] !== null ? new DateTimeImmutable($row['failing_since']) : null,
+        ];
     }
 }

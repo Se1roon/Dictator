@@ -6,6 +6,7 @@ require_once __DIR__ . '/AppController.php';
 require_once dirname(__DIR__) . '/forms/ServerForm.php';
 require_once dirname(__DIR__) . '/repositories/ServerRepository.php';
 require_once dirname(__DIR__) . '/repositories/CheckRepository.php';
+require_once dirname(__DIR__) . '/repositories/IncidentRepository.php';
 
 /**
  * Adding, viewing, editing, pausing and deleting servers.
@@ -16,10 +17,12 @@ require_once dirname(__DIR__) . '/repositories/CheckRepository.php';
 final class ServersController extends AppController
 {
     private readonly ServerRepository $servers;
+    private readonly IncidentRepository $incidents;
 
     public function __construct()
     {
         $this->servers = new ServerRepository();
+        $this->incidents = new IncidentRepository();
     }
 
     public function store(): void
@@ -72,16 +75,23 @@ final class ServersController extends AppController
             $this->redirect('/servers/' . $id . '/edit');
         }
 
-        $this->servers->update(
-            $server->id,
-            $server->userId,
-            $form->name,
-            $form->protocol,
-            $form->endpoint,
-            (int) $form->interval,
-            $form->alertsEnabled,
-            targetChanged: $form->endpoint !== $server->endpoint || $form->protocol !== $server->protocol,
-        );
+        $targetChanged = $form->endpoint !== $server->endpoint || $form->protocol !== $server->protocol;
+
+        $this->inTransaction(function () use ($server, $form, $targetChanged): void {
+            $this->servers->update(
+                $server->id,
+                $server->userId,
+                $form->name,
+                $form->protocol,
+                $form->endpoint,
+                (int) $form->interval,
+                $form->alertsEnabled,
+                $targetChanged,
+            );
+
+            if ($targetChanged) ## ? An outage of the old address doesn't continue on the new one
+                $this->incidents->close($server->id, 'endpoint_changed');
+        });
 
         Flash::set('success', 'Changes saved.');
         $this->redirect('/servers/' . $id);
@@ -113,7 +123,12 @@ final class ServersController extends AppController
         $server = $this->findServerOrFail($id);
         $this->requireValidCsrfToken('/servers/' . $id);
 
-        $this->servers->setPaused($server->id, $server->userId, $paused);
+        $this->inTransaction(function () use ($server, $paused): void {
+            $this->servers->setPaused($server->id, $server->userId, $paused);
+
+            if ($paused) ## ? A paused server isn't watched, so its outage can't be followed any more
+                $this->incidents->close($server->id, 'paused');
+        });
 
         Flash::set('success', $paused ? 'Monitoring paused.' : 'Monitoring resumed.');
         $this->redirect('/servers/' . $id);
@@ -134,6 +149,7 @@ final class ServersController extends AppController
             'breadcrumbs' => ['Servers', $server->name],
             'server' => $server,
             'latestChecks' => (new CheckRepository())->latestForServer($server->id, 10),
+            'ongoingIncident' => $this->incidents->ongoingForServer($server->id, $server->userId),
             'editForm' => $editForm,
             'editDialogOpen' => $editDialogOpen || $failedSubmit !== null,
         ]);
@@ -147,6 +163,20 @@ final class ServersController extends AppController
         $user = $this->requireAuth();
 
         return $this->servers->findForUser($id, $user->id) ?? $this->abortNotFound();
+    }
+
+    private function inTransaction(callable $work): void
+    {
+        $db = Database::connection();
+        $db->beginTransaction();
+
+        try {
+            $work();
+            $db->commit();
+        } catch (\Throwable $exception) {
+            $db->rollBack();
+            throw $exception;
+        }
     }
 
     private function formFromPost(): ServerForm

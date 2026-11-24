@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/repositories/ServerRepository.php';
 require_once dirname(__DIR__) . '/repositories/CheckRepository.php';
+require_once dirname(__DIR__) . '/repositories/IncidentRepository.php';
 require_once __DIR__ . '/Checker.php';
 
 /**
@@ -12,6 +13,9 @@ require_once __DIR__ . '/Checker.php';
  * Every second it takes the servers whose check is due and starts their checks. Checks run in
  * parallel with curl_multi; each result is saved as soon as it arrives, so one slow server doesn't
  * hold up the others. Once an hour, checks older than KEEP_CHECKS_DAYS are deleted.
+ *
+ * When a server goes down an incident is opened (starting at its first failed check);
+ * when it comes back up the incident is closed.
  */
 final class Monitor
 {
@@ -36,6 +40,7 @@ final class Monitor
         private readonly PDO $db,
         private readonly ServerRepository $servers,
         private readonly CheckRepository $checks,
+        private readonly IncidentRepository $incidents,
         private readonly Closure $log,
     ) {
         $this->multi = curl_multi_init();
@@ -99,17 +104,19 @@ final class Monitor
     }
 
     /**
-     * Saves the check and the server's new status together, and logs status changes.
+     * Saves the check, the server's new status and any incident change together, and logs status changes.
      */
     private function save(Server $server, CheckResult $result): void
     {
         $this->db->beginTransaction();
 
         try {
-            $change = $this->servers->applyCheckResult($server->id, $result, self::FAILURE_THRESHOLD);
+            $change = $this->servers->applyCheckResult($server, $result, self::FAILURE_THRESHOLD);
 
-            if ($change !== null) ## ? null: the server was deleted while being checked
+            if ($change !== null) { ## ? null: deleted, paused or changed while being checked
                 $this->checks->insert($server->id, $result);
+                $this->updateIncident($server, $result, $change);
+            }
 
             $this->db->commit();
         } catch (\Throwable $exception) {
@@ -126,6 +133,23 @@ final class Monitor
                 $change['previous'],
                 $result->error !== null ? ': ' . $result->error : '',
             ));
+        }
+    }
+
+    /**
+     * @param array{previous: string, current: string, failingSince: ?DateTimeImmutable} $change
+     */
+    private function updateIncident(Server $server, CheckResult $result, array $change): void
+    {
+        if ($change['current'] === 'down' && $change['previous'] !== 'down') {
+            $this->incidents->open(
+                $server->id,
+                $change['failingSince'] ?? new DateTimeImmutable(),
+                $result->error ?? 'Check failed',
+                $result->statusCode,
+            );
+        } elseif ($change['current'] === 'up' && $change['previous'] === 'down') {
+            $this->incidents->close($server->id, 'recovered');
         }
     }
 
