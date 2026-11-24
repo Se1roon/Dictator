@@ -64,6 +64,10 @@ $outcome = static fn (?string $error, ?int $statusCode): string =>
     <?php endif; ?>
 </ul>
 
+<?php if ($ongoingIncident !== null): ?>
+    <?= View::render('incidents/_banner', ['incident' => $ongoingIncident, 'title' => 'Ongoing incident']) ?>
+<?php endif; ?>
+
 <?php if ($latestChecks === []): ?>
     <section class="card empty-state">
         <h2 class="empty-state__title">No monitoring data yet</h2>

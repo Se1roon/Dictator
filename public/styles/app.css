@@ -1016,3 +1016,421 @@
         white-space: nowrap;
     }
 }
+
+/* ---- Incidents ----------------------------------------------------------- */
+
+/* Count next to "Incidents" in the sidebar / tab bar */
+.nav__count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--sidebar-text-muted);
+}
+
+.nav__link[aria-current="page"] .nav__count {
+    color: var(--sidebar-text);
+}
+
+/* Red "<server> is down" banner on the overview and server page */
+.incident-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 18px 20px;
+    background: var(--color-danger-ring);
+    border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+    border-radius: var(--radius-card);
+}
+
+.incident-banner__icon {
+    width: 20px;
+    height: 20px;
+    color: var(--color-danger);
+}
+
+.incident-banner__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.incident-banner__title {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-danger);
+}
+
+.incident-banner__text {
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.incident-banner__link,
+.incident-card__link {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    align-self: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-danger);
+}
+
+.incident-banner__link .icon,
+.incident-card__link .icon {
+    width: 13px;
+    height: 13px;
+}
+
+/* Section heading with a count: "Ongoing incident 01 - Across 6 monitored servers" */
+.incident-section {
+    margin-bottom: 28px;
+}
+
+.section-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin: 0 0 14px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.section-title__count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-subtle);
+}
+
+.section-title__count--danger {
+    color: var(--color-danger);
+}
+
+.section-title__note {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
+
+/* Green box: "No ongoing incidents" */
+.all-clear {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 22px;
+    background: var(--color-primary-ring);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+    border-radius: var(--radius-card);
+}
+
+.all-clear .icon {
+    width: 22px;
+    height: 22px;
+    color: var(--color-primary);
+}
+
+.all-clear__title {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.all-clear__text {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+/* Ongoing incident card: red header, details below */
+.incident-card {
+    overflow: hidden;
+    margin-bottom: 14px;
+    background: var(--color-surface);
+    border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+    border-radius: var(--radius-card);
+}
+
+.incident-card__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 22px;
+    background: var(--color-danger-ring);
+}
+
+.incident-card__icon {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    color: var(--color-danger);
+}
+
+.incident-card__heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.incident-card__server {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.ongoing-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-danger);
+}
+
+.ongoing-label::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.incident-card__endpoint {
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-text-muted);
+}
+
+.incident-card__details {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 16px;
+    margin: 0;
+    padding: 20px 22px;
+}
+
+.incident-card__details dt {
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.incident-card__details dd {
+    margin: 0;
+}
+
+.incident-card__issue {
+    font-weight: 600;
+    color: var(--color-danger);
+}
+
+.incident-card__mono {
+    font-family: var(--font-mono);
+    font-size: 13px;
+}
+
+/* Resolved incidents: toolbar and table */
+.card__header--toolbar {
+    flex-wrap: wrap;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.toolbar .form__input {
+    height: 38px;
+    font-size: 13px;
+}
+
+.toolbar__search {
+    width: 260px;
+}
+
+.toolbar .button {
+    height: 38px;
+}
+
+.select-compact .form__input {
+    height: 42px;
+    min-width: 160px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.toolbar .select-compact .form__input {
+    height: 38px;
+    font-weight: 400;
+}
+
+.server-link--accent {
+    color: var(--color-primary);
+}
+
+.incident-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.incident-table th {
+    padding: 12px 20px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    background: var(--color-canvas);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.incident-table td {
+    padding: 16px 20px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.incident-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Linked from a banner: highlight the row */
+.incident-table tbody tr:target {
+    background: var(--color-primary-ring);
+}
+
+.incident-table__mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.incident-table__sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--color-text-muted);
+}
+
+.table-empty {
+    margin: 0;
+    padding: 32px 20px;
+    font-size: 14px;
+    text-align: center;
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-border);
+}
+
+.card__footer--split {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+}
+
+@media (max-width: 900px) {
+    .nav__link {
+        position: relative;
+    }
+
+    /* Tab bar: the count sits next to the icon */
+    .nav__count {
+        position: absolute;
+        top: 9px;
+        left: calc(50% + 14px);
+        margin: 0;
+    }
+
+    .incident-banner {
+        flex-wrap: wrap;
+    }
+
+    .incident-banner__link {
+        margin-left: 34px;
+    }
+
+    .incident-card__header {
+        flex-wrap: wrap;
+    }
+
+    .incident-card__link {
+        margin-left: 34px;
+    }
+
+    .incident-card__details {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .incident-card__details > div:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .toolbar {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .toolbar__search,
+    .toolbar .select-compact {
+        flex: 1 1 100%;
+        width: auto;
+    }
+
+    /* Resolved incidents as cards */
+    .incident-table thead {
+        display: none;
+    }
+
+    .incident-table,
+    .incident-table tbody,
+    .incident-table td {
+        display: block;
+    }
+
+    .incident-table tr {
+        display: grid;
+        grid-template-areas:
+            "server server"
+            "status status"
+            "issue issue"
+            "started duration";
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding: 18px 20px;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .incident-table td {
+        padding: 0;
+        border: 0;
+    }
+
+    .incident-table__server   { grid-area: server; }
+    .incident-table__status   { grid-area: status; }
+    .incident-table__issue    { grid-area: issue; }
+    .incident-table__started  { grid-area: started; }
+    .incident-table__duration { grid-area: duration; }
+
+    .incident-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        font-family: var(--font-sans);
+        font-size: 11px;
+        color: var(--color-text-muted);
+    }
+}

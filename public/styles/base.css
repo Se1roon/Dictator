@@ -95,6 +95,11 @@
     box-sizing: border-box;
 }
 
+/* The hidden attribute always hides, even on elements whose class sets a display (e.g. .button) */
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
     font-family: var(--font-sans);
@@ -140,6 +145,7 @@ a:hover {
 .icon--arrow-right    { --icon: url("/assets/arrow-right.svg"); }
 .icon--arrow-up-right { --icon: url("/assets/arrow-up-right.svg"); }
 .icon--bell           { --icon: url("/assets/bell.svg"); }
+.icon--check-circle   { --icon: url("/assets/check-circle.svg"); }
 .icon--chevron-down   { --icon: url("/assets/chevron-down.svg"); }
 .icon--chevron-right  { --icon: url("/assets/chevron-right.svg"); }
 .icon--eye            { --icon: url("/assets/eye.svg"); }

@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/core/Flash.php';
 require_once dirname(__DIR__) . '/core/helpers.php';
 require_once dirname(__DIR__) . '/core/Auth.php';
 require_once dirname(__DIR__) . '/core/View.php';
+require_once dirname(__DIR__) . '/repositories/IncidentRepository.php';
 
 abstract class AppController
 {
@@ -37,6 +38,7 @@ abstract class AppController
             'user' => $user,
             'flashSuccess' => Flash::pull('success'),
             'flashError' => Flash::pull('error'),
+            'ongoingIncidentCount' => (new IncidentRepository())->countOngoingForUser($user->id),
         ], $status);
     }
 
@@ -57,6 +59,16 @@ abstract class AppController
     {
         header('Location: ' . $path, true, $status);
         exit;
+    }
+
+    /**
+     * Reads a query string parameter (?key=value) as a string. Missing ones and arrays become ''.
+     */
+    protected function queryString(string $key): string
+    {
+        $value = $_GET[$key] ?? '';
+
+        return is_string($value) ? $value : '';
     }
 
     /**

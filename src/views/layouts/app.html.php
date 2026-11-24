@@ -4,13 +4,14 @@
  *
  * Variables: $content (the page's HTML), $user (User), $pageTitle,
  *            $activeNav ('overview' | 'incidents' | 'alert-settings'), $breadcrumbs (list of labels),
- *            $flashSuccess, $flashError (one-time messages, may be null).
+ *            $flashSuccess, $flashError (one-time messages, may be null),
+ *            $ongoingIncidentCount (shown next to "Incidents").
  */
 
 $navItems = [
-    ['key' => 'overview', 'href' => '/', 'label' => 'Overview', 'icon' => 'layout-grid'],
-    ['key' => 'incidents', 'href' => '/incidents', 'label' => 'Incidents', 'icon' => 'alert-circle'],
-    ['key' => 'alert-settings', 'href' => '/alert-settings', 'label' => 'Alert settings', 'icon' => 'bell'],
+    ['key' => 'overview', 'href' => '/', 'label' => 'Overview', 'icon' => 'layout-grid', 'count' => 0],
+    ['key' => 'incidents', 'href' => '/incidents', 'label' => 'Incidents', 'icon' => 'alert-circle', 'count' => $ongoingIncidentCount],
+    ['key' => 'alert-settings', 'href' => '/alert-settings', 'label' => 'Alert settings', 'icon' => 'bell', 'count' => 0],
 ];
 ?>
 <!DOCTYPE html>
@@ -47,6 +48,9 @@ $navItems = [
                                <?= $item['key'] === $activeNav ? 'aria-current="page"' : '' ?>>
                                 <span class="icon icon--<?= e($item['icon']) ?>" aria-hidden="true"></span>
                                 <span><?= e($item['label']) ?></span>
+                                <?php if ($item['count'] > 0): ?>
+                                    <span class="nav__count" aria-label="<?= $item['count'] ?> ongoing"><?= $item['count'] ?></span>
+                                <?php endif; ?>
                             </a>
                         </li>
                     <?php endforeach; ?>

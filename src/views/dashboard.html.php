@@ -1,6 +1,7 @@
 <?php
 /**
- * Overview. Variables: $servers (list<Server>), $addForm (ServerForm), $addDialogOpen (bool), $user (User).
+ * Overview. Variables: $servers (list<Server>), $ongoingIncidents (list<Incident>), $addForm (ServerForm),
+ * $addDialogOpen (bool), $user (User).
  */
 ?>
 <header class="page-header">
@@ -17,6 +18,10 @@
         </div>
     <?php endif; ?>
 </header>
+
+<?php foreach ($ongoingIncidents as $incident): ?>
+    <?= View::render('incidents/_banner', ['incident' => $incident]) ?>
+<?php endforeach; ?>
 
 <?php if ($servers === []): ?>
     <section class="card empty-state">

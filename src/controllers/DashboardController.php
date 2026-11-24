@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/AppController.php';
 require_once dirname(__DIR__) . '/forms/ServerForm.php';
 require_once dirname(__DIR__) . '/repositories/ServerRepository.php';
+require_once dirname(__DIR__) . '/repositories/IncidentRepository.php';
 
 final class DashboardController extends AppController
 {
@@ -36,6 +37,7 @@ final class DashboardController extends AppController
             'activeNav' => 'overview',
             'breadcrumbs' => ['Overview'],
             'servers' => (new ServerRepository())->allForUser($user->id),
+            'ongoingIncidents' => (new IncidentRepository())->ongoingForUser($user->id),
             'addForm' => $addForm,
             'addDialogOpen' => $addDialogOpen,
         ]);
