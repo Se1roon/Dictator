@@ -1,11 +1,15 @@
 <?php
 /**
- * Status badge for a server. Variables: $server (Server).
- * Until the check worker exists, an active server is "Pending".
+ * Status badge for a server.
+ * Variables: $server (Server), $long (bool, optional): "Operational" instead of "Up", for the server page.
  */
+$long ??= false;
+
+[$modifier, $label] = match ($server->displayStatus()) {
+    'paused' => ['paused', 'Paused'],
+    'up' => ['up', $long ? 'Operational' : 'Up'],
+    'down' => ['down', 'Down'],
+    default => ['pending', 'Pending'],
+};
 ?>
-<?php if ($server->isPaused()): ?>
-    <span class="badge badge--paused">Paused</span>
-<?php else: ?>
-    <span class="badge badge--pending">Pending</span>
-<?php endif; ?>
+<span class="badge badge--<?= $modifier ?>"><?= $label ?></span>

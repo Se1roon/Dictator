@@ -4,16 +4,24 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/core/Database.php';
 require_once dirname(__DIR__) . '/models/Server.php';
+require_once dirname(__DIR__) . '/monitoring/CheckResult.php';
 
 /**
  * Every query is limited to one user's servers: a server belonging to someone else is
  * treated as not existing. This is the single place that decides who can see which server,
  * so roles (e.g. an admin seeing every server) can be added here later.
+ *
+ * The exceptions are claimDue() and applyCheckResult(), used only by the check worker.
  */
 final class ServerRepository
 {
     private const COLUMNS = 'id, user_id, name, protocol, endpoint, check_interval_seconds,
-                             timeout_seconds, alerts_enabled, paused_at, created_at, updated_at';
+                             timeout_seconds, alerts_enabled, paused_at, created_at, updated_at,
+                             status, consecutive_failures, last_checked_at, last_response_ms,
+                             last_status_code, last_error';
+
+    private const RESET_MONITORING = "status = 'pending', consecutive_failures = 0, last_checked_at = NULL,
+                                      last_response_ms = NULL, last_status_code = NULL, last_error = NULL";
 
     private readonly PDO $db;
 
@@ -73,6 +81,9 @@ final class ServerRepository
     }
 
     /**
+     * Saves the settings and schedules a check right away.
+     *
+     * @param bool $targetChanged endpoint or protocol changed: the old status no longer applies
      * @return bool false when the server doesn't exist or isn't this user's
      */
     public function update(
@@ -83,11 +94,13 @@ final class ServerRepository
         string $endpoint,
         int $checkIntervalSeconds,
         bool $alertsEnabled,
+        bool $targetChanged,
     ): bool {
         $statement = $this->db->prepare(
             'UPDATE servers
              SET name = :name, protocol = :protocol, endpoint = :endpoint,
-                 check_interval_seconds = :interval, alerts_enabled = :alerts
+                 check_interval_seconds = :interval, alerts_enabled = :alerts,
+                 next_check_at = now()' . ($targetChanged ? ', ' . self::RESET_MONITORING : '') . '
              WHERE id = :id AND user_id = :user_id'
         );
         $statement->execute([
@@ -105,13 +118,14 @@ final class ServerRepository
 
     /**
      * Pausing keeps the original pause time if the server is already paused.
+     * Resuming schedules a check right away.
      */
     public function setPaused(int $id, int $userId, bool $paused): bool
     {
         $statement = $this->db->prepare(
             $paused
                 ? 'UPDATE servers SET paused_at = coalesce(paused_at, now()) WHERE id = :id AND user_id = :user_id'
-                : 'UPDATE servers SET paused_at = NULL WHERE id = :id AND user_id = :user_id'
+                : 'UPDATE servers SET paused_at = NULL, next_check_at = now() WHERE id = :id AND user_id = :user_id'
         );
         $statement->execute(['id' => $id, 'user_id' => $userId]);
 
@@ -124,5 +138,73 @@ final class ServerRepository
         $statement->execute(['id' => $id, 'user_id' => $userId]);
 
         return $statement->rowCount() === 1;
+    }
+
+    /**
+     * Worker only. Takes up to $limit active servers whose check is due and moves their next check
+     * one interval ahead, in one statement. SKIP LOCKED means two workers never take the same server.
+     *
+     * @return list<Server>
+     */
+    public function claimDue(int $limit): array
+    {
+        $statement = $this->db->prepare(
+            'UPDATE servers
+             SET next_check_at = now() + make_interval(secs => check_interval_seconds)
+             WHERE id IN (
+                 SELECT id FROM servers
+                 WHERE paused_at IS NULL AND next_check_at <= now()
+                 ORDER BY next_check_at
+                 LIMIT :limit
+                 FOR UPDATE SKIP LOCKED
+             )
+             RETURNING ' . self::COLUMNS
+        );
+        $statement->execute(['limit' => $limit]);
+
+        return array_map(Server::fromRow(...), $statement->fetchAll());
+    }
+
+    /**
+     * Worker only. Stores the latest result on the server and updates its status:
+     * - a successful check makes it "up" and resets the failure count;
+     * - a failed check makes it "down" once $failureThreshold checks in a row have failed;
+     *   before that the status stays as it was (one missed check isn't an outage).
+     *
+     * @return array{previous: string, current: string}|null null if the server was deleted meanwhile
+     */
+    public function applyCheckResult(int $id, CheckResult $result, int $failureThreshold): ?array
+    {
+        $statement = $this->db->prepare(
+            "WITH previous AS (SELECT id, status FROM servers WHERE id = :id FOR UPDATE)
+             UPDATE servers AS s
+             SET consecutive_failures = CASE WHEN :is_up_a THEN 0 ELSE s.consecutive_failures + 1 END,
+                 status = CASE
+                     WHEN :is_up_b THEN 'up'
+                     WHEN s.consecutive_failures + 1 >= :threshold THEN 'down'
+                     ELSE s.status
+                 END,
+                 last_checked_at = now(),
+                 last_response_ms = :response_ms,
+                 last_status_code = :status_code,
+                 last_error = :error
+             FROM previous
+             WHERE s.id = previous.id
+             RETURNING previous.status AS previous_status, s.status AS current_status"
+        );
+        $isUp = $result->isUp ? 'true' : 'false';
+        $statement->execute([
+            'id' => $id,
+            'is_up_a' => $isUp, ## ? Native prepares can't reuse one placeholder twice
+            'is_up_b' => $isUp,
+            'threshold' => $failureThreshold,
+            'response_ms' => $result->responseMs,
+            'status_code' => $result->statusCode,
+            'error' => $result->error,
+        ]);
+
+        $row = $statement->fetch();
+
+        return $row === false ? null : ['previous' => $row['previous_status'], 'current' => $row['current_status']];
     }
 }

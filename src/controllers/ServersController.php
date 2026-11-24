@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/AppController.php';
 require_once dirname(__DIR__) . '/forms/ServerForm.php';
 require_once dirname(__DIR__) . '/repositories/ServerRepository.php';
+require_once dirname(__DIR__) . '/repositories/CheckRepository.php';
 
 /**
  * Adding, viewing, editing, pausing and deleting servers.
@@ -79,6 +80,7 @@ final class ServersController extends AppController
             $form->endpoint,
             (int) $form->interval,
             $form->alertsEnabled,
+            targetChanged: $form->endpoint !== $server->endpoint || $form->protocol !== $server->protocol,
         );
 
         Flash::set('success', 'Changes saved.');
@@ -131,6 +133,7 @@ final class ServersController extends AppController
             'activeNav' => 'overview',
             'breadcrumbs' => ['Servers', $server->name],
             'server' => $server,
+            'latestChecks' => (new CheckRepository())->latestForServer($server->id, 10),
             'editForm' => $editForm,
             'editDialogOpen' => $editDialogOpen || $failedSubmit !== null,
         ]);

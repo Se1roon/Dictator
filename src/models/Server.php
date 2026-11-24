@@ -34,6 +34,12 @@ final readonly class Server
         public ?DateTimeImmutable $pausedAt,
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
+        public string $status,              ## ? pending, up or down (see Monitor for when it changes)
+        public int $consecutiveFailures,
+        public ?DateTimeImmutable $lastCheckedAt,
+        public ?int $lastResponseMs,
+        public ?int $lastStatusCode,
+        public ?string $lastError,
     ) {}
 
     /**
@@ -53,12 +59,34 @@ final readonly class Server
             pausedAt: $row['paused_at'] !== null ? new DateTimeImmutable($row['paused_at']) : null,
             createdAt: new DateTimeImmutable($row['created_at']),
             updatedAt: new DateTimeImmutable($row['updated_at']),
+            status: $row['status'],
+            consecutiveFailures: (int) $row['consecutive_failures'],
+            lastCheckedAt: $row['last_checked_at'] !== null ? new DateTimeImmutable($row['last_checked_at']) : null,
+            lastResponseMs: $row['last_response_ms'] !== null ? (int) $row['last_response_ms'] : null,
+            lastStatusCode: $row['last_status_code'] !== null ? (int) $row['last_status_code'] : null,
+            lastError: $row['last_error'],
         );
     }
 
     public function isPaused(): bool
     {
         return $this->pausedAt !== null;
+    }
+
+    /**
+     * What the status badge shows: paused, pending, up or down.
+     */
+    public function displayStatus(): string
+    {
+        return $this->isPaused() ? 'paused' : $this->status;
+    }
+
+    /**
+     * Did the most recent check fail? (The status only turns "down" after several failures in a row.)
+     */
+    public function lastCheckFailed(): bool
+    {
+        return $this->lastCheckedAt !== null && $this->lastError !== null;
     }
 
     public function isHttp(): bool
