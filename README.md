@@ -59,6 +59,7 @@ Usługa `worker` (`bin/worker.php`) sprawdza każdy aktywny serwer co ustawiony 
 - TCP: samo nawiązanie połączenia z `host:port`.
 - Limit czasu: 30 s. Serwer jest oznaczany jako „Down” dopiero po 2 nieudanych sprawdzeniach z rzędu.
 - Wyniki trafiają do tabeli `checks`; starsze niż 90 dni są usuwane automatycznie.
+- Gdy serwer przechodzi w stan „Down”, worker otwiera incydent (od czasu pierwszego nieudanego sprawdzenia); pierwsze udane sprawdzenie go zamyka. Wstrzymanie monitoringu lub zmiana adresu serwera także zamyka trwający incydent.
 
 Worker działa cały czas, więc po zmianie kodu PHP trzeba go zrestartować. Logi pokazują zmiany statusów serwerów:
 
