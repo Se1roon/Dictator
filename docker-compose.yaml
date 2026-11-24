@@ -1,5 +1,14 @@
 name: dictator
 
+# Settings shared by every service that runs the app's PHP code
+x-app-environment: &app-environment
+  APP_DEBUG: ${APP_DEBUG:-false}
+  DB_HOST: db
+  DB_PORT: 5432
+  DB_NAME: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+  DB_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+  DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
 services:
   server:
     build:
@@ -22,16 +31,44 @@ services:
     command: ["sh", "-c", "php bin/migrate.php && exec php-fpm"]
     volumes:
       - .:/dictator
-    environment:
-      APP_DEBUG: ${APP_DEBUG:-false}
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_NAME: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
-      DB_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    environment: *app-environment
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - dictator-network
+
+  # Checks every server at its interval (bin/worker.php). Restart it after changing PHP code.
+  worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    # Migrations too, so the worker never starts against an old schema (runs are locked, so this is safe)
+    command: ["sh", "-c", "php bin/migrate.php && exec php bin/worker.php"]
+    init: true # stops promptly on "docker compose stop"
+    restart: unless-stopped
+    volumes:
+      - .:/dictator
+    environment: *app-environment
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - dictator-network
+
+  # Fake server for trying out monitoring (development only), see docker/testtarget/server.php.
+  # Inside Docker: http://testtarget:8000 — from your browser: http://localhost:8081
+  testtarget:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    command: ["php", "-S", "0.0.0.0:8000", "docker/testtarget/server.php"]
+    environment:
+      PHP_CLI_SERVER_WORKERS: 16 # answers many checks at once; a slow response doesn't block the rest
+    ports:
+      - "127.0.0.1:8081:8000"
+    volumes:
+      - .:/dictator
     networks:
       - dictator-network
 
