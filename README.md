@@ -28,6 +28,15 @@ Aplikacja: http://localhost:8080
 
 Baza danych jest dostępna z hosta pod `localhost:5432` (port można zmienić przez `POSTGRES_HOST_PORT` w `.env`).
 
+### pgAdmin
+
+Panel do przeglądania bazy: http://localhost:5050 (port: `PGADMIN_HOST_PORT` w `.env`).
+
+1. Zaloguj się danymi `PGADMIN_EMAIL` i `PGADMIN_PASSWORD` z `.env`.
+2. Serwer „Dictator” jest już dodany. Przy pierwszym połączeniu podaj `POSTGRES_PASSWORD` z `.env` i zaznacz „Save password”.
+
+pgAdmin działa tylko lokalnie (port dostępny wyłącznie z `localhost`). Jego ustawienia są zapisywane w wolumenie `pgadmin-data`.
+
 ### Migracje bazy danych
 
 Schemat bazy jest opisany plikami SQL w `migrations/`. Brakujące migracje uruchamiają się automatycznie przy każdym starcie kontenera `php`. Ręcznie:

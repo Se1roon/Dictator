@@ -72,6 +72,28 @@ services:
     networks:
       - dictator-network
 
+  # Database admin in the browser: http://localhost:5050
+  # Log in with PGADMIN_EMAIL / PGADMIN_PASSWORD from .env; the "Dictator" database is already listed.
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    entrypoint: ["/bin/sh", "/dictator/pgadmin-entrypoint.sh"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?Set PGADMIN_PASSWORD in .env}
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False" # no extra password to unlock saved DB passwords
+      PGADMIN_DISABLE_POSTFIX: "true" # pgAdmin doesn't need to send email
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+    ports:
+      - "127.0.0.1:${PGADMIN_HOST_PORT:-5050}:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./docker/pgadmin/entrypoint.sh:/dictator/pgadmin-entrypoint.sh:ro
+    depends_on:
+      - db
+    networks:
+      - dictator-network
+
   db:
     image: postgres:17-alpine
     environment:
@@ -94,6 +116,7 @@ services:
 
 volumes:
   db-data:
+  pgadmin-data:
 
 networks:
   dictator-network:
