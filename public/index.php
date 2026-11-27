@@ -39,6 +39,8 @@ $routing->post('/servers/{id}/delete', ServersController::class, 'destroy');
 
 $routing->get('/incidents', IncidentsController::class, 'index');
 $routing->get('/alert-settings', AlertSettingsController::class, 'index');
+$routing->post('/alert-settings', AlertSettingsController::class, 'save');
+$routing->post('/alert-settings/test', AlertSettingsController::class, 'sendTest');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],

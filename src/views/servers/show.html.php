@@ -65,7 +65,11 @@ $outcome = static fn (?string $error, ?int $statusCode): string =>
 </ul>
 
 <?php if ($ongoingIncident !== null): ?>
-    <?= View::render('incidents/_banner', ['incident' => $ongoingIncident, 'title' => 'Ongoing incident']) ?>
+    <?= View::render('incidents/_banner', [
+        'incident' => $ongoingIncident,
+        'downEmail' => $ongoingIncidentEmail,
+        'title' => 'Ongoing incident',
+    ]) ?>
 <?php endif; ?>
 
 <?php if ($latestChecks === []): ?>
@@ -125,7 +129,7 @@ $outcome = static fn (?string $error, ?int $statusCode): string =>
     'form' => $editForm,
     'open' => $editDialogOpen,
     'closeUrl' => $base,
-    'alertEmail' => $user->email,
+    'alertSettings' => $alertSettings,
     'deleteAction' => $base . '/delete',
     'serverName' => $server->name,
 ]) ?>

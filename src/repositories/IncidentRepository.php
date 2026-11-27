@@ -25,13 +25,16 @@ final class IncidentRepository
 
     /**
      * Opens an incident for a server that just went down. Does nothing if one is already ongoing.
+     *
+     * @return int|null the new incident's id; null if one was already ongoing
      */
-    public function open(int $serverId, DateTimeImmutable $startedAt, string $cause, ?int $statusCode): void
+    public function open(int $serverId, DateTimeImmutable $startedAt, string $cause, ?int $statusCode): ?int
     {
         $statement = $this->db->prepare(
             'INSERT INTO incidents (server_id, started_at, cause, status_code)
              VALUES (:server_id, :started_at, :cause, :status_code)
-             ON CONFLICT (server_id) WHERE resolved_at IS NULL DO NOTHING'
+             ON CONFLICT (server_id) WHERE resolved_at IS NULL DO NOTHING
+             RETURNING id'
         );
         $statement->execute([
             'server_id' => $serverId,
@@ -39,20 +42,43 @@ final class IncidentRepository
             'cause' => $cause,
             'status_code' => $statusCode,
         ]);
+
+        $id = $statement->fetchColumn();
+
+        return $id === false ? null : (int) $id;
     }
 
     /**
      * Closes the server's ongoing incident, if any.
      *
      * @param string $reason recovered, paused or endpoint_changed
+     * @return int|null the closed incident's id; null if none was ongoing
      */
-    public function close(int $serverId, string $reason): void
+    public function close(int $serverId, string $reason): ?int
     {
         $statement = $this->db->prepare(
             'UPDATE incidents SET resolved_at = now(), close_reason = :reason
-             WHERE server_id = :server_id AND resolved_at IS NULL'
+             WHERE server_id = :server_id AND resolved_at IS NULL
+             RETURNING id'
         );
         $statement->execute(['server_id' => $serverId, 'reason' => $reason]);
+
+        $id = $statement->fetchColumn();
+
+        return $id === false ? null : (int) $id;
+    }
+
+    /**
+     * Worker only (no user check): one incident with its server's name and endpoint.
+     */
+    public function find(int $id): ?Incident
+    {
+        $statement = $this->db->prepare(self::SELECT . ' WHERE i.id = :id');
+        $statement->execute(['id' => $id]);
+
+        $row = $statement->fetch();
+
+        return $row === false ? null : Incident::fromRow($row);
     }
 
     /**

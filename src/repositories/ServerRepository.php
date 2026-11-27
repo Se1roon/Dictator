@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/core/Database.php';
 require_once dirname(__DIR__) . '/models/Server.php';
 require_once dirname(__DIR__) . '/monitoring/CheckResult.php';
+require_once dirname(__DIR__) . '/models/AlertSettings.php';
 
 /**
  * Every query is limited to one user's servers: a server belonging to someone else is
@@ -172,8 +173,8 @@ final class ServerRepository
     /**
      * Worker only. Stores the latest result on the server and updates its status:
      * - a successful check makes it "up" and resets the failure count;
-     * - a failed check makes it "down" once $failureThreshold checks in a row have failed;
-     *   before that the status stays as it was (one missed check isn't an outage).
+     * - a failed check makes it "down" once enough checks in a row have failed (the owner's
+     *   failure threshold from alert settings, default 2); before that the status stays as it was.
      * failing_since remembers when the current streak of failures began.
      *
      * The result is ignored (null returned) if, while it was being checked, the server was deleted,
@@ -182,7 +183,7 @@ final class ServerRepository
      * @param Server $server the server as it was when the check started
      * @return array{previous: string, current: string, failingSince: ?DateTimeImmutable}|null
      */
-    public function applyCheckResult(Server $server, CheckResult $result, int $failureThreshold): ?array
+    public function applyCheckResult(Server $server, CheckResult $result): ?array
     {
         $statement = $this->db->prepare(
             "WITH previous AS (
@@ -194,7 +195,10 @@ final class ServerRepository
              SET consecutive_failures = CASE WHEN :is_up_a THEN 0 ELSE s.consecutive_failures + 1 END,
                  status = CASE
                      WHEN :is_up_b THEN 'up'
-                     WHEN s.consecutive_failures + 1 >= :threshold THEN 'down'
+                     WHEN s.consecutive_failures + 1 >= coalesce(
+                         (SELECT failure_threshold FROM alert_settings WHERE user_id = s.user_id),
+                         :default_threshold
+                     ) THEN 'down'
                      ELSE s.status
                  END,
                  failing_since = CASE WHEN :is_up_c THEN NULL ELSE coalesce(s.failing_since, now()) END,
@@ -214,7 +218,7 @@ final class ServerRepository
             'is_up_a' => $isUp, ## ? Native prepares can't reuse one placeholder
             'is_up_b' => $isUp,
             'is_up_c' => $isUp,
-            'threshold' => $failureThreshold,
+            'default_threshold' => AlertSettings::DEFAULT_THRESHOLD,
             'response_ms' => $result->responseMs,
             'status_code' => $result->statusCode,
             'error' => $result->error,

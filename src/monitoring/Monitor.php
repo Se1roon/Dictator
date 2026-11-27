@@ -5,6 +5,10 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/repositories/ServerRepository.php';
 require_once dirname(__DIR__) . '/repositories/CheckRepository.php';
 require_once dirname(__DIR__) . '/repositories/IncidentRepository.php';
+require_once dirname(__DIR__) . '/repositories/AlertSettingsRepository.php';
+require_once dirname(__DIR__) . '/repositories/NotificationRepository.php';
+require_once dirname(__DIR__) . '/mail/SmtpMailer.php';
+require_once dirname(__DIR__) . '/mail/AlertEmails.php';
 require_once __DIR__ . '/Checker.php';
 
 /**
@@ -14,18 +18,17 @@ require_once __DIR__ . '/Checker.php';
  * parallel with curl_multi; each result is saved as soon as it arrives, so one slow server doesn't
  * hold up the others. Once an hour, checks older than KEEP_CHECKS_DAYS are deleted.
  *
- * When a server goes down an incident is opened (starting at its first failed check);
- * when it comes back up the incident is closed.
+ * When a server goes down an incident is opened (starting at its first failed check); when it comes
+ * back up the incident is closed. If the server has email alerts on, a down / recovery email is
+ * queued in the same transaction, and sent (with retries) by deliverDueEmails().
  */
 final class Monitor
 {
-    /** Failed checks in a row before a server counts as down. Becomes a setting with alert settings. */
-    public const FAILURE_THRESHOLD = 2;
-
     public const KEEP_CHECKS_DAYS = 90;
 
     private const MAX_CONCURRENT_CHECKS = 50;
-    private const CLAIM_EVERY_SECONDS = 1.0;
+    private const EMAILS_PER_ROUND = 10;
+    private const TICK_SECONDS = 1.0;
     private const CLEANUP_EVERY_SECONDS = 3600.0;
 
     private readonly CurlMultiHandle $multi;
@@ -41,6 +44,10 @@ final class Monitor
         private readonly ServerRepository $servers,
         private readonly CheckRepository $checks,
         private readonly IncidentRepository $incidents,
+        private readonly AlertSettingsRepository $alertSettings,
+        private readonly NotificationRepository $notifications,
+        private readonly SmtpMailer $mailer,
+        private readonly AlertEmails $emails,
         private readonly Closure $log,
     ) {
         $this->multi = curl_multi_init();
@@ -48,7 +55,7 @@ final class Monitor
 
     public function run(): never
     {
-        $nextClaimAt = 0.0;
+        $nextTickAt = 0.0;
         $nextCleanupAt = 0.0;
 
         while (true) {
@@ -59,13 +66,14 @@ final class Monitor
                 $nextCleanupAt = $now + self::CLEANUP_EVERY_SECONDS;
             }
 
-            if ($now >= $nextClaimAt) {
+            if ($now >= $nextTickAt) {
                 $this->startDueChecks();
-                $nextClaimAt = $now + self::CLAIM_EVERY_SECONDS;
+                $this->deliverDueEmails();
+                $nextTickAt = $now + self::TICK_SECONDS;
             }
 
             $this->collectFinishedChecks();
-            $this->waitUntil($nextClaimAt);
+            $this->waitUntil($nextTickAt);
         }
     }
 
@@ -104,14 +112,15 @@ final class Monitor
     }
 
     /**
-     * Saves the check, the server's new status and any incident change together, and logs status changes.
+     * Saves the check, the server's new status, any incident change and its email together,
+     * and logs status changes.
      */
     private function save(Server $server, CheckResult $result): void
     {
         $this->db->beginTransaction();
 
         try {
-            $change = $this->servers->applyCheckResult($server, $result, self::FAILURE_THRESHOLD);
+            $change = $this->servers->applyCheckResult($server, $result);
 
             if ($change !== null) { ## ? null: deleted, paused or changed while being checked
                 $this->checks->insert($server->id, $result);
@@ -142,14 +151,76 @@ final class Monitor
     private function updateIncident(Server $server, CheckResult $result, array $change): void
     {
         if ($change['current'] === 'down' && $change['previous'] !== 'down') {
-            $this->incidents->open(
+            $incidentId = $this->incidents->open(
                 $server->id,
                 $change['failingSince'] ?? new DateTimeImmutable(),
                 $result->error ?? 'Check failed',
                 $result->statusCode,
             );
+
+            if ($incidentId !== null)
+                $this->queueEmail($server, $incidentId, 'down');
         } elseif ($change['current'] === 'up' && $change['previous'] === 'down') {
-            $this->incidents->close($server->id, 'recovered');
+            $incidentId = $this->incidents->close($server->id, 'recovered');
+
+            if ($incidentId !== null)
+                $this->queueEmail($server, $incidentId, 'recovery');
+        }
+    }
+
+    /**
+     * Queues a down / recovery email if the server has alerts on and the owner wants this kind.
+     */
+    private function queueEmail(Server $server, int $incidentId, string $kind): void
+    {
+        if (!$server->alertsEnabled)
+            return;
+
+        $settings = $this->alertSettings->forUser($server->userId);
+
+        if (($kind === 'down' && !$settings->notifyDown) || ($kind === 'recovery' && !$settings->notifyRecovery))
+            return;
+
+        $incident = $this->incidents->find($incidentId);
+
+        if ($incident === null)
+            return;
+
+        $email = $kind === 'down' ? $this->emails->down($incident, $settings) : $this->emails->recovery($incident);
+
+        $this->notifications->enqueue(
+            $server->userId,
+            $incidentId,
+            $kind,
+            $settings->recipientEmail,
+            $email['subject'],
+            $email['body'],
+        );
+    }
+
+    /**
+     * Sends queued emails. A failed send is retried later (see NotificationRepository).
+     */
+    private function deliverDueEmails(): void
+    {
+        foreach ($this->notifications->claimDue(self::EMAILS_PER_ROUND) as $notification) {
+            try {
+                $this->mailer->send($notification->recipient, $notification->subject, $notification->body);
+                $this->notifications->markSent($notification->id);
+
+                ($this->log)(sprintf('Sent %s email #%d to %s', $notification->kind, $notification->id, $notification->recipient));
+            } catch (MailException $exception) {
+                $gaveUp = $this->notifications->markFailed($notification, $exception->getMessage());
+
+                ($this->log)(sprintf(
+                    'Email #%d to %s failed (attempt %d): %s%s',
+                    $notification->id,
+                    $notification->recipient,
+                    $notification->attempts,
+                    $exception->getMessage(),
+                    $gaveUp ? ' - giving up' : ' - will retry',
+                ));
+            }
         }
     }
 

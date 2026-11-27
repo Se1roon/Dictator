@@ -1,6 +1,7 @@
 <?php
 /**
- * Overview. Variables: $servers (list<Server>), $ongoingIncidents (list<Incident>), $addForm (ServerForm),
+ * Overview. Variables: $servers (list<Server>), $ongoingIncidents (list<Incident>), $incidentEmails
+ * (incident id => ['down' => Notification]), $alertSettings (AlertSettings), $addForm (ServerForm),
  * $addDialogOpen (bool), $user (User).
  */
 ?>
@@ -20,7 +21,10 @@
 </header>
 
 <?php foreach ($ongoingIncidents as $incident): ?>
-    <?= View::render('incidents/_banner', ['incident' => $incident]) ?>
+    <?= View::render('incidents/_banner', [
+        'incident' => $incident,
+        'downEmail' => $incidentEmails[$incident->id]['down'] ?? null,
+    ]) ?>
 <?php endforeach; ?>
 
 <?php if ($servers === []): ?>
@@ -103,5 +107,5 @@
     'form' => $addForm,
     'open' => $addDialogOpen,
     'closeUrl' => '/',
-    'alertEmail' => $user->email,
+    'alertSettings' => $alertSettings,
 ]) ?>
