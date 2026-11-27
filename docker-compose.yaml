@@ -8,6 +8,11 @@ x-app-environment: &app-environment
   DB_NAME: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
   DB_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
   DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  APP_URL: ${APP_URL:-http://localhost:8080} # links in alert emails
+  SMTP_HOST: mailpit
+  SMTP_PORT: 1025
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-alerts@dictator.example}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Dictator}
 
 services:
   server:
@@ -69,6 +74,16 @@ services:
       - "127.0.0.1:8081:8000"
     volumes:
       - .:/dictator
+    networks:
+      - dictator-network
+
+  # Catches every email the app sends (nothing reaches real inboxes). Inbox: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    environment:
+      MP_MAX_MESSAGES: 5000 # oldest emails are deleted beyond this
+    ports:
+      - "127.0.0.1:${MAILPIT_HOST_PORT:-8025}:8025" # web inbox; SMTP (1025) is only reachable inside Docker
     networks:
       - dictator-network
 

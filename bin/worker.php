@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 /**
- * Check worker: checks every active server at its interval and saves the results.
+ * Check worker: checks every active server at its interval, saves the results, opens and closes
+ * incidents, and sends the alert emails.
  * Runs in the "worker" Docker service. After changing PHP code, restart it:
  *   docker compose restart worker
  */
@@ -27,4 +28,14 @@ $db = Database::connection();
 
 $log('Worker started.');
 
-(new Monitor($db, new ServerRepository($db), new CheckRepository($db), new IncidentRepository($db), $log))->run();
+(new Monitor(
+    $db,
+    new ServerRepository($db),
+    new CheckRepository($db),
+    new IncidentRepository($db),
+    new AlertSettingsRepository($db),
+    new NotificationRepository($db),
+    SmtpMailer::fromEnvironment(),
+    AlertEmails::fromEnvironment(),
+    $log,
+))->run();

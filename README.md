@@ -66,7 +66,7 @@ Usługa `worker` (`bin/worker.php`) sprawdza każdy aktywny serwer co ustawiony 
 
 - HTTP/HTTPS: zapytanie `GET` (maks. 5 przekierowań); odpowiedź 2xx oznacza, że serwer działa.
 - TCP: samo nawiązanie połączenia z `host:port`.
-- Limit czasu: 30 s. Serwer jest oznaczany jako „Down” dopiero po 2 nieudanych sprawdzeniach z rzędu.
+- Limit czasu: 30 s. Serwer jest oznaczany jako „Down” dopiero po kilku nieudanych sprawdzeniach z rzędu (domyślnie 2, do zmiany w Alert settings).
 - Wyniki trafiają do tabeli `checks`; starsze niż 90 dni są usuwane automatycznie.
 - Gdy serwer przechodzi w stan „Down”, worker otwiera incydent (od czasu pierwszego nieudanego sprawdzenia); pierwsze udane sprawdzenie go zamyka. Wstrzymanie monitoringu lub zmiana adresu serwera także zamyka trwający incydent.
 
@@ -78,6 +78,18 @@ docker compose logs -f worker
 ```
 
 **Uwaga:** worker łączy się z każdym adresem podanym przez użytkownika, także wewnętrznym (`localhost`, usługi w sieci Dockera). To przydatne przy monitorowaniu własnej infrastruktury, ale w publicznej, wieloużytkownikowej instalacji pozwalałoby użytkownikom sprawdzać sieć wewnętrzną serwera (SSRF).
+
+### Powiadomienia e-mail (Mailpit)
+
+Gdy otwiera się incydent, worker wysyła e-mail „… is DOWN”, a po powrocie serwera — „… is back up” (o ile serwer ma włączone alerty, a dany typ jest włączony w Alert settings). Adres odbiorcy, rodzaje powiadomień i próg błędów ustawia się na stronie **Alert settings**; jest tam też przycisk „Send test email”.
+
+W środowisku developerskim wszystkie e-maile przechwytuje **Mailpit** — nic nie trafia do prawdziwych skrzynek. Skrzynka: http://localhost:8025
+
+- Każdy e-mail jest zapisywany w tabeli `notifications` w tej samej transakcji co incydent, więc nie zginie przy awarii workera.
+- Gdy serwer pocztowy nie odpowiada, worker ponawia wysyłkę po 1, 5, 15 i 60 minutach; po 5 nieudanych próbach e-mail jest oznaczany jako nieudany.
+- Linki w e-mailach prowadzą do `APP_URL` z `.env`.
+
+**Uwaga:** klient SMTP jest minimalny — bez szyfrowania (TLS) i logowania, czego wymaga Mailpit. Do wysyłki przez prawdziwego dostawcę poczty trzeba by dodać STARTTLS i uwierzytelnianie.
 
 ### Serwer testowy
 
