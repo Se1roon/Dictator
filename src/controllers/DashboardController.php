@@ -6,6 +6,8 @@ require_once __DIR__ . '/AppController.php';
 require_once dirname(__DIR__) . '/forms/ServerForm.php';
 require_once dirname(__DIR__) . '/repositories/ServerRepository.php';
 require_once dirname(__DIR__) . '/repositories/IncidentRepository.php';
+require_once dirname(__DIR__) . '/repositories/NotificationRepository.php';
+require_once dirname(__DIR__) . '/repositories/AlertSettingsRepository.php';
 
 final class DashboardController extends AppController
 {
@@ -32,12 +34,17 @@ final class DashboardController extends AppController
             ? ServerForm::fromValues($failedSubmit['values'] ?? [], $failedSubmit['errors'] ?? [])
             : ServerForm::blank();
 
+        $ongoingIncidents = (new IncidentRepository())->ongoingForUser($user->id);
+        $incidentIds = array_map(static fn (Incident $incident): int => $incident->id, $ongoingIncidents);
+
         $this->renderApp('dashboard', [
             'pageTitle' => 'Dictator | Overview',
             'activeNav' => 'overview',
             'breadcrumbs' => ['Overview'],
             'servers' => (new ServerRepository())->allForUser($user->id),
-            'ongoingIncidents' => (new IncidentRepository())->ongoingForUser($user->id),
+            'ongoingIncidents' => $ongoingIncidents,
+            'incidentEmails' => (new NotificationRepository())->forIncidents($incidentIds),
+            'alertSettings' => (new AlertSettingsRepository())->forUser($user->id),
             'addForm' => $addForm,
             'addDialogOpen' => $addDialogOpen,
         ]);

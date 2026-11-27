@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/AppController.php';
 require_once dirname(__DIR__) . '/repositories/IncidentRepository.php';
 require_once dirname(__DIR__) . '/repositories/ServerRepository.php';
+require_once dirname(__DIR__) . '/repositories/NotificationRepository.php';
+require_once dirname(__DIR__) . '/repositories/AlertSettingsRepository.php';
 
 final class IncidentsController extends AppController
 {
@@ -40,16 +42,22 @@ final class IncidentsController extends AppController
         $search = trim($this->queryString('q'));
         $search = mb_check_encoding($search, 'UTF-8') ? mb_substr($search, 0, self::SEARCH_MAX_LENGTH) : '';
 
+        $ongoing = $incidents->ongoingForUser($user->id);
         $closed = $incidents->closedForUser($user->id, $range, $serverId, $search, self::LIST_LIMIT);
+
+        $incidentIds = array_map(static fn (Incident $incident): int => $incident->id, [...$ongoing, ...$closed]);
 
         $this->renderApp('incidents', [
             'pageTitle' => 'Dictator | Incidents',
             'activeNav' => 'incidents',
             'breadcrumbs' => ['Incidents'],
-            'ongoing' => $incidents->ongoingForUser($user->id),
+            'ongoing' => $ongoing,
             'closed' => $closed,
             'closedLimitReached' => count($closed) === self::LIST_LIMIT,
+            'emails' => (new NotificationRepository())->forIncidents($incidentIds),
+            'alertSettings' => (new AlertSettingsRepository())->forUser($user->id),
             'servers' => $servers,
+            'coveredCount' => count(array_filter($servers, static fn (Server $server): bool => $server->alertsEnabled)),
             'filters' => ['range' => $range, 'server' => $serverId, 'q' => $search],
             'ranges' => self::RANGES,
         ]);

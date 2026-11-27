@@ -2,7 +2,9 @@
 /**
  * Incidents page.
  * Variables: $ongoing (list<Incident>), $closed (list<Incident>), $closedLimitReached (bool),
- *            $servers (list<Server>), $filters (range, server, q), $ranges (days => label).
+ *            $emails (incident id => ['down' => Notification, 'recovery' => Notification]),
+ *            $alertSettings (AlertSettings), $servers (list<Server>), $coveredCount (int),
+ *            $filters (range, server, q), $ranges (days => label).
  *
  * All filters belong to one GET form (#incident-filters), so they combine and can be bookmarked.
  */
@@ -62,7 +64,7 @@ $isFiltered = $filters['server'] !== null || $filters['q'] !== '';
                     <span class="icon icon--arrow-right" aria-hidden="true"></span>
                 </a>
             </header>
-            <dl class="incident-card__details">
+            <dl class="incident-card__details incident-card__details--with-email">
                 <div>
                     <dt>Issue</dt>
                     <dd class="incident-card__issue"><?= e($incident->title()) ?></dd>
@@ -74,6 +76,15 @@ $isFiltered = $filters['server'] !== null || $filters['q'] !== '';
                 <div>
                     <dt>Duration</dt>
                     <dd class="incident-card__mono text-down"><?= e(formatDuration($incident->durationSeconds())) ?> · ongoing</dd>
+                </div>
+                <div class="incident-card__email">
+                    <dt class="visually-hidden">Email alert</dt>
+                    <dd>
+                        <?= View::render('incidents/_email', [
+                            'down' => $emails[$incident->id]['down'] ?? null,
+                            'recovery' => null,
+                        ]) ?>
+                    </dd>
                 </div>
             </dl>
         </article>
@@ -118,6 +129,7 @@ $isFiltered = $filters['server'] !== null || $filters['q'] !== '';
                     <th scope="col">Started</th>
                     <th scope="col">Duration</th>
                     <th scope="col">Status</th>
+                    <th scope="col">Email alerts</th>
                 </tr>
             </thead>
             <tbody>
@@ -143,6 +155,13 @@ $isFiltered = $filters['server'] !== null || $filters['q'] !== '';
                         <td class="incident-table__status">
                             <span class="badge badge--<?= $incident->closeReason === 'recovered' ? 'up' : 'pending' ?>"><?= e($incident->closeLabel()) ?></span>
                         </td>
+                        <td class="incident-table__email">
+                            <?= View::render('incidents/_email', [
+                                'down' => $emails[$incident->id]['down'] ?? null,
+                                'recovery' => $emails[$incident->id]['recovery'] ?? null,
+                                'compact' => true,
+                            ]) ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -160,3 +179,15 @@ $isFiltered = $filters['server'] !== null || $filters['q'] !== '';
         <span>Newest first</span>
     </footer>
 </section>
+
+<div class="alerts-summary">
+    <span class="alerts-summary__text">
+        <span class="icon icon--mail" aria-hidden="true"></span>
+        Email alerts to <?= e($alertSettings->recipientEmail) ?> · <?= e($alertSettings->kindsLabel()) ?>
+        · <?= $coveredCount ?> of <?= count($servers) ?> <?= count($servers) === 1 ? 'server' : 'servers' ?> covered
+    </span>
+    <a href="/alert-settings">
+        Alert settings
+        <span class="icon icon--arrow-right" aria-hidden="true"></span>
+    </a>
+</div>

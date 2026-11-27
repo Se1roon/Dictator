@@ -1434,3 +1434,256 @@
         color: var(--color-text-muted);
     }
 }
+
+/* ---- Alert settings ------------------------------------------------------ */
+
+.mono {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+}
+
+.settings-card__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 24px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.settings-card__icon {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    color: var(--color-primary);
+}
+
+.settings-card__heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.settings-card__title {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.settings-card__text {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+/* "6 of 6 servers covered" */
+.coverage {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-primary);
+    background: var(--color-primary-ring);
+    border-radius: var(--radius);
+}
+
+/* One setting: description on the left, control on the right */
+.settings-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 16px 32px;
+    margin: 0 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.settings-row:last-child {
+    border-bottom: 0;
+}
+
+.settings-row--toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.settings-row__title {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.settings-row__text {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.settings-row__control {
+    max-width: 440px;
+}
+
+.settings-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.settings-footer__note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.settings-footer__actions {
+    display: flex;
+    gap: 10px;
+}
+
+@media (max-width: 900px) {
+    .settings-card__header {
+        flex-wrap: wrap;
+        padding: 20px;
+    }
+
+    .settings-row {
+        grid-template-columns: 1fr;
+        margin: 0 20px;
+    }
+
+    .settings-row--toggle {
+        align-items: flex-start;
+    }
+
+    .settings-row--toggle .button {
+        flex-shrink: 0;
+    }
+
+    .settings-footer__actions {
+        width: 100%;
+    }
+
+    .settings-footer__actions > * {
+        flex: 1;
+    }
+}
+
+/* ---- Email delivery on incidents ----------------------------------------- */
+
+.email-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.email-state .icon {
+    width: 14px;
+    height: 14px;
+}
+
+.email-state--failed {
+    color: var(--color-danger);
+}
+
+.email-state--pending,
+.email-state--none {
+    color: var(--color-text-muted);
+}
+
+.email-state__recipient {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
+
+/* Email column of the ongoing incident card */
+.incident-card__details--with-email {
+    grid-template-columns: 2fr 1fr 1fr 1.3fr;
+}
+
+.incident-card__email {
+    padding-left: 20px;
+    border-left: 1px solid var(--color-border);
+}
+
+/* "Email alerts to ... - Alert settings ->" under the incidents table */
+.alerts-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.alerts-summary__text {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.alerts-summary__text .icon {
+    color: var(--color-primary);
+}
+
+.alerts-summary a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.alerts-summary a .icon {
+    width: 13px;
+    height: 13px;
+}
+
+@media (max-width: 900px) {
+    .incident-card__details--with-email {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .incident-card__email {
+        grid-column: 1 / -1;
+        padding: 14px 0 0;
+        border-top: 1px solid var(--color-border);
+        border-left: 0;
+    }
+
+    .incident-table__email {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 900px) {
+    /* Row with a button (Send test email): text first, full-width button below */
+    .settings-row--action {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* "1 of 2 servers covered" goes under the heading instead of squeezing it */
+    .coverage {
+        order: 3;
+        margin-left: 34px;
+    }
+}
+
+@media (max-width: 900px) {
+    .settings-card__heading {
+        flex-basis: calc(100% - 34px); /* full width, so the coverage label wraps below */
+    }
+}

@@ -157,6 +157,7 @@ a:hover {
 .icon--pause          { --icon: url("/assets/pause.svg"); }
 .icon--play           { --icon: url("/assets/play.svg"); }
 .icon--plus           { --icon: url("/assets/plus.svg"); }
+.icon--send           { --icon: url("/assets/send.svg"); }
 .icon--server         { --icon: url("/assets/server.svg"); }
 .icon--settings       { --icon: url("/assets/settings-2.svg"); }
 .icon--sun            { --icon: url("/assets/sun.svg"); }

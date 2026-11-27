@@ -7,6 +7,8 @@ require_once dirname(__DIR__) . '/forms/ServerForm.php';
 require_once dirname(__DIR__) . '/repositories/ServerRepository.php';
 require_once dirname(__DIR__) . '/repositories/CheckRepository.php';
 require_once dirname(__DIR__) . '/repositories/IncidentRepository.php';
+require_once dirname(__DIR__) . '/repositories/NotificationRepository.php';
+require_once dirname(__DIR__) . '/repositories/AlertSettingsRepository.php';
 
 /**
  * Adding, viewing, editing, pausing and deleting servers.
@@ -143,13 +145,20 @@ final class ServersController extends AppController
             ? ServerForm::fromValues($failedSubmit['values'] ?? [], $failedSubmit['errors'] ?? [])
             : ServerForm::fromServer($server);
 
+        $ongoingIncident = $this->incidents->ongoingForServer($server->id, $server->userId);
+        $incidentEmails = $ongoingIncident !== null
+            ? (new NotificationRepository())->forIncidents([$ongoingIncident->id])
+            : [];
+
         $this->renderApp('servers/show', [
             'pageTitle' => 'Dictator | ' . $server->name,
             'activeNav' => 'overview',
             'breadcrumbs' => ['Servers', $server->name],
             'server' => $server,
             'latestChecks' => (new CheckRepository())->latestForServer($server->id, 10),
-            'ongoingIncident' => $this->incidents->ongoingForServer($server->id, $server->userId),
+            'ongoingIncident' => $ongoingIncident,
+            'ongoingIncidentEmail' => $ongoingIncident !== null ? ($incidentEmails[$ongoingIncident->id]['down'] ?? null) : null,
+            'alertSettings' => (new AlertSettingsRepository())->forUser($server->userId),
             'editForm' => $editForm,
             'editDialogOpen' => $editDialogOpen || $failedSubmit !== null,
         ]);

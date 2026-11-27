@@ -7,7 +7,7 @@
  *   $form       ServerForm (values + errors)
  *   $open       bool: render already open (/servers/new, /servers/{id}/edit, or after a failed submit)
  *   $closeUrl   where Cancel / × go without JavaScript, and the URL shown after closing with JavaScript
- *   $alertEmail address shown in the "Email alerts" text
+ *   $alertSettings AlertSettings: recipient and threshold shown in the "Email alerts" text
  *   $deleteAction, $serverName  only for Edit: shows "Delete server"
  */
 
@@ -93,8 +93,11 @@ $error = static fn (string $name): string => isset($errors[$name])
                         <span class="icon icon--mail" aria-hidden="true"></span>
                         Email alerts
                     </label>
-                    <p class="toggle-row__text">Send down and recovery emails to <?= e($alertEmail) ?>.</p>
-                    <p class="toggle-row__text">Alert after 2 consecutive failed checks. Uses your workspace alert settings.</p>
+                    <p class="toggle-row__text">Send <?= e(strtolower($alertSettings->kindsLabel())) ?> emails to <?= e($alertSettings->recipientEmail) ?>.</p>
+                    <p class="toggle-row__text">
+                        Alert after <?= e($alertSettings->failureThreshold === 1 ? 'the first failed check' : lcfirst($alertSettings->thresholdLabel())) ?>.
+                        Uses your workspace <a href="/alert-settings">alert settings</a>.
+                    </p>
                 </div>
                 <input class="switch" type="checkbox" role="switch" id="<?= $fieldId('alerts') ?>" name="alerts" value="1"
                        <?= $form->alertsEnabled ? 'checked' : '' ?>>

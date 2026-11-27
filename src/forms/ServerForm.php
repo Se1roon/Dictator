@@ -83,6 +83,8 @@ final class ServerForm
             $this->errors['name'] = 'Enter a name for this server.';
         elseif (!mb_check_encoding($this->name, 'UTF-8'))
             $this->errors['name'] = 'Enter a valid name.';
+        elseif (preg_match('/[\x00-\x1F\x7F]/', $this->name)) ## ? The name goes into email subjects too
+            $this->errors['name'] = 'The name can\'t contain line breaks or other control characters.';
         elseif (mb_strlen($this->name) > self::NAME_MAX_LENGTH)
             $this->errors['name'] = 'Name can be at most ' . self::NAME_MAX_LENGTH . ' characters.';
 
