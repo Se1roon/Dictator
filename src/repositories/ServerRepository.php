@@ -137,6 +137,16 @@ final class ServerRepository
         return $statement->rowCount() === 1;
     }
 
+    public function setAlertsEnabled(int $id, int $userId, bool $enabled): bool
+    {
+        $statement = $this->db->prepare(
+            'UPDATE servers SET alerts_enabled = :enabled WHERE id = :id AND user_id = :user_id'
+        );
+        $statement->execute(['id' => $id, 'user_id' => $userId, 'enabled' => $enabled ? 'true' : 'false']);
+
+        return $statement->rowCount() === 1;
+    }
+
     public function delete(int $id, int $userId): bool
     {
         $statement = $this->db->prepare('DELETE FROM servers WHERE id = :id AND user_id = :user_id');

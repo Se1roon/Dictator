@@ -86,14 +86,19 @@ final class AlertSettingsController extends AppController
     public function sendTest(): void
     {
         $user = $this->requireAuth();
-        $this->requireValidCsrfToken('/alert-settings');
+
+        ## ? Back to where the button was (this page or a server page); nothing else, so it can't send users off-site
+        $returnTo = $this->postString('return_to');
+        $returnTo = preg_match('~^/servers/\d+$~', $returnTo) ? $returnTo : '/alert-settings';
+
+        $this->requireValidCsrfToken($returnTo);
 
         $notifications = new NotificationRepository();
         $lastTest = $notifications->lastCreatedAt($user->id, 'test');
 
         if ($lastTest !== null && time() - $lastTest->getTimestamp() < self::TEST_EMAIL_COOLDOWN_SECONDS) {
             Flash::set('error', 'A test email was just sent. Please wait a few seconds before sending another.');
-            $this->redirect('/alert-settings');
+            $this->redirect($returnTo);
         }
 
         $settings = (new AlertSettingsRepository())->forUser($user->id);
@@ -113,6 +118,6 @@ final class AlertSettingsController extends AppController
         else
             Flash::set('error', 'The test email could not be sent: ' . $error);
 
-        $this->redirect('/alert-settings');
+        $this->redirect($returnTo);
     }
 }

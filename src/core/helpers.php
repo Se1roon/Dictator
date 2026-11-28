@@ -56,6 +56,28 @@ function formatDuration(int $seconds): string
 }
 
 /**
+ * "99.98%", "100%", or "—" without data. Rounded down, so 99.999% doesn't show as 100%.
+ */
+function formatPercent(?float $percent): string
+{
+    if ($percent === null)
+        return '—';
+
+    if ($percent >= 100)
+        return '100%';
+
+    return number_format(floor($percent * 100) / 100, 2) . '%';
+}
+
+/**
+ * What a check found, in a few words: "HTTP 200", "Connected" (TCP), or the error ("Connection timeout").
+ */
+function checkOutcome(?string $error, ?int $statusCode): string
+{
+    return $error ?? ($statusCode !== null ? 'HTTP ' . $statusCode : 'Connected');
+}
+
+/**
  * Short description of common HTTP error statuses: 503 -> "Service unavailable". Null if unknown.
  */
 function httpStatusText(int $statusCode): ?string

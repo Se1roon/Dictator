@@ -105,6 +105,23 @@ final class IncidentRepository
         return (int) $statement->fetchColumn();
     }
 
+    /**
+     * A server's incidents that started in the last $days days (ongoing ones included), newest first.
+     *
+     * @return list<Incident>
+     */
+    public function forServer(int $serverId, int $userId, int $days): array
+    {
+        $statement = $this->db->prepare(
+            self::SELECT . ' WHERE i.server_id = :server_id AND s.user_id = :user_id
+                             AND (i.started_at >= now() - make_interval(days => :days) OR i.resolved_at IS NULL)
+                             ORDER BY i.started_at DESC, i.id DESC'
+        );
+        $statement->execute(['server_id' => $serverId, 'user_id' => $userId, 'days' => $days]);
+
+        return array_map(Incident::fromRow(...), $statement->fetchAll());
+    }
+
     public function ongoingForServer(int $serverId, int $userId): ?Incident
     {
         $statement = $this->db->prepare(

@@ -105,6 +105,16 @@ final readonly class Server
     }
 
     /**
+     * "60-second", "5-minute": for phrases like "60-second interval".
+     */
+    public function intervalAdjective(): string
+    {
+        $seconds = $this->checkIntervalSeconds;
+
+        return $seconds % 60 === 0 && $seconds >= 300 ? ($seconds / 60) . '-minute' : $seconds . '-second';
+    }
+
+    /**
      * Endpoint without the scheme, as in the servers table: "api.acme.io/health".
      */
     public function shortEndpoint(): string
