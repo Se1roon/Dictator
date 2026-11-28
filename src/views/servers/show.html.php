@@ -1,14 +1,18 @@
 <?php
 /**
- * One server. Variables: $server (Server), $latestChecks (list<Check>), $editForm (ServerForm),
- * $editDialogOpen (bool), $user (User).
- * Charts, uptime history and the Incidents / Check history tabs come later.
+ * Server page: heading, tabs, and the current tab's content.
+ *
+ * Variables: $server (Server), $tab ('overview' | 'incidents' | 'checks'), $tabData (variables for the tab),
+ *            $ongoingIncident (?Incident), $ongoingIncidentEmail (?Notification), $alertSettings (AlertSettings),
+ *            $editForm (ServerForm), $editDialogOpen (bool), $user (User).
  */
 $base = '/servers/' . $server->id;
 
-/** What a check found, in a few words: "HTTP 200", "Connected", "Connection timeout". */
-$outcome = static fn (?string $error, ?int $statusCode): string =>
-    $error ?? ($statusCode !== null ? 'HTTP ' . $statusCode : 'Connected');
+$tabs = [
+    'overview' => ['label' => 'Overview', 'href' => $base],
+    'incidents' => ['label' => 'Incidents', 'href' => $base . '/incidents'],
+    'checks' => ['label' => 'Check history', 'href' => $base . '/checks'],
+];
 ?>
 <a class="back-link" href="/">
     <span class="icon icon--arrow-left" aria-hidden="true"></span>
@@ -59,7 +63,7 @@ $outcome = static fn (?string $error, ?int $statusCode): string =>
         <li>Not checked yet</li>
     <?php else: ?>
         <li class="<?= $server->lastCheckFailed() ? 'text-down' : 'text-up' ?>">
-            Last check <?= e(timeAgo($server->lastCheckedAt)) ?> · <?= e($outcome($server->lastError, $server->lastStatusCode)) ?>
+            Last check <?= e(timeAgo($server->lastCheckedAt)) ?> · <?= e(checkOutcome($server->lastError, $server->lastStatusCode)) ?>
         </li>
     <?php endif; ?>
 </ul>
@@ -72,53 +76,13 @@ $outcome = static fn (?string $error, ?int $statusCode): string =>
     ]) ?>
 <?php endif; ?>
 
-<?php if ($latestChecks === []): ?>
-    <section class="card empty-state">
-        <h2 class="empty-state__title">No monitoring data yet</h2>
-        <p class="empty-state__text">
-            <?= $server->isPaused()
-                ? 'Monitoring is paused. Resume it to start checking ' . e($server->name) . '.'
-                : 'The first check of ' . e($server->name) . ' runs within a few seconds. Refresh to see it.' ?>
-        </p>
-    </section>
-<?php else: ?>
-    <section class="card" aria-labelledby="latest-checks-title">
-        <header class="card__header">
-            <h2 class="card__title" id="latest-checks-title">Latest checks</h2>
-        </header>
+<nav class="tabs" aria-label="<?= e($server->name) ?> sections">
+    <?php foreach ($tabs as $key => $item): ?>
+        <a class="tabs__link" href="<?= e($item['href']) ?>" <?= $key === $tab ? 'aria-current="page"' : '' ?>><?= e($item['label']) ?></a>
+    <?php endforeach; ?>
+</nav>
 
-        <div class="table-scroll">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Time (UTC)</th>
-                    <th scope="col">Result</th>
-                    <th scope="col"><?= $server->isHttp() ? 'HTTP status' : 'Details' ?></th>
-                    <th scope="col" class="data-table__number">Response time</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($latestChecks as $check): ?>
-                    <tr>
-                        <td class="data-table__mono"><?= e($check->checkedAt->format('M j, Y · H:i:s')) ?></td>
-                        <td>
-                            <span class="badge badge--<?= $check->isUp ? 'up' : 'down' ?>"><?= $check->isUp ? 'Up' : 'Down' ?></span>
-                        </td>
-                        <td class="data-table__mono"><?= e($outcome($check->error, $check->statusCode)) ?></td>
-                        <td class="data-table__mono data-table__number">
-                            <?= $check->responseMs !== null ? $check->responseMs . ' ms' : '—' ?>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-        </div>
-
-        <footer class="card__footer">
-            The <?= count($latestChecks) ?> most recent checks, newest first.
-        </footer>
-    </section>
-<?php endif; ?>
+<?= View::render('servers/_' . $tab, $tabData + ['server' => $server, 'alertSettings' => $alertSettings]) ?>
 
 <?= View::render('servers/_dialog', [
     'dialogId' => 'edit-server',

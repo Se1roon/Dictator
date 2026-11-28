@@ -9,6 +9,9 @@ require_once dirname(__DIR__) . '/repositories/CheckRepository.php';
 require_once dirname(__DIR__) . '/repositories/IncidentRepository.php';
 require_once dirname(__DIR__) . '/repositories/NotificationRepository.php';
 require_once dirname(__DIR__) . '/repositories/AlertSettingsRepository.php';
+require_once dirname(__DIR__) . '/repositories/StatsRepository.php';
+require_once dirname(__DIR__) . '/charts/ResponseChart.php';
+require_once __DIR__ . '/IncidentsController.php';
 
 /**
  * Adding, viewing, editing, pausing and deleting servers.
@@ -18,6 +21,12 @@ require_once dirname(__DIR__) . '/repositories/AlertSettingsRepository.php';
  */
 final class ServersController extends AppController
 {
+    private const STATS_SECONDS = 30 * 86400;   ## ? Numbers on the Overview tab cover 30 days
+    private const UPTIME_BARS = 60;             ## ? 60 bars of 12 hours = 30 days
+    private const UPTIME_BAR_SECONDS = 12 * 3600;
+    private const CHECKS_PER_PAGE = 20;
+    private const CHECK_HISTORY_DAYS = 90;      ## ? Checks are kept this long (Monitor::KEEP_CHECKS_DAYS)
+
     private readonly ServerRepository $servers;
     private readonly IncidentRepository $incidents;
 
@@ -52,17 +61,92 @@ final class ServersController extends AppController
         $this->redirect('/');
     }
 
+    /**
+     * GET /servers/{id}?range=24h: the Overview tab.
+     */
     public function show(int $id): void
     {
-        $this->renderServer($id, editDialogOpen: false);
+        $this->renderOverview($id, editDialogOpen: false);
     }
 
     /**
-     * GET /servers/{id}/edit: the server page with the Edit dialog open.
+     * GET /servers/{id}/edit: the Overview tab with the Edit dialog open.
      */
     public function edit(int $id): void
     {
-        $this->renderServer($id, editDialogOpen: true);
+        $this->renderOverview($id, editDialogOpen: true);
+    }
+
+    /**
+     * GET /servers/{id}/incidents?range=30
+     */
+    public function showIncidents(int $id): void
+    {
+        $server = $this->findServerOrFail($id);
+
+        $range = (int) $this->queryString('range');
+        $range = array_key_exists($range, IncidentsController::RANGES) ? $range : 30;
+
+        $incidents = $this->incidents->forServer($server->id, $server->userId, $range);
+        $ids = array_map(static fn (Incident $incident): int => $incident->id, $incidents);
+
+        $this->renderServerPage($server, 'incidents', [
+            'incidents' => $incidents,
+            'emails' => (new NotificationRepository())->forIncidents($ids),
+            'range' => $range,
+            'ranges' => IncidentsController::RANGES,
+        ]);
+    }
+
+    /**
+     * GET /servers/{id}/checks?date=2026-11-28&result=down&page=2 (date in UTC, default today)
+     */
+    public function showChecks(int $id): void
+    {
+        $server = $this->findServerOrFail($id);
+        $utc = new DateTimeZone('UTC');
+        $today = new DateTimeImmutable('today', $utc);
+        $oldest = $today->modify('-' . self::CHECK_HISTORY_DAYS . ' days');
+
+        $day = DateTimeImmutable::createFromFormat('!Y-m-d', $this->queryString('date'), $utc) ?: $today;
+        $day = max($oldest, min($today, $day)); ## ? Days outside the stored history clamp to the nearest valid one
+
+        $result = in_array($this->queryString('result'), ['up', 'down'], true) ? $this->queryString('result') : 'all';
+        $isUp = match ($result) { 'up' => true, 'down' => false, default => null };
+
+        $checks = new CheckRepository();
+        $counts = $checks->countForDay($server->id, $day);
+        $matching = match ($result) { 'up' => $counts['up'], 'down' => $counts['total'] - $counts['up'], default => $counts['total'] };
+        $pageCount = max(1, (int) ceil($matching / self::CHECKS_PER_PAGE));
+        $page = min($pageCount, max(1, (int) $this->queryString('page')));
+
+        $this->renderServerPage($server, 'checks', [
+            'day' => $day,
+            'minDay' => $oldest->format('Y-m-d'),
+            'maxDay' => $today->format('Y-m-d'),
+            'result' => $result,
+            'counts' => $counts,
+            'checks' => $checks->pageForDay($server->id, $day, $isUp, self::CHECKS_PER_PAGE, ($page - 1) * self::CHECKS_PER_PAGE),
+            'page' => $page,
+            'pageCount' => $pageCount,
+            'perPage' => self::CHECKS_PER_PAGE,
+            'matching' => $matching,
+        ]);
+    }
+
+    /**
+     * POST /servers/{id}/alerts: the "Email alerts" switch on the Overview tab.
+     */
+    public function setAlerts(int $id): void
+    {
+        $server = $this->findServerOrFail($id);
+        $this->requireValidCsrfToken('/servers/' . $id);
+
+        $enabled = $this->postString('enabled') === '1';
+        $this->servers->setAlertsEnabled($server->id, $server->userId, $enabled);
+
+        Flash::set('success', $enabled ? 'Email alerts turned on.' : 'Email alerts turned off.');
+        $this->redirect('/servers/' . $id);
     }
 
     public function update(int $id): void
@@ -136,11 +220,40 @@ final class ServersController extends AppController
         $this->redirect('/servers/' . $id);
     }
 
-    private function renderServer(int $id, bool $editDialogOpen): void
+    private function renderOverview(int $id, bool $editDialogOpen): void
     {
         $server = $this->findServerOrFail($id);
+        $stats = new StatsRepository();
 
-        $failedSubmit = Flash::pullData(ServerForm::flashKey($id));
+        $range = $this->queryString('range');
+        $range = array_key_exists($range, ResponseChart::RANGES) ? $range : ResponseChart::DEFAULT_RANGE;
+        $rangeConfig = ResponseChart::RANGES[$range];
+
+        $latestIncident = $this->incidents->forServer($server->id, $server->userId, 30)[0] ?? null;
+
+        $this->renderServerPage($server, 'overview', [
+            'uptime' => $stats->uptimePercent($server->id, self::STATS_SECONDS),
+            'summary' => $stats->incidentSummary($server->id, self::STATS_SECONDS),
+            'range' => $range,
+            'responseStats' => $stats->responseStats($server->id, $rangeConfig['seconds']),
+            'chart' => ResponseChart::build(
+                $stats->responseSeries($server->id, $rangeConfig['seconds'], $rangeConfig['bucket']),
+                $range,
+            ),
+            'bars' => $stats->uptimeBars($server->id, self::UPTIME_BARS, self::UPTIME_BAR_SECONDS),
+            'latestIncident' => $latestIncident,
+            'latestIncidentEmails' => $latestIncident !== null
+                ? (new NotificationRepository())->forIncidents([$latestIncident->id])[$latestIncident->id] ?? []
+                : [],
+        ], $editDialogOpen);
+    }
+
+    /**
+     * Renders the server page around one tab: heading, ongoing-incident banner, tabs, Edit dialog.
+     */
+    private function renderServerPage(Server $server, string $tab, array $tabData, bool $editDialogOpen = false): void
+    {
+        $failedSubmit = Flash::pullData(ServerForm::flashKey($server->id));
         $editForm = $failedSubmit !== null
             ? ServerForm::fromValues($failedSubmit['values'] ?? [], $failedSubmit['errors'] ?? [])
             : ServerForm::fromServer($server);
@@ -150,12 +263,15 @@ final class ServersController extends AppController
             ? (new NotificationRepository())->forIncidents([$ongoingIncident->id])
             : [];
 
+        $tabTitles = ['overview' => '', 'incidents' => ' · Incidents', 'checks' => ' · Check history'];
+
         $this->renderApp('servers/show', [
-            'pageTitle' => 'Dictator | ' . $server->name,
+            'pageTitle' => 'Dictator | ' . $server->name . $tabTitles[$tab],
             'activeNav' => 'overview',
             'breadcrumbs' => ['Servers', $server->name],
             'server' => $server,
-            'latestChecks' => (new CheckRepository())->latestForServer($server->id, 10),
+            'tab' => $tab,
+            'tabData' => $tabData,
             'ongoingIncident' => $ongoingIncident,
             'ongoingIncidentEmail' => $ongoingIncident !== null ? ($incidentEmails[$ongoingIncident->id]['down'] ?? null) : null,
             'alertSettings' => (new AlertSettingsRepository())->forUser($server->userId),
