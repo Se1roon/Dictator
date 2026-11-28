@@ -91,6 +91,16 @@ W środowisku developerskim wszystkie e-maile przechwytuje **Mailpit** — nic n
 
 **Uwaga:** klient SMTP jest minimalny — bez szyfrowania (TLS) i logowania, czego wymaga Mailpit. Do wysyłki przez prawdziwego dostawcę poczty trzeba by dodać STARTTLS i uwierzytelnianie.
 
+### Dane demonstracyjne
+
+Wykresy na stronie serwera potrzebują historii. Skrypt dodaje do wskazanego konta trzy serwery „Demo · …” z historią z 30 dni (sprawdzenie co minutę, dwie awarie z incydentami i e-mailami):
+
+```bash
+docker compose exec php php bin/seed-demo.php twoj@email.com
+```
+
+Konto musi już istnieć. Ponowne uruchomienie zastępuje poprzednie serwery demo tego konta; inne serwery nie są zmieniane. Serwery demo wskazują na serwer testowy, więc worker sprawdza je dalej na bieżąco.
+
 ### Serwer testowy
 
 Usługa `testtarget` to atrapa serwera do testowania monitoringu (tylko development). W aplikacji dodaj serwer z adresem `http://testtarget:8000/health`, a jego zachowanie zmieniaj w przeglądarce:
