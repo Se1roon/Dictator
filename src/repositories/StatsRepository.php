@@ -130,6 +130,54 @@ final class StatsRepository
     }
 
     /**
+     * For every server of a user: checks in $count periods of $bucketSeconds ending now (oldest first),
+     * with how many were up and the average response time of the successful ones.
+     * One pass over the checks, for the dashboard's uptime bars and sparklines.
+     *
+     * @return array<int, list<array{total: int, up: int, average: ?int}>> server id => periods
+     */
+    public function periodsByServer(int $userId, int $count, int $bucketSeconds): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT c.server_id,
+                    floor(extract(epoch FROM now() - c.checked_at) / :bucket_a)::int AS periods_ago,
+                    count(*) AS total,
+                    count(*) FILTER (WHERE c.is_up) AS up,
+                    round(avg(c.response_ms) FILTER (WHERE c.is_up)) AS average
+             FROM checks c
+             JOIN servers s ON s.id = c.server_id
+             WHERE s.user_id = :user_id
+               AND c.checked_at > now() - make_interval(secs => CAST(:bucket_b AS integer) * CAST(:count AS integer))
+             GROUP BY 1, 2'
+        );
+        $statement->execute([
+            'user_id' => $userId,
+            'bucket_a' => $bucketSeconds, ## ? Native prepares can't reuse one placeholder
+            'bucket_b' => $bucketSeconds,
+            'count' => $count,
+        ]);
+
+        $empty = array_fill(0, $count, ['total' => 0, 'up' => 0, 'average' => null]);
+        $result = [];
+
+        foreach ($statement->fetchAll() as $row) {
+            $index = $count - 1 - (int) $row['periods_ago']; ## ? 0 = oldest period, $count - 1 = the current one
+
+            if ($index < 0 || $index >= $count)
+                continue;
+
+            $result[(int) $row['server_id']] ??= $empty;
+            $result[(int) $row['server_id']][$index] = [
+                'total' => (int) $row['total'],
+                'up' => (int) $row['up'],
+                'average' => $row['average'] !== null ? (int) $row['average'] : null,
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
      * Uptime in $count consecutive periods of $bucketSeconds ending now, oldest first.
      *
      * @return list<array{start: DateTimeImmutable, end: DateTimeImmutable, total: int, up: int}>

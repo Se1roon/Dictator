@@ -110,6 +110,8 @@ Usługa `testtarget` to atrapa serwera do testowania monitoringu (tylko developm
 - http://localhost:8081/mode/timeout — nie odpowiada przez 35 s (dłużej niż limit)
 - http://localhost:8081/mode/up — znowu `200`
 
+Każda nazwa może mieć osobny przełącznik: `/health/<nazwa>` i `/mode/<nazwa>/down` (np. `/health/tests`). Testy automatyczne używają własnej nazwy, więc nie wpływają na serwery dodane ręcznie z adresem `/health`.
+
 Pozostałe ścieżki (np. `/status/500`, `/redirect/3`) są opisane w `docker/testtarget/server.php`.
 
 ## Struktura projektu

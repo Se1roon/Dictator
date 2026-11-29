@@ -106,6 +106,23 @@ final class IncidentRepository
     }
 
     /**
+     * The user's latest incident events (an incident starting or ending), newest first.
+     *
+     * @return list<Incident>
+     */
+    public function recentForUser(int $userId, int $limit): array
+    {
+        $statement = $this->db->prepare(
+            self::SELECT . ' WHERE s.user_id = :user_id
+                             ORDER BY coalesce(i.resolved_at, i.started_at) DESC, i.id DESC
+                             LIMIT :limit'
+        );
+        $statement->execute(['user_id' => $userId, 'limit' => $limit]);
+
+        return array_map(Incident::fromRow(...), $statement->fetchAll());
+    }
+
+    /**
      * A server's incidents that started in the last $days days (ongoing ones included), newest first.
      *
      * @return list<Incident>
