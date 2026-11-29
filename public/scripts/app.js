@@ -9,17 +9,17 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
-        // Links that open a dialog in place instead of loading its page
-        document.querySelectorAll('[data-dialog-open]').forEach((link) => {
-            link.addEventListener('click', (event) => {
-                const dialog = document.getElementById(link.dataset.dialogOpen);
+        // Links that open a dialog in place instead of loading its page. One listener on the document,
+        // so links inside auto-refreshed parts of the page keep working after they are replaced.
+        document.addEventListener('click', (event) => {
+            const link = event.target.closest('[data-dialog-open]');
+            const dialog = link && document.getElementById(link.dataset.dialogOpen);
 
-                if (!dialog)
-                    return;
+            if (!dialog)
+                return;
 
-                event.preventDefault();
-                showModal(dialog);
-            });
+            event.preventDefault();
+            showModal(dialog);
         });
 
         document.querySelectorAll('dialog.modal').forEach((dialog) => {
@@ -127,6 +127,60 @@
             plot.addEventListener('pointerdown', show); // touch: tap to see a value
             plot.addEventListener('pointerleave', hide);
         });
+
+        // Overview: every 60 seconds, fetch the page again and replace only the parts marked data-live
+        // (stats, table rows, banners...). The search box, an open dialog and the scroll position stay.
+        const liveParts = document.querySelectorAll('[data-live]');
+
+        if (liveParts.length > 0) {
+            const REFRESH_MS = 60_000;
+            let timer = null;
+
+            const refresh = async () => {
+                timer = null;
+
+                if (document.hidden || document.querySelector('dialog[open]')) {
+                    schedule();
+                    return;
+                }
+
+                try {
+                    const response = await fetch(window.location.href, { headers: { Accept: 'text/html' } });
+
+                    if (!response.ok || new URL(response.url).pathname === '/login')
+                        return; // signed out or an error: stop refreshing, the next click will show why
+
+                    const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
+
+                    document.querySelectorAll('[data-live]').forEach((part) => {
+                        const replacement = fresh.querySelector(`[data-live="${part.dataset.live}"]`);
+
+                        if (replacement)
+                            part.innerHTML = replacement.innerHTML;
+                    });
+                } catch {
+                    // Offline for a moment: try again next time
+                }
+
+                schedule();
+            };
+
+            const schedule = () => {
+                if (timer === null)
+                    timer = window.setTimeout(refresh, REFRESH_MS);
+            };
+
+            // Coming back to the tab after a while: refresh right away
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && timer !== null) {
+                    window.clearTimeout(timer);
+                    timer = null;
+                    refresh();
+                }
+            });
+
+            schedule();
+        }
 
         // The endpoint placeholder follows the chosen protocol
         document.querySelectorAll('[data-protocol-select]').forEach((select) => {

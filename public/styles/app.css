@@ -2641,3 +2641,276 @@
         display: none;
     }
 }
+
+/* ---- Dashboard ------------------------------------------------------------ */
+
+.muted {
+    color: var(--color-text-muted);
+}
+
+/* "All servers" / "Down (1)" */
+.chips {
+    display: flex;
+    gap: 6px;
+    margin-left: 6px;
+}
+
+.chip {
+    padding: 5px 10px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    border-radius: var(--radius);
+}
+
+.chip:hover {
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-canvas);
+}
+
+.chip[aria-current="true"] {
+    font-weight: 600;
+    color: var(--color-primary);
+    background: var(--color-primary-ring);
+}
+
+.chip--danger[aria-current="true"] {
+    color: var(--color-danger);
+    background: var(--color-danger-ring);
+}
+
+/* Uptime column: one small bar per period, then the percentage */
+.mini-bars {
+    display: flex;
+    gap: 2px;
+    width: 184px;
+    height: 24px;
+}
+
+.mini-bars__bar {
+    flex: 1;
+    min-width: 0;
+    border-radius: 1px;
+}
+
+.mini-bars__bar--up {
+    background: color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+.mini-bars__bar--down {
+    background: var(--color-danger);
+}
+
+.mini-bars__bar--none {
+    background: var(--color-border);
+}
+
+.mini-bars__caption {
+    display: flex;
+    justify-content: space-between;
+    width: 184px;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--color-text-subtle);
+}
+
+.mini-bars__value {
+    font-size: 11px;
+    color: var(--color-text);
+}
+
+/* Response column: latest value above a sparkline of the last 24 hours */
+.server-table__response {
+    min-width: 120px;
+}
+
+.server-table__response .response,
+.server-table__response .server-table__no-data {
+    display: block;
+}
+
+.sparkline {
+    display: block;
+    width: 100px;
+    height: 28px;
+    margin-top: 4px;
+    overflow: visible;
+}
+
+.sparkline path {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.sparkline--down path {
+    stroke: var(--color-danger);
+}
+
+.server-table__empty td {
+    padding: 32px 20px;
+    font-size: 14px;
+    text-align: center;
+    color: var(--color-text-muted);
+}
+
+.server-table__empty a {
+    margin-left: 8px;
+    font-weight: 600;
+}
+
+.auto-refresh {
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+/* Recent activity + email alerts under the table */
+.dashboard-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin-top: 24px;
+}
+
+.activity__list {
+    margin: 0;
+    padding: 0 20px 8px;
+    list-style: none;
+}
+
+.activity__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.activity__item:first-child {
+    border-top: 0;
+}
+
+.activity__item .icon {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+.activity__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.activity__title {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.activity__title:hover {
+    color: var(--color-primary);
+}
+
+.activity__detail {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.activity__time {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-text-muted);
+}
+
+.alerts-card .card__header .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.alerts-card__recipient {
+    margin: 0 20px 8px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+}
+
+.alerts-card__text {
+    margin: 0 20px 20px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 1100px) {
+    .dashboard-bottom {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mini-bars,
+    .mini-bars__caption {
+        width: 140px;
+    }
+}
+
+@media (max-width: 900px) {
+    .chips {
+        margin-left: auto;
+    }
+
+    /* Each server as a card: name + status, full-width uptime bars, then response and alerts */
+    .server-table tr {
+        grid-template-areas:
+            "server server status"
+            "uptime uptime uptime"
+            "response response alerts";
+    }
+
+    .server-table__uptime .mini-bars,
+    .server-table__uptime .mini-bars__caption {
+        width: 100%;
+    }
+
+    .server-table__response {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 14px;
+    }
+
+    .server-table__response::before {
+        flex-basis: 100%;
+    }
+
+    .server-table__response .sparkline {
+        margin-top: 0;
+    }
+
+    .server-table tr.server-table__empty {
+        display: block;
+    }
+
+    .server-table__empty td {
+        display: block;
+    }
+
+    .activity__item {
+        flex-wrap: wrap;
+    }
+
+    .activity__time {
+        margin-left: 30px;
+    }
+}
+
+@media (max-width: 900px) {
+    /* Banner: text full width, "View incident" on its own line below */
+    .incident-banner__body {
+        flex-basis: calc(100% - 34px);
+    }
+}
