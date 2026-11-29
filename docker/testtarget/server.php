@@ -10,6 +10,10 @@
  *   /mode/slow         waits 3 seconds, then 200
  *   /mode/timeout      waits 35 seconds (longer than the 30 s check timeout)
  *   /mode              shows the current mode
+ *
+ *   /health/{name}, /mode/{name}/{mode}, /mode/{name}
+ *                      the same with a separate switch per name (letters, digits, - and _), so
+ *                      automated tests can use e.g. /health/tests without affecting /health
  *   /status/{code}     answers with that HTTP status, e.g. /status/500
  *   /delay/{seconds}   waits up to 60 seconds, then 200
  *   /redirect/{n}      redirects n times, then 200; /redirect/loop redirects forever
@@ -19,25 +23,31 @@
 declare(strict_types=1);
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-$modeFile = sys_get_temp_dir() . '/testtarget-mode';
 $modes = ['up', 'down', 'slow', 'timeout'];
+
+## ? One switch for /health, and one per name for /health/{name}
+$modeFile = static fn (?string $name): string =>
+    sys_get_temp_dir() . '/testtarget-mode' . ($name !== null ? '-' . $name : '');
+$readMode = static fn (?string $name): string =>
+    is_file($modeFile($name)) ? trim((string) file_get_contents($modeFile($name))) : 'up';
 
 header('Content-Type: text/plain; charset=utf-8');
 header('Cache-Control: no-store');
 
-if (preg_match('~^/mode/(\w+)$~', $path, $m) && in_array($m[1], $modes, true)) {
-    file_put_contents($modeFile, $m[1]);
-    echo "Mode set to {$m[1]}. /health now follows it.\n";
+if (preg_match('~^/mode(?:/([\w-]{1,40}))?/(\w+)$~', $path, $m) && in_array($m[2], $modes, true)) {
+    $name = $m[1] !== '' ? $m[1] : null;
+    file_put_contents($modeFile($name), $m[2]);
+    echo 'Mode set to ' . $m[2] . '. ' . ($name !== null ? '/health/' . $name : '/health') . " now follows it.\n";
     return;
 }
 
-if ($path === '/mode') {
-    echo (is_file($modeFile) ? file_get_contents($modeFile) : 'up') . "\n";
+if (preg_match('~^/mode(?:/([\w-]{1,40}))?$~', $path, $m)) {
+    echo $readMode(($m[1] ?? '') !== '' ? $m[1] : null) . "\n";
     return;
 }
 
-if ($path === '/health') {
-    $mode = is_file($modeFile) ? trim((string) file_get_contents($modeFile)) : 'up';
+if (preg_match('~^/health(?:/([\w-]{1,40}))?$~', $path, $m)) {
+    $mode = $readMode(($m[1] ?? '') !== '' ? $m[1] : null);
 
     match ($mode) {
         'down' => http_response_code(503),
