@@ -85,6 +85,24 @@
     color: var(--color-text-muted);
 }
 
+/* "← Back to sign in" under a form */
+.auth-card__footnote {
+    margin: 24px 0 0;
+    font-size: 13px;
+}
+
+.auth-card__footnote a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.auth-card__footnote .icon {
+    width: 13px;
+    height: 13px;
+}
+
 /* ---- Error page ---------------------------------------------------------- */
 
 /* Error details on the 500 page, only shown with APP_DEBUG=true */
