@@ -12,6 +12,7 @@ final readonly class User
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
         public ?DateTimeImmutable $lastLoginAt,
+        public ?DateTimeImmutable $passwordChangedAt = null,
     ) {}
 
     /**
@@ -28,6 +29,9 @@ final readonly class User
             updatedAt: new DateTimeImmutable($row['updated_at']),
             lastLoginAt: $row['last_login_at'] !== null
                 ? new DateTimeImmutable($row['last_login_at'])
+                : null,
+            passwordChangedAt: ($row['password_changed_at'] ?? null) !== null
+                ? new DateTimeImmutable($row['password_changed_at'])
                 : null,
         );
     }

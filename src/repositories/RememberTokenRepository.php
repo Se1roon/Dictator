@@ -51,6 +51,15 @@ final class RememberTokenRepository
         $statement->execute(['selector' => $selector]);
     }
 
+    /**
+     * Ends "Keep me signed in" on every device of the user (e.g. after a password reset).
+     */
+    public function deleteForUser(int $userId): void
+    {
+        $statement = $this->db->prepare('DELETE FROM remember_tokens WHERE user_id = :user_id');
+        $statement->execute(['user_id' => $userId]);
+    }
+
     public function deleteExpired(): void
     {
         $this->db->exec('DELETE FROM remember_tokens WHERE expires_at <= now()');

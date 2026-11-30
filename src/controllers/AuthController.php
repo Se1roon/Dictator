@@ -11,8 +11,6 @@ final class AuthController extends AppController
 {
     private const NAME_MAX_LENGTH = 100;
     private const EMAIL_MAX_LENGTH = 254;
-    private const PASSWORD_MIN_LENGTH = 12;
-    private const PASSWORD_MAX_LENGTH = 256; ## ? Stops huge inputs from making hashing slow
 
     public function login(): void
     {
@@ -60,7 +58,7 @@ final class AuthController extends AppController
 
         $users = new UserRepository();
         ## ? Over-long passwords can't belong to anyone (registration caps them), so skip the lookup
-        $user = mb_strlen($password) <= self::PASSWORD_MAX_LENGTH ? $users->findByEmail($email) : null;
+        $user = mb_strlen($password) <= Password::MAX_LENGTH ? $users->findByEmail($email) : null;
 
         ## ? Same message for an unknown email and a wrong password, so nobody can probe which emails exist
         if (!Password::verify($password, $user?->passwordHash)) {
@@ -172,14 +170,9 @@ final class AuthController extends AppController
         elseif (strlen($email) > self::EMAIL_MAX_LENGTH || filter_var($email, FILTER_VALIDATE_EMAIL) === false)
             $errors['email'] = 'Enter a valid email address.';
 
-        $password = $input['password'];
-        $length = mb_strlen($password);
-        if ($length < self::PASSWORD_MIN_LENGTH)
-            $errors['password'] = 'Password must be at least ' . self::PASSWORD_MIN_LENGTH . ' characters.';
-        elseif ($length > self::PASSWORD_MAX_LENGTH)
-            $errors['password'] = 'Password can be at most ' . self::PASSWORD_MAX_LENGTH . ' characters.';
-        elseif (!preg_match('/\d/u', $password) || !preg_match('/[^\p{L}\p{N}\s]/u', $password))
-            $errors['password'] = 'Password must include a number and a symbol.';
+        $passwordProblem = Password::problem($input['password']);
+        if ($passwordProblem !== null)
+            $errors['password'] = $passwordProblem;
 
         if (!$input['terms'])
             $errors['terms'] = 'Accept the terms to create an account.';

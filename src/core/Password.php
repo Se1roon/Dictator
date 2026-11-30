@@ -10,6 +10,26 @@ final class Password
      */
     private const DUMMY_HASH = '$argon2id$v=19$m=65536,t=4,p=1$ak5CZVRKdzlBTmpoTEpyVg$RJ44fs/TTcVhW3zhPOG6lSagHN8Eeoby/Bfam/ah1GM';
 
+    public const MIN_LENGTH = 12;
+    public const MAX_LENGTH = 256; ## ? Stops huge inputs from making hashing slow
+
+    /**
+     * What's wrong with a new password, or null if it's acceptable:
+     * 12 to 256 characters, with at least one number and one symbol (spaces don't count).
+     */
+    public static function problem(string $password): ?string
+    {
+        $length = mb_strlen($password);
+
+        return match (true) {
+            $length < self::MIN_LENGTH => 'Password must be at least ' . self::MIN_LENGTH . ' characters.',
+            $length > self::MAX_LENGTH => 'Password can be at most ' . self::MAX_LENGTH . ' characters.',
+            !preg_match('/\d/u', $password) || !preg_match('/[^\p{L}\p{N}\s]/u', $password)
+                => 'Password must include a number and a symbol.',
+            default => null,
+        };
+    }
+
     public static function hash(string $password): string
     {
         return password_hash($password, self::algorithm());

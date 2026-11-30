@@ -12,6 +12,7 @@ require_once dirname(__DIR__) . '/repositories/UserRepository.php';
 final class Auth
 {
     private const SESSION_KEY = '_user_id';
+    private const SIGNED_IN_AT_KEY = '_signed_in_at'; ## ? microtime of the sign-in
 
     private static ?User $user = null;
 
@@ -21,6 +22,7 @@ final class Auth
         Csrf::reset();               ## ? New CSRF token for the signed-in session
 
         $_SESSION[self::SESSION_KEY] = $user->id;
+        $_SESSION[self::SIGNED_IN_AT_KEY] = microtime(true);
         self::$user = $user;
 
         if ($remember)
@@ -37,7 +39,8 @@ final class Auth
     }
 
     /**
-     * The signed-in user, or null. Signs out a session whose user no longer exists.
+     * The signed-in user, or null. Signs out a session whose user no longer exists, or whose
+     * password was changed after this session signed in (e.g. reset from another device).
      * Without a session, a "Keep me signed in" cookie signs the user back in.
      */
     public static function user(): ?User
@@ -52,12 +55,22 @@ final class Auth
 
         $user = (new UserRepository())->findById($id);
 
-        if ($user === null) {
+        if ($user === null || self::signedInBeforePasswordChange($user)) {
             self::logout();
             return null;
         }
 
         return self::$user = $user;
+    }
+
+    private static function signedInBeforePasswordChange(User $user): bool
+    {
+        if ($user->passwordChangedAt === null)
+            return false;
+
+        $signedInAt = $_SESSION[self::SIGNED_IN_AT_KEY] ?? 0.0; ## ? Sessions from before this check: treated as old
+
+        return !is_float($signedInAt) || $signedInAt < (float) $user->passwordChangedAt->format('U.u');
     }
 
     public static function check(): bool
