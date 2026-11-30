@@ -8,7 +8,7 @@ require_once dirname(__DIR__) . '/exceptions/EmailAlreadyTakenException.php';
 
 final class UserRepository
 {
-    private const COLUMNS = 'id, name, email, password_hash, created_at, updated_at, last_login_at';
+    private const COLUMNS = 'id, name, email, password_hash, created_at, updated_at, last_login_at, password_changed_at';
 
     private const UNIQUE_VIOLATION = '23505'; ## ? Postgres SQLSTATE code
 
@@ -77,9 +77,23 @@ final class UserRepository
         $statement->execute(['id' => $id]);
     }
 
+    /**
+     * Same password, newer hash (rehash on login). Doesn't count as a password change.
+     */
     public function updatePasswordHash(int $id, string $passwordHash): void
     {
         $statement = $this->db->prepare('UPDATE users SET password_hash = :password_hash WHERE id = :id');
+        $statement->execute(['id' => $id, 'password_hash' => $passwordHash]);
+    }
+
+    /**
+     * A new password. Sessions signed in before now are ended (see Auth::user()).
+     */
+    public function changePassword(int $id, string $passwordHash): void
+    {
+        $statement = $this->db->prepare(
+            'UPDATE users SET password_hash = :password_hash, password_changed_at = now() WHERE id = :id'
+        );
         $statement->execute(['id' => $id, 'password_hash' => $passwordHash]);
     }
 }

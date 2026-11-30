@@ -91,6 +91,15 @@ W środowisku developerskim wszystkie e-maile przechwytuje **Mailpit** — nic n
 
 **Uwaga:** klient SMTP jest minimalny — bez szyfrowania (TLS) i logowania, czego wymaga Mailpit. Do wysyłki przez prawdziwego dostawcę poczty trzeba by dodać STARTTLS i uwierzytelnianie.
 
+### Resetowanie hasła
+
+Na stronie logowania link „Forgot password?” prowadzi do `/forgot-password`. Po podaniu adresu e-mail aplikacja wysyła (przez workera, w środowisku developerskim do Mailpita) link do ustawienia nowego hasła.
+
+- Odpowiedź jest zawsze taka sama, więc formularza nie da się użyć do sprawdzania, kto ma konto.
+- Link działa raz i wygasa po 60 minutach; nowa prośba unieważnia poprzedni link. W bazie zapisywany jest tylko skrót (SHA-256) tokenu, a treść wysłanego e-maila z linkiem jest usuwana z tabeli `notifications`.
+- Limit: 3 prośby na adres e-mail i 10 na adres IP w ciągu godziny.
+- Po zmianie hasła wszystkie inne sesje (także „Keep me signed in”) są kończone, a właściciel konta dostaje e-mail „Your password was changed”.
+
 ### Dane demonstracyjne
 
 Wykresy na stronie serwera potrzebują historii. Skrypt dodaje do wskazanego konta trzy serwery „Demo · …” z historią z 30 dni (sprawdzenie co minutę, dwie awarie z incydentami i e-mailami):

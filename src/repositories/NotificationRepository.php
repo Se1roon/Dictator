@@ -94,10 +94,15 @@ final class NotificationRepository
         return array_map(Notification::fromRow(...), $statement->fetchAll());
     }
 
+    /**
+     * Reset emails contain a working link: their body is removed once it no longer needs to be sent.
+     */
+    private const REDACT_BODY = "body = CASE WHEN kind = 'password_reset' THEN '[Removed after sending: contained a password reset link]' ELSE body END";
+
     public function markSent(int $id): void
     {
         $statement = $this->db->prepare(
-            "UPDATE notifications SET status = 'sent', sent_at = now(), last_error = NULL WHERE id = :id"
+            "UPDATE notifications SET status = 'sent', sent_at = now(), last_error = NULL, " . self::REDACT_BODY . ' WHERE id = :id'
         );
         $statement->execute(['id' => $id]);
     }
@@ -114,7 +119,7 @@ final class NotificationRepository
 
         $statement = $this->db->prepare(
             $giveUp
-                ? "UPDATE notifications SET status = 'failed', last_error = :error WHERE id = :id"
+                ? "UPDATE notifications SET status = 'failed', last_error = :error, " . self::REDACT_BODY . ' WHERE id = :id'
                 : 'UPDATE notifications SET last_error = :error, next_attempt_at = now() + make_interval(secs => ' . $retryIn . ') WHERE id = :id'
         );
         $statement->execute(['id' => $notification->id, 'error' => mb_substr($error, 0, 255)]);

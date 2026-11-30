@@ -10,6 +10,7 @@ ob_start(); ## ? Buffer the page, so an error halfway through can replace it wit
 require_once dirname(__DIR__) . '/src/core/Session.php';
 require_once dirname(__DIR__) . '/src/controllers/ErrorController.php';
 require_once dirname(__DIR__) . '/src/controllers/AuthController.php';
+require_once dirname(__DIR__) . '/src/controllers/PasswordResetController.php';
 require_once dirname(__DIR__) . '/src/controllers/DashboardController.php';
 require_once dirname(__DIR__) . '/src/controllers/ServersController.php';
 require_once dirname(__DIR__) . '/src/controllers/IncidentsController.php';
@@ -25,6 +26,10 @@ $routing->post('/login', AuthController::class, 'handleLogin');
 $routing->post('/logout', AuthController::class, 'logout');
 $routing->get('/register', AuthController::class, 'register');
 $routing->post('/register', AuthController::class, 'handleRegister');
+$routing->get('/forgot-password', PasswordResetController::class, 'request');
+$routing->post('/forgot-password', PasswordResetController::class, 'sendLink');
+$routing->get('/reset-password', PasswordResetController::class, 'edit');
+$routing->post('/reset-password', PasswordResetController::class, 'update');
 
 $routing->get('/', DashboardController::class, 'index');
 $routing->get('/servers/new', DashboardController::class, 'newServer');
