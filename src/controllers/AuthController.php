@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/AppController.php';
 require_once dirname(__DIR__) . '/core/Password.php';
 require_once dirname(__DIR__) . '/core/LoginThrottle.php';
+require_once dirname(__DIR__) . '/core/SecurityLog.php';
 require_once dirname(__DIR__) . '/repositories/UserRepository.php';
 require_once dirname(__DIR__) . '/repositories/NotificationRepository.php';
 require_once dirname(__DIR__) . '/mail/AccountEmails.php';
@@ -43,17 +44,20 @@ final class AuthController extends AppController
             return;
         }
 
+        $ip = $this->clientIp();
+
         ## ? No account can have such an email; the database would also reject it
         if (!mb_check_encoding($email, 'UTF-8') || mb_strlen($email) > self::EMAIL_MAX_LENGTH) {
+            SecurityLog::event('login_failed', ['reason' => 'invalid_email', 'email' => $email, 'ip' => $ip]);
             $this->renderLoginForm(['form' => 'Incorrect email or password.'], $old, 422);
             return;
         }
 
-        $ip = $this->clientIp();
         $throttle = new LoginThrottle();
         $waitSeconds = $throttle->secondsUntilAllowed($email, $ip);
 
         if ($waitSeconds > 0) {
+            SecurityLog::event('login_blocked', ['email' => $email, 'ip' => $ip, 'retry_after' => $waitSeconds]);
             header('Retry-After: ' . $waitSeconds);
             $minutes = (int) ceil($waitSeconds / 60);
             $this->renderLoginForm([
@@ -64,11 +68,25 @@ final class AuthController extends AppController
 
         $users = new UserRepository();
         ## ? Over-long passwords can't belong to anyone (registration caps them), so skip the lookup
-        $credentials = mb_strlen($password) <= Password::MAX_LENGTH ? $users->findCredentialsByEmail($email) : null;
+        $passwordTooLong = mb_strlen($password) > Password::MAX_LENGTH;
+        $credentials = $passwordTooLong ? null : $users->findCredentialsByEmail($email);
 
         ## ? Same message for an unknown email and a wrong password, so nobody can probe which emails exist
         if (!Password::verify($password, $credentials?->passwordHash)) {
             $throttle->recordFailure($email, $ip);
+
+            ## ? The log (unlike the visitor) may tell the cases apart. Never the password itself.
+            SecurityLog::event('login_failed', [
+                'reason' => match (true) {
+                    $passwordTooLong => 'password_too_long',
+                    $credentials === null => 'unknown_email',
+                    default => 'wrong_password',
+                },
+                'email' => $email,
+                'ip' => $ip,
+                'user_id' => $credentials?->user->id,
+            ]);
+
             $this->renderLoginForm(['form' => 'Incorrect email or password.'], $old, 422);
             return;
         }
@@ -81,6 +99,7 @@ final class AuthController extends AppController
 
         $users->updateLastLogin($user->id);
         Auth::login($user, $remember);
+        SecurityLog::event('login_succeeded', ['email' => $user->email, 'ip' => $ip, 'user_id' => $user->id, 'remember' => $remember]);
 
         $this->redirect('/');
     }
