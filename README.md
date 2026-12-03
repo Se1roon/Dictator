@@ -78,6 +78,28 @@ Odwiedzający widzą ogólną stronę błędu, a szczegóły trafiają do logów
 
 Stos wywołań w logach i na stronie błędu pokazuje funkcje, ale nie przekazane do nich wartości (`zend.exception_ignore_args = On` w `docker/php/conf.d/dictator.ini`), więc hasła, ich skróty i tokeny nie trafiają do logów. Parametry z takimi danymi mają dodatkowo atrybut `#[\SensitiveParameter]` — są ukryte nawet po wyłączeniu tego ustawienia. Nowe parametry z hasłem lub tokenem też trzeba nim oznaczyć. Zmiana pliku `.ini` wymaga przebudowania obrazu: `docker compose up -d --build php worker`.
 
+### Log logowań
+
+Każda próba logowania zapisuje jedną linię `security:` w logu `php` — bez hasła. Linia zawiera czas (UTC), adres e-mail, adres IP i, jeśli konto istnieje, `user_id`:
+
+```
+security: login_failed {"time":"2026-12-03T14:02:11Z","reason":"wrong_password","email":"jan@example.com","ip":"172.18.0.1","user_id":1}
+```
+
+| Zdarzenie | Kiedy |
+|---|---|
+| `login_failed` | nieudane logowanie; `reason`: `wrong_password`, `unknown_email`, `invalid_email` lub `password_too_long` |
+| `login_blocked` | próba odrzucona przez limit prób (`retry_after` w sekundach) |
+| `login_succeeded` | udane logowanie (`remember`: czy zaznaczono „Keep me signed in”) |
+
+Odwiedzający zawsze widzi ten sam komunikat; powód jest tylko w logu. Wartości są zapisane jako JSON, więc wpisany „e-mail” ze znakami nowej linii nie podrobi kolejnych wpisów, a zbyt długie wartości są ucinane. Przeglądanie:
+
+```bash
+docker compose logs php | grep "security: login_failed"
+```
+
+Log zawiera adresy e-mail i IP (dane osobowe), więc dostęp do niego powinien mieć tylko administrator. Tabela `login_attempts` służy wyłącznie do limitu prób i jest czyszczona po dobie; trwałym śladem jest log.
+
 ### Worker sprawdzający serwery
 
 Usługa `worker` (`bin/worker.php`) sprawdza każdy aktywny serwer co ustawiony interwał:
