@@ -6,11 +6,17 @@ require_once __DIR__ . '/AppController.php';
 require_once dirname(__DIR__) . '/core/Password.php';
 require_once dirname(__DIR__) . '/core/LoginThrottle.php';
 require_once dirname(__DIR__) . '/repositories/UserRepository.php';
+require_once dirname(__DIR__) . '/repositories/NotificationRepository.php';
+require_once dirname(__DIR__) . '/mail/AccountEmails.php';
 
 final class AuthController extends AppController
 {
     private const NAME_MAX_LENGTH = 100;
     private const EMAIL_MAX_LENGTH = 254;
+
+    ## ? At most one "you already have an account" email per account in this time, so the sign-up
+    ## ? form can't be used to flood someone's inbox
+    private const ACCOUNT_EXISTS_EMAIL_EVERY_SECONDS = 3600;
 
     public function login(): void
     {
@@ -130,23 +136,43 @@ final class AuthController extends AppController
             return;
         }
 
+        $users = new UserRepository();
+        $emails = AccountEmails::fromEnvironment();
+
+        ## ? Hashed before we know whether the email is taken, so both cases take the same time
+        $passwordHash = Password::hash($input['password']);
+
         try {
-            (new UserRepository())->create(
-                $input['name'],
-                $input['email'],
-                Password::hash($input['password']),
-            );
+            $user = $users->create($input['name'], $input['email'], $passwordHash);
+            $this->sendAccountEmail($user, 'welcome', $emails->welcome($user));
         } catch (EmailAlreadyTakenException) {
-            $this->renderRegisterForm(
-                ['email' => 'An account with this email already exists.'],
-                $old,
-                422,
-            );
-            return;
+            ## ? Nothing is created or changed; only the owner of the address learns about the attempt
+            $owner = $users->findByEmail($input['email']);
+            if ($owner !== null && $this->mayEmailAccountExists($owner))
+                $this->sendAccountEmail($owner, 'account_exists', $emails->accountExists($owner));
         }
 
-        Flash::set('success', 'Your account has been created. You can sign in now.');
+        ## ? Same answer either way, so this form can't be used to find out who has an account
+        Flash::set('success', 'Check ' . $input['email'] . ', we have sent you an email. '
+            . 'If this address is new, your account is ready and you can sign in below.');
         $this->redirect('/login');
+    }
+
+    /**
+     * Queues the email; the worker sends it, so the response doesn't wait for (or reveal) it.
+     *
+     * @param array{subject: string, body: string} $message
+     */
+    private function sendAccountEmail(User $user, string $kind, array $message): void
+    {
+        (new NotificationRepository())->enqueue($user->id, null, $kind, $user->email, $message['subject'], $message['body']);
+    }
+
+    private function mayEmailAccountExists(User $owner): bool
+    {
+        $last = (new NotificationRepository())->lastCreatedAt($owner->id, 'account_exists');
+
+        return $last === null || time() - $last->getTimestamp() >= self::ACCOUNT_EXISTS_EMAIL_EVERY_SECONDS;
     }
 
     /**
