@@ -104,12 +104,12 @@ final class RememberMe
         return [$parts[0], $parts[1]];
     }
 
-    private static function hashValidator(string $validator): string
+    private static function hashValidator(#[\SensitiveParameter] string $validator): string
     {
         return hash('sha256', $validator); ## ? Validator is random, so a fast hash is enough
     }
 
-    private static function setCookie(string $value, int $expires): void
+    private static function setCookie(#[\SensitiveParameter] string $value, int $expires): void
     {
         setcookie(self::COOKIE_NAME, $value, [
             'expires' => $expires,

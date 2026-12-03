@@ -47,7 +47,7 @@ final class UserRepository
     /**
      * @throws EmailAlreadyTakenException when another account uses this email.
      */
-    public function create(string $name, string $email, string $passwordHash): User
+    public function create(string $name, string $email, #[\SensitiveParameter] string $passwordHash): User
     {
         $statement = $this->db->prepare(
             'INSERT INTO users (name, email, password_hash)
@@ -80,7 +80,7 @@ final class UserRepository
     /**
      * Same password, newer hash (rehash on login). Doesn't count as a password change.
      */
-    public function updatePasswordHash(int $id, string $passwordHash): void
+    public function updatePasswordHash(int $id, #[\SensitiveParameter] string $passwordHash): void
     {
         $statement = $this->db->prepare('UPDATE users SET password_hash = :password_hash WHERE id = :id');
         $statement->execute(['id' => $id, 'password_hash' => $passwordHash]);
@@ -89,7 +89,7 @@ final class UserRepository
     /**
      * A new password. Sessions signed in before now are ended (see Auth::user()).
      */
-    public function changePassword(int $id, string $passwordHash): void
+    public function changePassword(int $id, #[\SensitiveParameter] string $passwordHash): void
     {
         $statement = $this->db->prepare(
             'UPDATE users SET password_hash = :password_hash, password_changed_at = now() WHERE id = :id'

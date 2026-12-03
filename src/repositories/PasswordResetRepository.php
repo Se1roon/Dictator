@@ -73,7 +73,7 @@ final class PasswordResetRepository
      * The user id of a link that is unused and not expired; null otherwise.
      * $lock: lock the row until the end of the transaction, so the same link can't be used twice at once.
      */
-    public function findValid(string $token, bool $lock = false): ?array
+    public function findValid(#[\SensitiveParameter] string $token, bool $lock = false): ?array
     {
         if (!preg_match('/^[0-9a-f]{64}$/', $token))
             return null;
@@ -99,7 +99,7 @@ final class PasswordResetRepository
             ->execute(['user_id' => $userId, 'id' => $id]);
     }
 
-    private static function hash(string $token): string
+    private static function hash(#[\SensitiveParameter] string $token): string
     {
         return hash('sha256', $token);
     }

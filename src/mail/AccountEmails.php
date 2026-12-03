@@ -64,7 +64,7 @@ final class AccountEmails
     /**
      * @return array{subject: string, body: string}
      */
-    public function passwordReset(User $user, string $token, int $validMinutes): array
+    public function passwordReset(User $user, #[\SensitiveParameter] string $token, int $validMinutes): array
     {
         return [
             'subject' => '[Dictator] Reset your password',

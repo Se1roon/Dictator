@@ -7,14 +7,14 @@ final readonly class RememberToken
     public function __construct(
         public string $selector,
         public int $userId,
-        public string $validatorHash,
+        #[\SensitiveParameter] public string $validatorHash,
         public DateTimeImmutable $expiresAt,
     ) {}
 
     /**
      * Builds a RememberToken from a row of the remember_tokens table.
      */
-    public static function fromRow(array $row): self
+    public static function fromRow(#[\SensitiveParameter] array $row): self
     {
         return new self(
             selector: $row['selector'],

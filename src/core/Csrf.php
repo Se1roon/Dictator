@@ -39,7 +39,7 @@ final class Csrf
         unset($_SESSION[self::SESSION_KEY]);
     }
 
-    public static function isValid(mixed $token): bool
+    public static function isValid(#[\SensitiveParameter] mixed $token): bool
     {
         $expected = $_SESSION[self::SESSION_KEY] ?? null;
 

@@ -14,7 +14,7 @@ final class RememberTokenRepository
         $this->db = $db ?? Database::connection();
     }
 
-    public function create(int $userId, string $selector, string $validatorHash, DateTimeImmutable $expiresAt): void
+    public function create(int $userId, string $selector, #[\SensitiveParameter] string $validatorHash, DateTimeImmutable $expiresAt): void
     {
         $statement = $this->db->prepare(
             'INSERT INTO remember_tokens (user_id, selector, validator_hash, expires_at)
