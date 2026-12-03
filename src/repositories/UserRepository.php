@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/core/Database.php';
 require_once dirname(__DIR__) . '/models/User.php';
+require_once dirname(__DIR__) . '/models/UserCredentials.php';
 require_once dirname(__DIR__) . '/exceptions/EmailAlreadyTakenException.php';
 
 final class UserRepository
 {
-    private const COLUMNS = 'id, name, email, password_hash, created_at, updated_at, last_login_at, password_changed_at';
+    ## ? Only what User needs. The password hash is read in one place: findCredentialsByEmail().
+    private const COLUMNS = 'id, name, email, password_changed_at';
 
     private const UNIQUE_VIOLATION = '23505'; ## ? Postgres SQLSTATE code
 
@@ -42,6 +44,21 @@ final class UserRepository
         $row = $statement->fetch();
 
         return $row === false ? null : User::fromRow($row);
+    }
+
+    /**
+     * The user and their password hash, for checking a password when signing in. Ignores letter case.
+     */
+    public function findCredentialsByEmail(string $email): ?UserCredentials
+    {
+        $statement = $this->db->prepare(
+            'SELECT ' . self::COLUMNS . ', password_hash FROM users WHERE lower(email) = lower(:email)'
+        );
+        $statement->execute(['email' => $email]);
+
+        $row = $statement->fetch();
+
+        return $row === false ? null : new UserCredentials(User::fromRow($row), $row['password_hash']);
     }
 
     /**

@@ -64,18 +64,19 @@ final class AuthController extends AppController
 
         $users = new UserRepository();
         ## ? Over-long passwords can't belong to anyone (registration caps them), so skip the lookup
-        $user = mb_strlen($password) <= Password::MAX_LENGTH ? $users->findByEmail($email) : null;
+        $credentials = mb_strlen($password) <= Password::MAX_LENGTH ? $users->findCredentialsByEmail($email) : null;
 
         ## ? Same message for an unknown email and a wrong password, so nobody can probe which emails exist
-        if (!Password::verify($password, $user?->passwordHash)) {
+        if (!Password::verify($password, $credentials?->passwordHash)) {
             $throttle->recordFailure($email, $ip);
             $this->renderLoginForm(['form' => 'Incorrect email or password.'], $old, 422);
             return;
         }
 
         $throttle->clear($email, $ip);
+        $user = $credentials->user;
 
-        if (Password::needsRehash($user->passwordHash))
+        if (Password::needsRehash($credentials->passwordHash))
             $users->updatePasswordHash($user->id, Password::hash($password));
 
         $users->updateLastLogin($user->id);
