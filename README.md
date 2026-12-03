@@ -24,9 +24,25 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-Aplikacja: http://localhost:8080
+Aplikacja: https://localhost:8443 (http://localhost:8080 tylko przekierowuje na HTTPS).
 
 Baza danych jest dostępna z hosta pod `localhost:5432` (port można zmienić przez `POSTGRES_HOST_PORT` w `.env`).
+
+### HTTPS
+
+Aplikacja działa wyłącznie przez HTTPS: Nginx obsługuje TLS 1.2 i 1.3, a zwykłe HTTP przekierowuje (`301`) na adres HTTPS. Dzięki temu hasła i ciasteczka sesji nie są przesyłane jawnym tekstem, a ciasteczka dostają flagę `Secure`. Porty można zmienić przez `HTTP_HOST_PORT` i `HTTPS_HOST_PORT` w `.env` (pamiętaj wtedy o `APP_URL`).
+
+Przy pierwszym starcie kontener `server` tworzy samopodpisany certyfikat dla `localhost` w `docker/nginx/certs/` (folder jest w `.gitignore`, bo zawiera klucz prywatny). Przeglądarka pokaże ostrzeżenie, dopóki mu nie zaufasz. Najprościej wygenerować zaufany certyfikat narzędziem [mkcert](https://github.com/FiloSottile/mkcert):
+
+```bash
+mkcert -install
+mkcert -cert-file docker/nginx/certs/dictator.crt -key-file docker/nginx/certs/dictator.key localhost 127.0.0.1 ::1
+docker compose restart server
+```
+
+Istniejące pliki nie są nadpisywane. Aby wygenerować nowy samopodpisany certyfikat, usuń oba pliki i zrestartuj kontener `server`.
+
+Nagłówek `Strict-Transport-Security` (HSTS) nie jest wysyłany: na `localhost` objąłby wszystkie porty, a Mailpit, pgAdmin i serwer testowy działają po HTTP. Na produkcji, pod własną domeną, warto go dodać.
 
 ### pgAdmin
 
