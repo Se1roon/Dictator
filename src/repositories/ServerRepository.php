@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/core/Database.php';
+require_once __DIR__ . '/Repository.php';
 require_once dirname(__DIR__) . '/models/Server.php';
 require_once dirname(__DIR__) . '/monitoring/CheckResult.php';
 require_once dirname(__DIR__) . '/models/AlertSettings.php';
@@ -14,7 +14,7 @@ require_once dirname(__DIR__) . '/models/AlertSettings.php';
  *
  * The exceptions are claimDue() and applyCheckResult(), used only by the check worker.
  */
-final class ServerRepository
+final class ServerRepository extends Repository
 {
     private const COLUMNS = 'id, user_id, name, protocol, endpoint, check_interval_seconds,
                              timeout_seconds, alerts_enabled, paused_at, created_at, updated_at,
@@ -24,13 +24,6 @@ final class ServerRepository
     private const RESET_MONITORING = "status = 'pending', consecutive_failures = 0, failing_since = NULL,
                                       last_checked_at = NULL, last_response_ms = NULL, last_status_code = NULL,
                                       last_error = NULL";
-
-    private readonly PDO $db;
-
-    public function __construct(?PDO $db = null)
-    {
-        $this->db = $db ?? Database::connection();
-    }
 
     /**
      * @return list<Server> sorted by name

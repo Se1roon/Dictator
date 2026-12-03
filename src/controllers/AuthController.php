@@ -66,7 +66,7 @@ final class AuthController extends AppController
             return;
         }
 
-        $users = new UserRepository();
+        $users = UserRepository::getInstance();
         ## ? Over-long passwords can't belong to anyone (registration caps them), so skip the lookup
         $passwordTooLong = mb_strlen($password) > Password::MAX_LENGTH;
         $credentials = $passwordTooLong ? null : $users->findCredentialsByEmail($email);
@@ -156,7 +156,7 @@ final class AuthController extends AppController
             return;
         }
 
-        $users = new UserRepository();
+        $users = UserRepository::getInstance();
         $emails = AccountEmails::fromEnvironment();
 
         ## ? Hashed before we know whether the email is taken, so both cases take the same time
@@ -185,12 +185,12 @@ final class AuthController extends AppController
      */
     private function sendAccountEmail(User $user, string $kind, array $message): void
     {
-        (new NotificationRepository())->enqueue($user->id, null, $kind, $user->email, $message['subject'], $message['body']);
+        NotificationRepository::getInstance()->enqueue($user->id, null, $kind, $user->email, $message['subject'], $message['body']);
     }
 
     private function mayEmailAccountExists(User $owner): bool
     {
-        $last = (new NotificationRepository())->lastCreatedAt($owner->id, 'account_exists');
+        $last = NotificationRepository::getInstance()->lastCreatedAt($owner->id, 'account_exists');
 
         return $last === null || time() - $last->getTimestamp() >= self::ACCOUNT_EXISTS_EMAIL_EVERY_SECONDS;
     }

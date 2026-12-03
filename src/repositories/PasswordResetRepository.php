@@ -2,23 +2,16 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/core/Database.php';
+require_once __DIR__ . '/Repository.php';
 
 /**
  * Reset links and the requests for them. Tokens are random and only their SHA-256 hash is stored.
  */
-final class PasswordResetRepository
+final class PasswordResetRepository extends Repository
 {
     public const LINK_MINUTES = 60;
 
     private const KEEP_REQUESTS = '1 day'; ## ? Older requests no longer count towards any limit
-
-    private readonly PDO $db;
-
-    public function __construct(?PDO $db = null)
-    {
-        $this->db = $db ?? Database::connection();
-    }
 
     public function recordRequest(string $email, string $ip): void
     {

@@ -59,9 +59,9 @@ final class DashboardController extends AppController
         $search = trim($this->queryString('q'));
         $search = mb_check_encoding($search, 'UTF-8') ? mb_substr($search, 0, self::SEARCH_MAX_LENGTH) : '';
 
-        $servers = (new ServerRepository())->allForUser($user->id);
-        $incidents = new IncidentRepository();
-        $stats = new StatsRepository();
+        $servers = ServerRepository::getInstance()->allForUser($user->id);
+        $incidents = IncidentRepository::getInstance();
+        $stats = StatsRepository::getInstance();
 
         $config = self::RANGES[$range];
         $periods = $stats->periodsByServer($user->id, $config['bars'], $config['bar']);
@@ -95,9 +95,9 @@ final class DashboardController extends AppController
             'filter' => $filter,
             'search' => $search,
             'ongoingIncidents' => $ongoingIncidents,
-            'incidentEmails' => (new NotificationRepository())->forIncidents($incidentIds),
+            'incidentEmails' => NotificationRepository::getInstance()->forIncidents($incidentIds),
             'recentActivity' => $incidents->recentForUser($user->id, self::RECENT_ACTIVITY),
-            'alertSettings' => (new AlertSettingsRepository())->forUser($user->id),
+            'alertSettings' => AlertSettingsRepository::getInstance()->forUser($user->id),
             'addForm' => $addForm,
             'addDialogOpen' => $addDialogOpen,
         ]);

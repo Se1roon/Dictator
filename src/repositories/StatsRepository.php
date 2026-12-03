@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/core/Database.php';
+require_once __DIR__ . '/Repository.php';
 
 /**
  * Numbers about one server's checks and incidents, for the server page.
@@ -10,15 +10,8 @@ require_once dirname(__DIR__) . '/core/Database.php';
  *
  * Uptime is the share of successful checks. Downtime is the time covered by incidents.
  */
-final class StatsRepository
+final class StatsRepository extends Repository
 {
-    private readonly PDO $db;
-
-    public function __construct(?PDO $db = null)
-    {
-        $this->db = $db ?? Database::connection();
-    }
-
     /**
      * Percentage of successful checks in the last $seconds; null when there were no checks.
      */

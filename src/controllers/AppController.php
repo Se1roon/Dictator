@@ -38,7 +38,7 @@ abstract class AppController
             'user' => $user,
             'flashSuccess' => Flash::pull('success'),
             'flashError' => Flash::pull('error'),
-            'ongoingIncidentCount' => (new IncidentRepository())->countOngoingForUser($user->id),
+            'ongoingIncidentCount' => IncidentRepository::getInstance()->countOngoingForUser($user->id),
         ], $status);
     }
 

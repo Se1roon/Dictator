@@ -2,26 +2,19 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/core/Database.php';
+require_once __DIR__ . '/Repository.php';
 require_once dirname(__DIR__) . '/models/Incident.php';
 
 /**
  * Like ServerRepository, every read is limited to one user's servers.
  * open() and close() are called by the worker and by server actions (pause, endpoint change).
  */
-final class IncidentRepository
+final class IncidentRepository extends Repository
 {
     private const SELECT = 'SELECT i.id, i.server_id, i.started_at, i.resolved_at, i.close_reason, i.cause, i.status_code,
                                    s.name AS server_name, s.endpoint AS server_endpoint, s.protocol AS server_protocol
                             FROM incidents i
                             JOIN servers s ON s.id = i.server_id';
-
-    private readonly PDO $db;
-
-    public function __construct(?PDO $db = null)
-    {
-        $this->db = $db ?? Database::connection();
-    }
 
     /**
      * Opens an incident for a server that just went down. Does nothing if one is already ongoing.

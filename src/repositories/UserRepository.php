@@ -2,24 +2,17 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/core/Database.php';
+require_once __DIR__ . '/Repository.php';
 require_once dirname(__DIR__) . '/models/User.php';
 require_once dirname(__DIR__) . '/models/UserCredentials.php';
 require_once dirname(__DIR__) . '/exceptions/EmailAlreadyTakenException.php';
 
-final class UserRepository
+final class UserRepository extends Repository
 {
     ## ? Only what User needs. The password hash is read in one place: findCredentialsByEmail().
     private const COLUMNS = 'id, name, email, password_changed_at';
 
     private const UNIQUE_VIOLATION = '23505'; ## ? Postgres SQLSTATE code
-
-    private readonly PDO $db;
-
-    public function __construct(?PDO $db = null)
-    {
-        $this->db = $db ?? Database::connection();
-    }
 
     public function findById(int $id): ?User
     {

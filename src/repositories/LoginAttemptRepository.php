@@ -2,18 +2,11 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/core/Database.php';
+require_once __DIR__ . '/Repository.php';
 
-final class LoginAttemptRepository
+final class LoginAttemptRepository extends Repository
 {
     private const KEEP_FOR = '1 day'; ## ? Older attempts are deleted; they no longer affect any limit
-
-    private readonly PDO $db;
-
-    public function __construct(?PDO $db = null)
-    {
-        $this->db = $db ?? Database::connection();
-    }
 
     public function record(string $email, string $ip): void
     {
