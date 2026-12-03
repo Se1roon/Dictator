@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
+/**
+ * The signed-in user, loaded on every request, so it holds only what the app shows or checks.
+ * The password hash is never part of it; see UserCredentials (sign-in only).
+ */
 final readonly class User
 {
     public function __construct(
         public int $id,
         public string $name,
         public string $email,
-        #[\SensitiveParameter] public string $passwordHash,
-        public DateTimeImmutable $createdAt,
-        public DateTimeImmutable $updatedAt,
-        public ?DateTimeImmutable $lastLoginAt,
-        public ?DateTimeImmutable $passwordChangedAt = null,
+        public ?DateTimeImmutable $passwordChangedAt = null, ## ? Ends sessions signed in before it (Auth)
     ) {}
 
     /**
@@ -24,12 +24,6 @@ final readonly class User
             id: (int) $row['id'],
             name: $row['name'],
             email: $row['email'],
-            passwordHash: $row['password_hash'],
-            createdAt: new DateTimeImmutable($row['created_at']),
-            updatedAt: new DateTimeImmutable($row['updated_at']),
-            lastLoginAt: $row['last_login_at'] !== null
-                ? new DateTimeImmutable($row['last_login_at'])
-                : null,
             passwordChangedAt: ($row['password_changed_at'] ?? null) !== null
                 ? new DateTimeImmutable($row['password_changed_at'])
                 : null,
