@@ -107,6 +107,16 @@ W środowisku developerskim wszystkie e-maile przechwytuje **Mailpit** — nic n
 
 **Uwaga:** klient SMTP jest minimalny — bez szyfrowania (TLS) i logowania, czego wymaga Mailpit. Do wysyłki przez prawdziwego dostawcę poczty trzeba by dodać STARTTLS i uwierzytelnianie.
 
+### Rejestracja
+
+Formularz rejestracji odpowiada zawsze tak samo („Check …, we have sent you an email”) i przekierowuje na stronę logowania, więc nie da się nim sprawdzić, kto ma konto.
+
+- Nowy adres: konto jest tworzone, a na adres trafia e-mail powitalny „Your account is ready”.
+- Adres, który ma już konto (bez względu na wielkość liter): nic nie jest tworzone ani zmieniane, a właściciel dostaje e-mail „You already have an account” z linkami do logowania i resetu hasła — najwyżej jeden na godzinę, żeby formularza nie dało się użyć do zasypywania czyjejś skrzynki.
+- Hasło jest hashowane w obu przypadkach, a e-maile wysyła worker, więc czas odpowiedzi też niczego nie zdradza.
+
+Ograniczenie: konta nie wymagają potwierdzenia adresu e-mail, więc ktoś, kto zarejestruje cudzy adres i spróbuje się zalogować swoim hasłem, wciąż może wywnioskować, czy konto istniało wcześniej. Pełne rozwiązanie to aktywacja konta linkiem z e-maila.
+
 ### Resetowanie hasła
 
 Na stronie logowania link „Forgot password?” prowadzi do `/forgot-password`. Po podaniu adresu e-mail aplikacja wysyła (przez workera, w środowisku developerskim do Mailpita) link do ustawienia nowego hasła.
