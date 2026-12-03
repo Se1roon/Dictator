@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/core/Database.php';
+require_once __DIR__ . '/Repository.php';
 require_once dirname(__DIR__) . '/models/Notification.php';
 
-final class NotificationRepository
+final class NotificationRepository extends Repository
 {
     /** After this many failed attempts an email is given up on */
     public const MAX_ATTEMPTS = 5;
@@ -18,13 +18,6 @@ final class NotificationRepository
 
     private const COLUMNS = 'id, user_id, incident_id, kind, recipient, subject, body, status, attempts,
                              last_error, created_at, sent_at';
-
-    private readonly PDO $db;
-
-    public function __construct(?PDO $db = null)
-    {
-        $this->db = $db ?? Database::connection();
-    }
 
     /**
      * Queues an email for the worker to send.

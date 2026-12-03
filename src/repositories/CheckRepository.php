@@ -2,19 +2,12 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/core/Database.php';
+require_once __DIR__ . '/Repository.php';
 require_once dirname(__DIR__) . '/models/Check.php';
 require_once dirname(__DIR__) . '/monitoring/CheckResult.php';
 
-final class CheckRepository
+final class CheckRepository extends Repository
 {
-    private readonly PDO $db;
-
-    public function __construct(?PDO $db = null)
-    {
-        $this->db = $db ?? Database::connection();
-    }
-
     public function insert(int $serverId, CheckResult $result): void
     {
         $statement = $this->db->prepare(

@@ -22,7 +22,7 @@ final class RememberMe
 
     public static function issue(User $user): void
     {
-        $tokens = new RememberTokenRepository();
+        $tokens = RememberTokenRepository::getInstance();
         $tokens->deleteExpired();
 
         $selector = bin2hex(random_bytes(self::SELECTOR_BYTES));
@@ -45,7 +45,7 @@ final class RememberMe
 
         [$selector, $validator] = $parts;
 
-        $tokens = new RememberTokenRepository();
+        $tokens = RememberTokenRepository::getInstance();
         $token = $tokens->findValidBySelector($selector);
 
         if ($token !== null)
@@ -56,7 +56,7 @@ final class RememberMe
             return null;
         }
 
-        $user = (new UserRepository())->findById($token->userId);
+        $user = UserRepository::getInstance()->findById($token->userId);
 
         if ($user === null)
             self::clearCookie();
@@ -72,7 +72,7 @@ final class RememberMe
         $parts = self::readCookie();
 
         if ($parts !== null)
-            (new RememberTokenRepository())->deleteBySelector($parts[0]);
+            RememberTokenRepository::getInstance()->deleteBySelector($parts[0]);
 
         if (isset($_COOKIE[self::COOKIE_NAME]))
             self::clearCookie();

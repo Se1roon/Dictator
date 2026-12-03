@@ -44,9 +44,9 @@ if ($user === false) {
 }
 
 $userId = (int) $user['id'];
-$settings = (new AlertSettingsRepository($db))->forUser($userId);
+$settings = AlertSettingsRepository::getInstance()->forUser($userId);
 $emails = AlertEmails::fromEnvironment();
-$incidents = new IncidentRepository($db);
+$incidents = IncidentRepository::getInstance();
 
 /**
  * outage: [days ago, start time (UTC), length in seconds, kind (http503 | timeout)] or null

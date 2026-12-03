@@ -51,7 +51,7 @@ final class PasswordResetController extends AppController
             return;
         }
 
-        $resets = new PasswordResetRepository();
+        $resets = PasswordResetRepository::getInstance();
         $ip = $this->clientIp();
         $recent = $resets->recentRequests($email, $ip, self::REQUEST_WINDOW_SECONDS);
 
@@ -62,7 +62,7 @@ final class PasswordResetController extends AppController
 
         $resets->recordRequest($email, $ip);
 
-        $user = (new UserRepository())->findByEmail($email);
+        $user = UserRepository::getInstance()->findByEmail($email);
 
         if ($user !== null) {
             $message = AccountEmails::fromEnvironment()->passwordReset(
@@ -70,7 +70,7 @@ final class PasswordResetController extends AppController
                 $resets->create($user->id),
                 PasswordResetRepository::LINK_MINUTES,
             );
-            (new NotificationRepository())->enqueue($user->id, null, 'password_reset', $user->email, $message['subject'], $message['body']);
+            NotificationRepository::getInstance()->enqueue($user->id, null, 'password_reset', $user->email, $message['subject'], $message['body']);
         }
 
         ## ? Same answer either way, so this form can't be used to find out who has an account
@@ -85,7 +85,7 @@ final class PasswordResetController extends AppController
 
         $token = $this->queryString('token');
 
-        if ((new PasswordResetRepository())->findValid($token) === null) {
+        if (PasswordResetRepository::getInstance()->findValid($token) === null) {
             $this->renderInvalidLink();
             return;
         }
@@ -112,9 +112,10 @@ final class PasswordResetController extends AppController
             return;
         }
 
+        ## ? Repositories use this same shared connection, so their queries run inside the transaction
         $db = Database::connection();
-        $resets = new PasswordResetRepository($db);
-        $users = new UserRepository($db);
+        $resets = PasswordResetRepository::getInstance();
+        $users = UserRepository::getInstance();
 
         $db->beginTransaction();
 
@@ -130,10 +131,10 @@ final class PasswordResetController extends AppController
 
             $users->changePassword($user->id, Password::hash($password));
             $resets->consume($reset['id'], $user->id);
-            (new RememberTokenRepository($db))->deleteForUser($user->id);
+            RememberTokenRepository::getInstance()->deleteForUser($user->id);
 
             $message = AccountEmails::fromEnvironment()->passwordChanged($user);
-            (new NotificationRepository($db))->enqueue($user->id, null, 'password_changed', $user->email, $message['subject'], $message['body']);
+            NotificationRepository::getInstance()->enqueue($user->id, null, 'password_changed', $user->email, $message['subject'], $message['body']);
 
             $db->commit();
         } catch (\Throwable $exception) {
@@ -143,7 +144,7 @@ final class PasswordResetController extends AppController
         }
 
         ## ? Failed sign-ins no longer count against the owner; this browser starts signed out
-        (new LoginAttemptRepository())->clear($user->email, $this->clientIp());
+        LoginAttemptRepository::getInstance()->clear($user->email, $this->clientIp());
 
         if (Auth::check())
             Auth::logout();

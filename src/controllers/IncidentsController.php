@@ -28,8 +28,8 @@ final class IncidentsController extends AppController
     public function index(): void
     {
         $user = $this->requireAuth();
-        $incidents = new IncidentRepository();
-        $servers = (new ServerRepository())->allForUser($user->id);
+        $incidents = IncidentRepository::getInstance();
+        $servers = ServerRepository::getInstance()->allForUser($user->id);
 
         $range = (int) $this->queryString('range');
         $range = array_key_exists($range, self::RANGES) ? $range : self::DEFAULT_RANGE;
@@ -54,8 +54,8 @@ final class IncidentsController extends AppController
             'ongoing' => $ongoing,
             'closed' => $closed,
             'closedLimitReached' => count($closed) === self::LIST_LIMIT,
-            'emails' => (new NotificationRepository())->forIncidents($incidentIds),
-            'alertSettings' => (new AlertSettingsRepository())->forUser($user->id),
+            'emails' => NotificationRepository::getInstance()->forIncidents($incidentIds),
+            'alertSettings' => AlertSettingsRepository::getInstance()->forUser($user->id),
             'servers' => $servers,
             'coveredCount' => count(array_filter($servers, static fn (Server $server): bool => $server->alertsEnabled)),
             'filters' => ['range' => $range, 'server' => $serverId, 'q' => $search],

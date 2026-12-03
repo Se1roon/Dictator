@@ -53,7 +53,7 @@ final class Auth
         if (!is_int($id))
             return self::loginFromRememberCookie();
 
-        $user = (new UserRepository())->findById($id);
+        $user = UserRepository::getInstance()->findById($id);
 
         if ($user === null || self::signedInBeforePasswordChange($user)) {
             self::logout();

@@ -17,9 +17,12 @@ final class LoginThrottle
     private const MAX_PER_IP = 20;
     private const WINDOW_SECONDS = 15 * 60;
 
-    public function __construct(
-        private readonly LoginAttemptRepository $attempts = new LoginAttemptRepository(),
-    ) {}
+    private readonly LoginAttemptRepository $attempts;
+
+    public function __construct(?LoginAttemptRepository $attempts = null)
+    {
+        $this->attempts = $attempts ?? LoginAttemptRepository::getInstance();
+    }
 
     /**
      * 0 when a sign-in attempt is allowed now, otherwise how many seconds to wait.

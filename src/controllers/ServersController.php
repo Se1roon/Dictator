@@ -32,8 +32,8 @@ final class ServersController extends AppController
 
     public function __construct()
     {
-        $this->servers = new ServerRepository();
-        $this->incidents = new IncidentRepository();
+        $this->servers = ServerRepository::getInstance();
+        $this->incidents = IncidentRepository::getInstance();
     }
 
     public function store(): void
@@ -92,7 +92,7 @@ final class ServersController extends AppController
 
         $this->renderServerPage($server, 'incidents', [
             'incidents' => $incidents,
-            'emails' => (new NotificationRepository())->forIncidents($ids),
+            'emails' => NotificationRepository::getInstance()->forIncidents($ids),
             'range' => $range,
             'ranges' => IncidentsController::RANGES,
         ]);
@@ -114,7 +114,7 @@ final class ServersController extends AppController
         $result = in_array($this->queryString('result'), ['up', 'down'], true) ? $this->queryString('result') : 'all';
         $isUp = match ($result) { 'up' => true, 'down' => false, default => null };
 
-        $checks = new CheckRepository();
+        $checks = CheckRepository::getInstance();
         $counts = $checks->countForDay($server->id, $day);
         $matching = match ($result) { 'up' => $counts['up'], 'down' => $counts['total'] - $counts['up'], default => $counts['total'] };
         $pageCount = max(1, (int) ceil($matching / self::CHECKS_PER_PAGE));
@@ -223,7 +223,7 @@ final class ServersController extends AppController
     private function renderOverview(int $id, bool $editDialogOpen): void
     {
         $server = $this->findServerOrFail($id);
-        $stats = new StatsRepository();
+        $stats = StatsRepository::getInstance();
 
         $range = $this->queryString('range');
         $range = array_key_exists($range, ResponseChart::RANGES) ? $range : ResponseChart::DEFAULT_RANGE;
@@ -243,7 +243,7 @@ final class ServersController extends AppController
             'bars' => $stats->uptimeBars($server->id, self::UPTIME_BARS, self::UPTIME_BAR_SECONDS),
             'latestIncident' => $latestIncident,
             'latestIncidentEmails' => $latestIncident !== null
-                ? (new NotificationRepository())->forIncidents([$latestIncident->id])[$latestIncident->id] ?? []
+                ? NotificationRepository::getInstance()->forIncidents([$latestIncident->id])[$latestIncident->id] ?? []
                 : [],
         ], $editDialogOpen);
     }
@@ -260,7 +260,7 @@ final class ServersController extends AppController
 
         $ongoingIncident = $this->incidents->ongoingForServer($server->id, $server->userId);
         $incidentEmails = $ongoingIncident !== null
-            ? (new NotificationRepository())->forIncidents([$ongoingIncident->id])
+            ? NotificationRepository::getInstance()->forIncidents([$ongoingIncident->id])
             : [];
 
         $tabTitles = ['overview' => '', 'incidents' => ' · Incidents', 'checks' => ' · Check history'];
@@ -274,7 +274,7 @@ final class ServersController extends AppController
             'tabData' => $tabData,
             'ongoingIncident' => $ongoingIncident,
             'ongoingIncidentEmail' => $ongoingIncident !== null ? ($incidentEmails[$ongoingIncident->id]['down'] ?? null) : null,
-            'alertSettings' => (new AlertSettingsRepository())->forUser($server->userId),
+            'alertSettings' => AlertSettingsRepository::getInstance()->forUser($server->userId),
             'editForm' => $editForm,
             'editDialogOpen' => $editDialogOpen || $failedSubmit !== null,
         ]);

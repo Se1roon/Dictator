@@ -17,8 +17,8 @@ final class AlertSettingsController extends AppController
     public function index(): void
     {
         $user = $this->requireAuth();
-        $settings = (new AlertSettingsRepository())->forUser($user->id);
-        $servers = (new ServerRepository())->allForUser($user->id);
+        $settings = AlertSettingsRepository::getInstance()->forUser($user->id);
+        $servers = ServerRepository::getInstance()->allForUser($user->id);
 
         $failedSubmit = Flash::pullData(self::FLASH_KEY);
 
@@ -68,7 +68,7 @@ final class AlertSettingsController extends AppController
             $this->redirect('/alert-settings');
         }
 
-        (new AlertSettingsRepository())->save(new AlertSettings(
+        AlertSettingsRepository::getInstance()->save(new AlertSettings(
             $user->id,
             $values['recipient'],
             $values['notifyDown'],
@@ -93,7 +93,7 @@ final class AlertSettingsController extends AppController
 
         $this->requireValidCsrfToken($returnTo);
 
-        $notifications = new NotificationRepository();
+        $notifications = NotificationRepository::getInstance();
         $lastTest = $notifications->lastCreatedAt($user->id, 'test');
 
         if ($lastTest !== null && time() - $lastTest->getTimestamp() < self::TEST_EMAIL_COOLDOWN_SECONDS) {
@@ -101,7 +101,7 @@ final class AlertSettingsController extends AppController
             $this->redirect($returnTo);
         }
 
-        $settings = (new AlertSettingsRepository())->forUser($user->id);
+        $settings = AlertSettingsRepository::getInstance()->forUser($user->id);
         $email = AlertEmails::fromEnvironment()->test($settings);
         $error = null;
 

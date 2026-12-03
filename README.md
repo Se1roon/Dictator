@@ -184,6 +184,7 @@ Krótki opis najważniejszych katalogów.
 - Branch dla każdej funkcji.
 - Małe, logiczne commity.
 - Sekrety wyłącznie w .env.
+- Repozytoria (`src/repositories`) są singletonami: pobieraj je przez `XRepository::getInstance()`, nie `new` (konstruktor jest chroniony). Wszystkie korzystają z jednego połączenia `Database::connection()`, więc zapytania różnych repozytoriów mogą działać w jednej transakcji.
 
 ## Autorzy
 

@@ -30,11 +30,11 @@ $log('Worker started.');
 
 (new Monitor(
     $db,
-    new ServerRepository($db),
-    new CheckRepository($db),
-    new IncidentRepository($db),
-    new AlertSettingsRepository($db),
-    new NotificationRepository($db),
+    ServerRepository::getInstance(),
+    CheckRepository::getInstance(),
+    IncidentRepository::getInstance(),
+    AlertSettingsRepository::getInstance(),
+    NotificationRepository::getInstance(),
     SmtpMailer::fromEnvironment(),
     AlertEmails::fromEnvironment(),
     $log,
