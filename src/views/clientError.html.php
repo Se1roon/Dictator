@@ -1,3 +1,8 @@
+<?php
+/**
+ * Error page for a bad request (404, 405). Variables: $pageTitle, $code, $heading, $message.
+ */
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -24,9 +29,9 @@
 
         <main class="auth__main">
             <section class="auth-card">
-                <p class="auth-card__eyebrow">Error 404</p>
-                <h1 class="auth-card__title">Page not found.</h1>
-                <p class="auth-card__subtitle">The page you're looking for doesn't exist or has moved.</p>
+                <p class="auth-card__eyebrow">Error <?= (int) $code ?></p>
+                <h1 class="auth-card__title"><?= e($heading) ?></h1>
+                <p class="auth-card__subtitle"><?= e($message) ?></p>
 
                 <a class="button" href="/">
                     <span class="icon icon--arrow-right" aria-hidden="true"></span>

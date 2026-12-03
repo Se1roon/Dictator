@@ -30,10 +30,11 @@ server {
     absolute_redirect off;
 
     root /dictator/public;
-    index index.php index.html;
 
+    # Existing files (CSS, JS, images) are served as they are; every other address, "/" and folders
+    # included, goes to the app, so its router answers (404, or 405 with an Allow header).
     location / {
-        try_files $uri $uri/ /index.php?$query_string;
+        try_files $uri /index.php?$query_string;
     }
 
     location ~ \.php$ {
