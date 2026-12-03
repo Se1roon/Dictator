@@ -42,12 +42,19 @@ abstract class AppController
         ], $status);
     }
 
+    protected const NOT_FOUND_PAGE = [
+        'pageTitle' => 'Dictator | Error',
+        'code' => 404,
+        'heading' => 'Page not found.',
+        'message' => 'The page you’re looking for doesn’t exist or has moved.',
+    ];
+
     /**
      * Shows the 404 page and stops, e.g. for a server that doesn't exist or isn't the user's.
      */
     protected function abortNotFound(): never
     {
-        $this->render('notFound', ['pageTitle' => 'Dictator | Error'], 404);
+        $this->render('clientError', self::NOT_FOUND_PAGE, 404);
         exit;
     }
 

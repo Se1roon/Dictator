@@ -56,6 +56,12 @@ $routeFound = $routing->dispatch(
 );
 
 if (!$routeFound) {
-    (new ErrorController())->notFound();
+    $allowedMethods = $routing->allowedMethods($_SERVER['REQUEST_URI']);
+
+    ## ? A known address with the wrong method is 405 (with the methods it does accept), not 404
+    if ($allowedMethods !== [])
+        (new ErrorController())->methodNotAllowed($allowedMethods);
+    else
+        (new ErrorController())->notFound();
 }
 ?>

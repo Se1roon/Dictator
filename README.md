@@ -76,6 +76,8 @@ docker compose up -d
 
 Odwiedzający widzą ogólną stronę błędu, a szczegóły trafiają do logów (`docker compose logs php`). Aby widzieć szczegóły także w przeglądarce, ustaw `APP_DEBUG=true` w `.env` (tylko lokalnie).
 
+Nieznany adres zwraca `404`. Znany adres wywołany niewłaściwą metodą (np. `GET /logout`, `DELETE /servers/1`) zwraca `405 Method Not Allowed` z nagłówkiem `Allow`, który wymienia obsługiwane metody (np. `Allow: POST`). Każda strona obsługująca `GET` odpowiada też na `HEAD`.
+
 Stos wywołań w logach i na stronie błędu pokazuje funkcje, ale nie przekazane do nich wartości (`zend.exception_ignore_args = On` w `docker/php/conf.d/dictator.ini`), więc hasła, ich skróty i tokeny nie trafiają do logów. Parametry z takimi danymi mają dodatkowo atrybut `#[\SensitiveParameter]` — są ukryte nawet po wyłączeniu tego ustawienia. Nowe parametry z hasłem lub tokenem też trzeba nim oznaczyć. Zmiana pliku `.ini` wymaga przebudowania obrazu: `docker compose up -d --build php worker`.
 
 ### Log logowań
