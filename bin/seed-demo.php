@@ -178,4 +178,4 @@ try {
 }
 
 echo $deleted->rowCount() > 0 ? "Replaced the previous demo servers.\n" : '';
-echo "Done. Open http://localhost:8080 and sign in as $email.\n";
+echo "Done. Open https://localhost:8443 and sign in as $email.\n";

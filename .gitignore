@@ -6,3 +6,5 @@
 vendor/
 node_modules/
 docker/data/
+# Local TLS certificate and private key (created by docker/nginx/generate-cert.sh)
+docker/nginx/certs/
