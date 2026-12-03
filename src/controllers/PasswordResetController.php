@@ -170,7 +170,7 @@ final class PasswordResetController extends AppController
         ], $status);
     }
 
-    private function renderResetForm(string $token, array $errors = [], int $status = 200): void
+    private function renderResetForm(#[\SensitiveParameter] string $token, array $errors = [], int $status = 200): void
     {
         $this->render('resetPassword', [
             'pageTitle' => 'Dictator | Choose a new password',

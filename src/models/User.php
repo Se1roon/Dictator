@@ -8,7 +8,7 @@ final readonly class User
         public int $id,
         public string $name,
         public string $email,
-        public string $passwordHash,
+        #[\SensitiveParameter] public string $passwordHash,
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
         public ?DateTimeImmutable $lastLoginAt,
@@ -18,7 +18,7 @@ final readonly class User
     /**
      * Builds a User from a row of the users table.
      */
-    public static function fromRow(array $row): self
+    public static function fromRow(#[\SensitiveParameter] array $row): self
     {
         return new self(
             id: (int) $row['id'],

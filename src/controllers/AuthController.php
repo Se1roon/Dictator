@@ -178,7 +178,7 @@ final class AuthController extends AppController
     /**
      * @return array<string, string> error message per field; empty when the input is valid
      */
-    private function validateRegistration(array $input): array
+    private function validateRegistration(#[\SensitiveParameter] array $input): array
     {
         $errors = [];
 
