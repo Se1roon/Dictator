@@ -15,7 +15,7 @@ final class AccountEmails
     {
         $url = getenv('APP_URL');
 
-        return new self(rtrim(is_string($url) && $url !== '' ? $url : 'http://localhost:8080', '/'));
+        return new self(rtrim(is_string($url) && $url !== '' ? $url : 'https://localhost:8443', '/'));
     }
 
     /**

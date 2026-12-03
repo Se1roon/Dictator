@@ -14,13 +14,13 @@ final class AlertEmails
     public function __construct(private readonly string $appUrl) {}
 
     /**
-     * Links point at APP_URL (e.g. http://localhost:8080).
+     * Links point at APP_URL (e.g. https://localhost:8443).
      */
     public static function fromEnvironment(): self
     {
         $url = getenv('APP_URL');
 
-        return new self(rtrim(is_string($url) && $url !== '' ? $url : 'http://localhost:8080', '/'));
+        return new self(rtrim(is_string($url) && $url !== '' ? $url : 'https://localhost:8443', '/'));
     }
 
     /**

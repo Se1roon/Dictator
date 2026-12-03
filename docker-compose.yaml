@@ -8,7 +8,7 @@ x-app-environment: &app-environment
   DB_NAME: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
   DB_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
   DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-  APP_URL: ${APP_URL:-http://localhost:8080} # links in alert emails
+  APP_URL: ${APP_URL:-https://localhost:8443} # links in emails
   SMTP_HOST: mailpit
   SMTP_PORT: 1025
   MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-alerts@dictator.example}
@@ -19,10 +19,15 @@ services:
     build:
       context: .
       dockerfile: docker/nginx/Dockerfile
+    environment:
+      HTTPS_PORT: ${HTTPS_HOST_PORT:-8443} # where HTTP requests are redirected
+      NGINX_ENVSUBST_FILTER: ^HTTPS_PORT$ # the only variable filled into the nginx config
     ports:
-      - "8080:80"
+      - "${HTTP_HOST_PORT:-8080}:80" # only redirects to HTTPS
+      - "${HTTPS_HOST_PORT:-8443}:443" # the app: https://localhost:8443
     volumes:
       - .:/dictator
+      - ./docker/nginx/certs:/etc/nginx/certs # TLS certificate (git-ignored), created on first start
     depends_on:
       - php
     networks:

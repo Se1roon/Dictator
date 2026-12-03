@@ -1,0 +1,50 @@
+# ${HTTPS_PORT} is filled in when the container starts (the host port of HTTPS, see docker-compose.yaml).
+
+# Plain HTTP only sends the browser to HTTPS, so passwords and session cookies never travel unencrypted
+server {
+    listen 80;
+    server_name _;
+
+    return 301 https://$host:${HTTPS_PORT}$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name _;
+
+    # Created by generate-cert.sh on first start, or your own files (docker/nginx/certs)
+    ssl_certificate     /etc/nginx/certs/dictator.crt;
+    ssl_certificate_key /etc/nginx/certs/dictator.key;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # No Strict-Transport-Security header: on "localhost" it would apply to every port, and the other
+    # dev tools (Mailpit, pgAdmin, the test target) only speak HTTP. Add it on a real domain in production.
+
+    # Nginx's own redirects (e.g. adding a trailing slash) keep the browser's host and port
+    absolute_redirect off;
+
+    root /dictator/public;
+    index index.php index.html;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        try_files $uri =404;
+
+        include fastcgi_params; # passes HTTPS=on, so PHP marks cookies Secure
+        fastcgi_pass php:9000;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+
+    location ~ /\. {
+        deny all;
+    }
+}
