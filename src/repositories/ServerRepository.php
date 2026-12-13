@@ -9,10 +9,10 @@ require_once dirname(__DIR__) . '/models/AlertSettings.php';
 
 /**
  * Every query is limited to one user's servers: a server belonging to someone else is
- * treated as not existing. This is the single place that decides who can see which server,
- * so roles (e.g. an admin seeing every server) can be added here later.
+ * treated as not existing. This is the single place that decides who can see which server.
  *
- * The exceptions are claimDue() and applyCheckResult(), used only by the check worker.
+ * The exceptions are claimDue() and applyCheckResult(), used only by the check worker, and
+ * allGroupedByUser(), used only by the admin page (read-only, behind AppController::requireAdmin()).
  */
 final class ServerRepository extends Repository
 {
@@ -36,6 +36,22 @@ final class ServerRepository extends Repository
         $statement->execute(['user_id' => $userId]);
 
         return array_map(Server::fromRow(...), $statement->fetchAll());
+    }
+
+    /**
+     * Every account's servers, for the admin page only.
+     *
+     * @return array<int, list<Server>> user id => that user's servers, sorted by name
+     */
+    public function allGroupedByUser(): array
+    {
+        $statement = $this->db->query('SELECT ' . self::COLUMNS . ' FROM servers ORDER BY user_id, lower(name), id');
+
+        $servers = [];
+        foreach ($statement->fetchAll() as $row)
+            $servers[(int) $row['user_id']][] = Server::fromRow($row);
+
+        return $servers;
     }
 
     public function findForUser(int $id, int $userId): ?Server
