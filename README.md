@@ -175,6 +175,36 @@ Każda nazwa może mieć osobny przełącznik: `/health/<nazwa>` i `/mode/<nazwa
 
 Pozostałe ścieżki (np. `/status/500`, `/redirect/3`) są opisane w `docker/testtarget/server.php`.
 
+## Testy
+
+Testy jednostkowe (PHPUnit) są w katalogu `tests/Unit`. Nie potrzebują bazy danych ani serwera pocztowego, więc są szybkie i powtarzalne. Za pierwszym razem zainstaluj zależności deweloperskie (Composer jest w obrazie `php`), potem uruchamiaj testy:
+
+```bash
+docker compose exec php composer install
+docker compose exec php composer test
+```
+
+Przydatne warianty:
+
+```bash
+docker compose exec php vendor/bin/phpunit --testdox                 # lista testów jako opis zachowań
+docker compose exec php vendor/bin/phpunit --filter RoutingTest      # jedna klasa testów
+docker compose exec php vendor/bin/phpunit --order-by=random         # losowa kolejność (testy są niezależne)
+```
+
+| Plik | Co sprawdza |
+|---|---|
+| `PasswordTest` | zasady hasła (długość w znakach, cyfra, symbol), hashowanie Argon2id, weryfikację, rehash starych hashy |
+| `ServerFormTest` | walidację formularza serwera i porządkowanie adresów (HTTP/HTTPS/TCP, IPv6, porty, interwały) |
+| `RoutingTest` | dopasowanie tras i parametrów `{id}`, odrzucanie błędnych identyfikatorów, `HEAD` jak `GET`, metody dla `405` |
+| `HelpersTest` | escapowanie HTML, formatowanie czasu, procentów, czasu trwania, inicjały |
+| `EmailsTest` | treść e-maili (reset hasła, rejestracja, alerty) i linki do `APP_URL` |
+| `SmtpMailerTest` | walidację adresów, ochronę przed wstrzyknięciem nagłówków, kodowanie treści, błąd połączenia |
+| `SecurityLogTest` | format logu logowań (JSON, czas), odporność na podrobienie wpisu, ucinanie długich wartości |
+| `ChartsTest` | geometrię wykresów SVG (skalowanie, przerwy w danych, etykiety osi) |
+
+Każdy plik zawiera przypadki poprawne i błędne. `phpunit.xml` traktuje ostrzeżenia, deprecjacje i nieoczekiwany output jako błąd testu.
+
 ## Struktura projektu
 
 Krótki opis najważniejszych katalogów.
