@@ -152,6 +152,35 @@ Na stronie logowania link „Forgot password?” prowadzi do `/forgot-password`.
 - Limit: 3 prośby na adres e-mail i 10 na adres IP w ciągu godziny.
 - Po zmianie hasła wszystkie inne sesje (także „Keep me signed in”) są kończone, a właściciel konta dostaje e-mail „Your password was changed”.
 
+### Role i panel administratora
+
+Każde konto ma rolę zapisaną w kolumnie `users.role`:
+
+| Rola | Co może |
+|---|---|
+| `user` (domyślna) | zarządza własnymi serwerami, incydentami i ustawieniami alertów |
+| `admin` | to samo, a dodatkowo widzi stronę **Users** (`/admin/users`): listę wszystkich kont z ich serwerami i statusami (tylko do odczytu) |
+
+Nowe konta zawsze dostają rolę `user`. Administratora nadaje się z poziomu serwera, nie przez formularz:
+
+```bash
+docker compose exec php php bin/make-admin.php twoj@email.com            # nadaje rolę admin
+docker compose exec php php bin/make-admin.php twoj@email.com --revoke   # odbiera ją
+```
+
+Rola jest odczytywana z bazy przy każdym żądaniu, więc zmiana działa od razu, także w otwartej sesji. Zmiana roli trafia do logu jako `security: role_changed`.
+
+Uprawnienia sprawdza backend (`AppController::requireAuth()` i `requireAdmin()`), a nie ukrycie linku w menu:
+
+| Sytuacja | Odpowiedź |
+|---|---|
+| niezalogowany otwiera chronioną stronę | `303` → `/login` |
+| niezalogowany wysyła żądanie oczekujące JSON (`Accept: application/json`) | `401` z nagłówkiem `WWW-Authenticate` i błędem w JSON |
+| zalogowany użytkownik bez roli admin otwiera `/admin/users` | `403` (strona błędu albo JSON), wpis `security: access_denied` w logu |
+| ktoś otwiera cudzy serwer (`/servers/{id}`) | `404` — tak samo jak nieistniejący, żeby nie dało się sprawdzać, które serwery istnieją |
+
+Strony dla zalogowanych mają nagłówek `Cache-Control: no-store`, więc po wylogowaniu przycisk „Wstecz” nie pokaże ich z pamięci przeglądarki.
+
 ### Dane demonstracyjne
 
 Wykresy na stronie serwera potrzebują historii. Skrypt dodaje do wskazanego konta trzy serwery „Demo · …” z historią z 30 dni (sprawdzenie co minutę, dwie awarie z incydentami i e-mailami):
