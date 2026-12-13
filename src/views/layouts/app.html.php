@@ -3,7 +3,7 @@
  * Layout for signed-in pages. Rendered by AppController::renderApp().
  *
  * Variables: $content (the page's HTML), $user (User), $pageTitle,
- *            $activeNav ('overview' | 'incidents' | 'alert-settings'), $breadcrumbs (list of labels),
+ *            $activeNav ('overview' | 'incidents' | 'alert-settings' | 'admin-users'), $breadcrumbs (list of labels),
  *            $flashSuccess, $flashError (one-time messages, may be null),
  *            $ongoingIncidentCount (shown next to "Incidents").
  */
@@ -13,6 +13,10 @@ $navItems = [
     ['key' => 'incidents', 'href' => '/incidents', 'label' => 'Incidents', 'icon' => 'alert-circle', 'count' => $ongoingIncidentCount],
     ['key' => 'alert-settings', 'href' => '/alert-settings', 'label' => 'Alert settings', 'icon' => 'bell', 'count' => 0],
 ];
+
+## ? Only a convenience: the page itself checks the role (AppController::requireAdmin())
+if ($user->isAdmin())
+    $navItems[] = ['key' => 'admin-users', 'href' => '/admin/users', 'label' => 'Users', 'icon' => 'users', 'count' => 0];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -61,7 +65,7 @@ $navItems = [
                 <span class="user__avatar" aria-hidden="true"><?= e(initials($user->name)) ?></span>
                 <span class="user__text">
                     <span class="user__name"><?= e($user->name) ?></span>
-                    <span class="user__role">Workspace owner</span>
+                    <span class="user__role"><?= $user->isAdmin() ? 'Administrator' : 'Workspace owner' ?></span>
                 </span>
 
                 <button class="theme-toggle sidebar-button" type="button" data-theme-toggle
