@@ -8,4 +8,8 @@ RUN apk add --no-cache libpq \
 
 COPY docker/php/conf.d/dictator.ini /usr/local/etc/php/conf.d/dictator.ini
 
+# Composer (development dependencies such as PHPUnit): docker compose exec php composer install
+COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
+ENV COMPOSER_CACHE_DIR=/tmp/composer-cache
+
 WORKDIR /dictator
