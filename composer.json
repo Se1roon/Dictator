@@ -1,0 +1,31 @@
+{
+    "name": "se1roon/dictator",
+    "description": "Uptime monitor: watches your servers and emails you when they go down.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.3",
+        "ext-curl": "*",
+        "ext-mbstring": "*",
+        "ext-pdo_pgsql": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.4"
+    },
+    "autoload-dev": {
+        "classmap": ["src/", "Routing.php"],
+        "files": ["src/core/helpers.php"],
+        "psr-4": {
+            "Dictator\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        },
+        "sort-packages": true
+    }
+}

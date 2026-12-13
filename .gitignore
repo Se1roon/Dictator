@@ -4,6 +4,7 @@
 .DS_Store
 .claude
 vendor/
+.phpunit.cache/
 node_modules/
 docker/data/
 # Local TLS certificate and private key (created by docker/nginx/generate-cert.sh)
