@@ -15,6 +15,7 @@ require_once dirname(__DIR__) . '/src/controllers/DashboardController.php';
 require_once dirname(__DIR__) . '/src/controllers/ServersController.php';
 require_once dirname(__DIR__) . '/src/controllers/IncidentsController.php';
 require_once dirname(__DIR__) . '/src/controllers/AlertSettingsController.php';
+require_once dirname(__DIR__) . '/src/controllers/AdminController.php';
 require_once dirname(__DIR__) . '/Routing.php';
 
 Session::start();
@@ -49,6 +50,9 @@ $routing->get('/incidents', IncidentsController::class, 'index');
 $routing->get('/alert-settings', AlertSettingsController::class, 'index');
 $routing->post('/alert-settings', AlertSettingsController::class, 'save');
 $routing->post('/alert-settings/test', AlertSettingsController::class, 'sendTest');
+
+## ? Administrators only (403 for everyone else, see AppController::requireAdmin())
+$routing->get('/admin/users', AdminController::class, 'users');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],

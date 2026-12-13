@@ -5,12 +5,13 @@ declare(strict_types=1);
 require_once __DIR__ . '/Repository.php';
 require_once dirname(__DIR__) . '/models/User.php';
 require_once dirname(__DIR__) . '/models/UserCredentials.php';
+require_once dirname(__DIR__) . '/models/UserOverview.php';
 require_once dirname(__DIR__) . '/exceptions/EmailAlreadyTakenException.php';
 
 final class UserRepository extends Repository
 {
     ## ? Only what User needs. The password hash is read in one place: findCredentialsByEmail().
-    private const COLUMNS = 'id, name, email, password_changed_at';
+    private const COLUMNS = 'id, name, email, password_changed_at, role';
 
     private const UNIQUE_VIOLATION = '23505'; ## ? Postgres SQLSTATE code
 
@@ -79,6 +80,38 @@ final class UserRepository extends Repository
         }
 
         return User::fromRow($statement->fetch());
+    }
+
+    /**
+     * Every account with counts of its servers, for the admin page. Oldest account first.
+     *
+     * @return list<UserOverview>
+     */
+    public function overview(): array
+    {
+        $statement = $this->db->query(
+            "SELECT u.id, u.name, u.email, u.role, u.created_at, u.last_login_at,
+                    count(s.id) AS server_count,
+                    count(s.id) FILTER (WHERE s.status = 'down' AND s.paused_at IS NULL) AS down_count,
+                    count(s.id) FILTER (WHERE s.paused_at IS NOT NULL) AS paused_count
+             FROM users u
+             LEFT JOIN servers s ON s.user_id = u.id
+             GROUP BY u.id
+             ORDER BY u.created_at, u.id"
+        );
+
+        return array_map(UserOverview::fromRow(...), $statement->fetchAll());
+    }
+
+    /**
+     * @return bool false when there is no such user
+     */
+    public function setRole(int $id, Role $role): bool
+    {
+        $statement = $this->db->prepare('UPDATE users SET role = :role WHERE id = :id');
+        $statement->execute(['id' => $id, 'role' => $role->value]);
+
+        return $statement->rowCount() === 1;
     }
 
     public function updateLastLogin(int $id): void

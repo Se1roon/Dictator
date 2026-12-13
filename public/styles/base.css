@@ -161,6 +161,7 @@ a:hover {
 .icon--server         { --icon: url("/assets/server.svg"); }
 .icon--settings       { --icon: url("/assets/settings-2.svg"); }
 .icon--sun            { --icon: url("/assets/sun.svg"); }
+.icon--users          { --icon: url("/assets/users.svg"); }
 .icon--x              { --icon: url("/assets/x.svg"); }
 
 /* Text only for screen readers */

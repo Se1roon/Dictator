@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/core/Flash.php';
 require_once dirname(__DIR__) . '/core/helpers.php';
 require_once dirname(__DIR__) . '/core/Auth.php';
 require_once dirname(__DIR__) . '/core/View.php';
+require_once dirname(__DIR__) . '/core/SecurityLog.php';
 require_once dirname(__DIR__) . '/repositories/IncidentRepository.php';
 
 abstract class AppController
@@ -47,6 +48,13 @@ abstract class AppController
         'code' => 404,
         'heading' => 'Page not found.',
         'message' => 'The page you’re looking for doesn’t exist or has moved.',
+    ];
+
+    protected const FORBIDDEN_PAGE = [
+        'pageTitle' => 'Dictator | Error',
+        'code' => 403,
+        'heading' => 'You don’t have access to this page.',
+        'message' => 'It’s only available to administrators. If you think you should have access, ask one of them.',
     ];
 
     /**
@@ -116,11 +124,76 @@ abstract class AppController
     }
 
     /**
-     * For pages that need a signed-in user. Sends guests to the login page.
+     * For pages that need a signed-in user. Sends guests to the login page, or answers 401 when
+     * the request wants JSON (a script can't follow a redirect to a login form).
+     *
+     * Signed-in pages are never cached, so after signing out the Back button can't show them again.
      */
     protected function requireAuth(): User
     {
-        return Auth::user() ?? $this->redirect('/login');
+        $user = Auth::user();
+
+        if ($user === null) {
+            if ($this->wantsJson()) {
+                header('WWW-Authenticate: Session realm="Dictator"');
+                $this->respondJson(['error' => 'unauthenticated', 'message' => 'Sign in to continue.'], 401);
+            }
+
+            $this->redirect('/login');
+        }
+
+        header('Cache-Control: no-store');
+
+        return $user;
+    }
+
+    /**
+     * For administrator pages. Guests are handled as in requireAuth(); signed-in users without
+     * the admin role get 403 Forbidden (hiding a link isn't protection, this check is).
+     */
+    protected function requireAdmin(): User
+    {
+        $user = $this->requireAuth();
+
+        if ($user->isAdmin())
+            return $user;
+
+        SecurityLog::event('access_denied', [
+            'user_id' => $user->id,
+            'path' => parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/',
+            'ip' => $this->clientIp(),
+        ]);
+
+        if ($this->wantsJson())
+            $this->respondJson(['error' => 'forbidden', 'message' => 'You don\'t have access to this.'], 403);
+
+        $this->render('clientError', self::FORBIDDEN_PAGE, 403);
+        exit;
+    }
+
+    /**
+     * True when the client asked for JSON (Accept: application/json), e.g. a fetch() call.
+     */
+    protected function wantsJson(): bool
+    {
+        return str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+    }
+
+    /**
+     * Sends a JSON response and stops the request.
+     *
+     * @param array<string, mixed> $data
+     */
+    protected function respondJson(array $data, int $status = 200): never
+    {
+        while (ob_get_level() > 0)
+            ob_end_clean();
+
+        http_response_code($status);
+        header('Content-Type: application/json; charset=UTF-8');
+        header('Cache-Control: no-store');
+        echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        exit;
     }
 
     /**
