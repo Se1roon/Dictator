@@ -158,3 +158,16 @@ function initials(string $name): string
 
     return mb_strtoupper($first . $last);
 }
+
+/**
+ * Address of a user's profile picture, or null without one. The file name is random and new for
+ * every upload, so it doubles as a version: a new picture gets a new address and old copies
+ * in the browser's cache are never shown again.
+ */
+function avatarUrl(int $userId, ?string $avatar): ?string
+{
+    if ($avatar === null)
+        return null;
+
+    return '/avatars/' . $userId . '?v=' . substr($avatar, 0, 8);
+}

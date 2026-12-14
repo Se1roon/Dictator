@@ -41,6 +41,7 @@ services:
     command: ["sh", "-c", "php bin/migrate.php && exec php-fpm"]
     volumes:
       - .:/dictator
+      - uploads:/var/lib/dictator/uploads # avatars: outside the code and outside public/
     environment: *app-environment
     depends_on:
       db:
@@ -137,6 +138,7 @@ services:
 volumes:
   db-data:
   pgadmin-data:
+  uploads:
 
 networks:
   dictator-network:

@@ -16,6 +16,7 @@ require_once dirname(__DIR__) . '/src/controllers/ServersController.php';
 require_once dirname(__DIR__) . '/src/controllers/IncidentsController.php';
 require_once dirname(__DIR__) . '/src/controllers/AlertSettingsController.php';
 require_once dirname(__DIR__) . '/src/controllers/AdminController.php';
+require_once dirname(__DIR__) . '/src/controllers/AccountController.php';
 require_once dirname(__DIR__) . '/src/controllers/LanguageController.php';
 require_once dirname(__DIR__) . '/src/core/Language.php';
 require_once dirname(__DIR__) . '/Routing.php';
@@ -57,6 +58,12 @@ $routing->get('/incidents', IncidentsController::class, 'index');
 $routing->get('/alert-settings', AlertSettingsController::class, 'index');
 $routing->post('/alert-settings', AlertSettingsController::class, 'save');
 $routing->post('/alert-settings/test', AlertSettingsController::class, 'sendTest');
+
+$routing->get('/account', AccountController::class, 'show');
+$routing->post('/account/avatar', AccountController::class, 'uploadAvatar');
+$routing->post('/account/avatar/delete', AccountController::class, 'deleteAvatar');
+## ? Profile pictures are not public files: only their owner and administrators get them
+$routing->get('/avatars/{id}', AccountController::class, 'avatar');
 
 ## ? Administrators only (403 for everyone else, see AppController::requireAdmin())
 $routing->get('/admin/users', AdminController::class, 'users');

@@ -11,7 +11,7 @@ require_once dirname(__DIR__) . '/exceptions/EmailAlreadyTakenException.php';
 final class UserRepository extends Repository
 {
     ## ? Only what User needs. The password hash is read in one place: findCredentialsByEmail().
-    private const COLUMNS = 'id, name, email, password_changed_at, role, locale';
+    private const COLUMNS = 'id, name, email, password_changed_at, role, locale, avatar, created_at';
 
     private const UNIQUE_VIOLATION = '23505'; ## ? Postgres SQLSTATE code
 
@@ -91,7 +91,7 @@ final class UserRepository extends Repository
     public function overview(): array
     {
         $statement = $this->db->query(
-            "SELECT u.id, u.name, u.email, u.role, u.created_at, u.last_login_at,
+            "SELECT u.id, u.name, u.email, u.role, u.avatar, u.created_at, u.last_login_at,
                     count(s.id) AS server_count,
                     count(s.id) FILTER (WHERE s.status = 'down' AND s.paused_at IS NULL) AS down_count,
                     count(s.id) FILTER (WHERE s.paused_at IS NOT NULL) AS paused_count
@@ -119,6 +119,15 @@ final class UserRepository extends Repository
     {
         $statement = $this->db->prepare('UPDATE users SET locale = :locale WHERE id = :id');
         $statement->execute(['id' => $id, 'locale' => $locale]);
+    }
+
+    /**
+     * Sets (or with null removes) the profile picture's file name.
+     */
+    public function setAvatar(int $id, ?string $avatar): void
+    {
+        $statement = $this->db->prepare('UPDATE users SET avatar = :avatar WHERE id = :id');
+        $statement->execute(['id' => $id, 'avatar' => $avatar]);
     }
 
     public function updateLastLogin(int $id): void
