@@ -34,7 +34,7 @@ return [
     'servers.page.last_check' => 'Last check {ago} · {outcome}',
 
     'servers.dialog.add_title' => 'Add server',
-    'servers.dialog.add_subtitle' => 'Start monitoring a new endpoint.',
+    'servers.dialog.add_subtitle' => 'Start monitoring an endpoint in a few simple steps.',
     'servers.dialog.add_submit' => 'Add server',
     'servers.dialog.edit_title' => 'Edit server',
     'servers.dialog.edit_subtitle' => 'Update your endpoint and monitoring preferences.',

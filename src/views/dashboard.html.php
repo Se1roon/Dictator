@@ -7,7 +7,8 @@
  *
  * Parts marked data-live="..." are refreshed every 60 seconds by app.js without reloading the page.
  */
-$rangeConfig = $ranges[$range];
+$rangeName = $ranges[$range]['name'];
+$rangeShort = t('ranges.' . $rangeName . '.short');
 $utc = new DateTimeZone('UTC');
 $downCount = $totals['byStatus']['down'];
 $coveredCount = count(array_filter($servers, static fn (Server $s): bool => $s->alertsEnabled));
@@ -33,23 +34,23 @@ $link = static function (array $changes) use ($range, $filter, $search): string 
 
 <header class="page-header">
     <div>
-        <h1 class="page-header__title">Infrastructure overview</h1>
-        <p class="page-header__subtitle">Your systems at a glance. Nothing left to guesswork.</p>
+        <h1 class="page-header__title"><?= e(t('dashboard.title')) ?></h1>
+        <p class="page-header__subtitle"><?= e(t('dashboard.subtitle')) ?></p>
     </div>
     <?php if ($servers !== []): ?>
         <div class="page-header__actions">
-            <label class="visually-hidden" for="dashboard-range">Time range</label>
+            <label class="visually-hidden" for="dashboard-range"><?= e(t('servers.overview.time_range')) ?></label>
             <div class="form__select-wrap select-compact">
                 <select class="form__input" id="dashboard-range" name="range" form="dashboard-filters">
                     <?php foreach ($ranges as $key => $option): ?>
-                        <option value="<?= $key ?>" <?= $key === $range ? 'selected' : '' ?>><?= e($option['label']) ?></option>
+                        <option value="<?= $key ?>" <?= $key === $range ? 'selected' : '' ?>><?= e(t('ranges.' . $option['name'] . '.label')) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <span class="icon icon--chevron-down" aria-hidden="true"></span>
             </div>
             <a class="button" href="/servers/new" data-dialog-open="add-server">
                 <span class="icon icon--plus" aria-hidden="true"></span>
-                Add server
+                <?= e(t('servers.dialog.add_title')) ?>
             </a>
         </div>
     <?php endif; ?>
@@ -66,94 +67,91 @@ $link = static function (array $changes) use ($range, $filter, $search): string 
 
 <?php if ($servers === []): ?>
     <section class="card empty-state">
-        <h2 class="empty-state__title">No servers yet</h2>
-        <p class="empty-state__text">Add your first server to start monitoring its status, uptime and response time.</p>
+        <h2 class="empty-state__title"><?= e(t('alerts.page.no_servers')) ?></h2>
+        <p class="empty-state__text"><?= e(t('dashboard.empty_text')) ?></p>
         <a class="button" href="/servers/new" data-dialog-open="add-server">
             <span class="icon icon--plus" aria-hidden="true"></span>
-            Add server
+            <?= e(t('servers.dialog.add_title')) ?>
         </a>
     </section>
 <?php else: ?>
     <div class="stats" data-live="stats">
         <section class="stat">
-            <h2 class="stat__label">Monitored servers</h2>
+            <h2 class="stat__label"><?= e(t('admin.users.stat_servers')) ?></h2>
             <p class="stat__value"><?= $totals['count'] ?></p>
             <p class="stat__hint">
                 <?= e(implode(' · ', array_filter([
-                    $totals['byStatus']['up'] . ' operational',
-                    $downCount > 0 ? $downCount . ' down' : null,
-                    $totals['byStatus']['pending'] > 0 ? $totals['byStatus']['pending'] . ' pending' : null,
-                    $totals['byStatus']['paused'] > 0 ? $totals['byStatus']['paused'] . ' paused' : null,
+                    tn('dashboard.count_operational', $totals['byStatus']['up']),
+                    $downCount > 0 ? tn('servers.count_down', $downCount) : null,
+                    $totals['byStatus']['pending'] > 0 ? tn('dashboard.count_pending', $totals['byStatus']['pending']) : null,
+                    $totals['byStatus']['paused'] > 0 ? tn('servers.count_paused', $totals['byStatus']['paused']) : null,
                 ]))) ?>
             </p>
         </section>
 
         <section class="stat">
-            <h2 class="stat__label">Average uptime</h2>
+            <h2 class="stat__label"><?= e(t('dashboard.average_uptime')) ?></h2>
             <p class="stat__value <?= $totals['averageUptime'] !== null ? ($totals['averageUptime'] >= 99.9 ? 'text-up' : 'text-down') : '' ?>">
                 <?= formatPercent($totals['averageUptime']) ?>
             </p>
-            <p class="stat__hint">Across all servers · <?= e(strtolower($rangeConfig['label'])) ?></p>
+            <p class="stat__hint"><?= e(t('dashboard.across_all_servers', ['range' => mb_strtolower(t('ranges.' . $rangeName . '.label'))])) ?></p>
         </section>
 
         <section class="stat">
-            <h2 class="stat__label">Average response</h2>
+            <h2 class="stat__label"><?= e(t('dashboard.average_response')) ?></h2>
             <p class="stat__value"><?= $totals['averageResponse'] !== null ? $totals['averageResponse'] . ' ms' : '—' ?></p>
-            <p class="stat__hint">
-                Latest check · <?= $totals['responding'] ?> responding <?= $totals['responding'] === 1 ? 'server' : 'servers' ?>
-            </p>
+            <p class="stat__hint"><?= e(tn('dashboard.responding', $totals['responding'])) ?></p>
         </section>
 
         <section class="stat">
-            <h2 class="stat__label">Open incidents</h2>
+            <h2 class="stat__label"><?= e(t('dashboard.open_incidents')) ?></h2>
             <p class="stat__value <?= $ongoingIncidents !== [] ? 'text-down' : '' ?>"><?= count($ongoingIncidents) ?></p>
             <p class="stat__hint">
-                <?php if ($ongoingIncidents === []): ?>
-                    All clear
-                <?php else: ?>
-                    <?= count($ongoingIncidents) > 1 ? 'Longest: ' : '' ?><?= e($ongoingIncidents[0]->serverName) ?>
-                    · ongoing for <?= e(formatDuration($ongoingIncidents[0]->durationSeconds())) ?>
-                <?php endif; ?>
+                <?= e(match (true) {
+                    $ongoingIncidents === [] => t('admin.users.all_clear'),
+                    count($ongoingIncidents) > 1 => t('dashboard.longest_ongoing', ['name' => $ongoingIncidents[0]->serverName, 'duration' => formatDuration($ongoingIncidents[0]->durationSeconds())]),
+                    default => t('dashboard.ongoing_for', ['name' => $ongoingIncidents[0]->serverName, 'duration' => formatDuration($ongoingIncidents[0]->durationSeconds())]),
+                }) ?>
             </p>
         </section>
     </div>
 
     <section class="card" aria-labelledby="servers-title">
         <header class="card__header card__header--toolbar">
-            <h2 class="card__title" id="servers-title">Servers</h2>
+            <h2 class="card__title" id="servers-title"><?= e(t('nav.servers')) ?></h2>
             <span class="card__count"><?= sprintf('%02d', count($servers)) ?></span>
 
-            <nav class="chips" aria-label="Show">
-                <a class="chip" href="<?= e($link(['filter' => 'all'])) ?>" <?= $filter === 'all' ? 'aria-current="true"' : '' ?>>All servers</a>
+            <nav class="chips" aria-label="<?= e(t('dashboard.show')) ?>">
+                <a class="chip" href="<?= e($link(['filter' => 'all'])) ?>" <?= $filter === 'all' ? 'aria-current="true"' : '' ?>><?= e(t('servers.page.all_servers')) ?></a>
                 <a class="chip <?= $downCount > 0 ? 'chip--danger' : '' ?>" href="<?= e($link(['filter' => 'down'])) ?>"
-                   <?= $filter === 'down' ? 'aria-current="true"' : '' ?>>Down (<?= $downCount ?>)</a>
+                   <?= $filter === 'down' ? 'aria-current="true"' : '' ?>><?= e(t('dashboard.down_filter', ['count' => $downCount])) ?></a>
             </nav>
 
             <div class="toolbar">
-                <label class="visually-hidden" for="server-search">Search by name or endpoint</label>
+                <label class="visually-hidden" for="server-search"><?= e(t('dashboard.search')) ?></label>
                 <input class="form__input toolbar__search" type="search" id="server-search" name="q" form="dashboard-filters"
-                       value="<?= e($search) ?>" placeholder="Search by name or endpoint…" maxlength="100">
-                <button class="button button--secondary" type="submit" form="dashboard-filters" data-autosubmit-button>Search</button>
+                       value="<?= e($search) ?>" placeholder="<?= e(t('dashboard.search')) ?>…" maxlength="100">
+                <button class="button button--secondary" type="submit" form="dashboard-filters" data-autosubmit-button><?= e(t('dashboard.search_button')) ?></button>
             </div>
         </header>
 
         <table class="server-table">
             <thead>
                 <tr>
-                    <th scope="col">Server</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Uptime / <?= e($rangeConfig['short']) ?></th>
-                    <th scope="col">Response</th>
-                    <th scope="col">Alerts</th>
-                    <th scope="col"><span class="visually-hidden">Details</span></th>
+                    <th scope="col"><?= e(t('incidents.server')) ?></th>
+                    <th scope="col"><?= e(t('incidents.status')) ?></th>
+                    <th scope="col"><?= e(t('dashboard.col_uptime', ['range' => $rangeShort])) ?></th>
+                    <th scope="col"><?= e(t('dashboard.col_response')) ?></th>
+                    <th scope="col"><?= e(t('dashboard.col_alerts')) ?></th>
+                    <th scope="col"><span class="visually-hidden"><?= e(t('dashboard.col_details')) ?></span></th>
                 </tr>
             </thead>
             <tbody data-live="server-rows">
                 <?php if ($rows === []): ?>
                     <tr class="server-table__empty">
                         <td colspan="6">
-                            <?= $search !== '' ? 'No servers match “' . e($search) . '”.' : 'No servers are down right now.' ?>
-                            <a href="<?= e($link(['filter' => 'all', 'q' => ''])) ?>">Show all servers</a>
+                            <?= e($search !== '' ? t('dashboard.no_match', ['search' => $search]) : t('dashboard.none_down')) ?>
+                            <a href="<?= e($link(['filter' => 'all', 'q' => ''])) ?>"><?= e(t('dashboard.show_all')) ?></a>
                         </td>
                     </tr>
                 <?php endif; ?>
@@ -169,24 +167,24 @@ $link = static function (array $changes) use ($range, $filter, $search): string 
                             <span class="server-table__endpoint"><?= e($server->shortEndpoint()) ?></span>
                         </td>
                         <td class="server-table__status"><?= View::render('servers/_status', ['server' => $server]) ?></td>
-                        <td class="server-table__uptime" data-label="Uptime / <?= e($rangeConfig['short']) ?>">
+                        <td class="server-table__uptime" data-label="<?= e(t('dashboard.col_uptime', ['range' => $rangeShort])) ?>">
                             <?php $downBars = count(array_filter($row['bars'], static fn (array $b): bool => $b['up'] < $b['total'])); ?>
                             <span class="mini-bars" role="img"
-                                  aria-label="<?= e(formatPercent($row['uptime'])) ?> uptime, <?= $downBars ?> <?= $downBars === 1 ? 'period' : 'periods' ?> with downtime">
+                                  aria-label="<?= e(tn('dashboard.uptime_bars_label', $downBars, ['uptime' => formatPercent($row['uptime'])])) ?>">
                                 <?php foreach ($row['bars'] as $bar): ?>
                                     <span class="mini-bars__bar mini-bars__bar--<?= $bar['total'] === 0 ? 'none' : ($bar['up'] === $bar['total'] ? 'up' : 'down') ?>"></span>
                                 <?php endforeach; ?>
                             </span>
                             <span class="mini-bars__caption">
                                 <span class="mini-bars__value"><?= formatPercent($row['uptime']) ?></span>
-                                <span><?= e($rangeConfig['short']) ?></span>
+                                <span><?= e($rangeShort) ?></span>
                             </span>
                         </td>
-                        <td class="server-table__response" data-label="Response">
+                        <td class="server-table__response" data-label="<?= e(t('dashboard.col_response')) ?>">
                             <?php if ($server->lastCheckedAt === null): ?>
                                 <span class="server-table__no-data">—</span>
                             <?php elseif ($server->lastCheckFailed()): ?>
-                                <span class="response response--failed"><?= e($server->lastError) ?></span>
+                                <span class="response response--failed"><?= e(checkError($server->lastError)) ?></span>
                             <?php else: ?>
                                 <span class="response"><?= $server->lastResponseMs ?> ms</span>
                             <?php endif; ?>
@@ -197,13 +195,13 @@ $link = static function (array $changes) use ($range, $filter, $search): string 
                                 </svg>
                             <?php endif; ?>
                         </td>
-                        <td class="server-table__alerts" data-label="Alerts">
+                        <td class="server-table__alerts" data-label="<?= e(t('dashboard.col_alerts')) ?>">
                             <span class="alerts-state<?= $server->alertsEnabled ? ' alerts-state--on' : '' ?>">
-                                <span class="icon icon--mail" aria-hidden="true"></span><?= $server->alertsEnabled ? 'On' : 'Off' ?>
+                                <span class="icon icon--mail" aria-hidden="true"></span><?= e(t($server->alertsEnabled ? 'dashboard.alerts_on' : 'dashboard.alerts_off')) ?>
                             </span>
                         </td>
                         <td class="server-table__go">
-                            <a class="row-link" href="/servers/<?= $server->id ?>" aria-label="View <?= e($server->name) ?>">
+                            <a class="row-link" href="/servers/<?= $server->id ?>" aria-label="<?= e(t('dashboard.view_server', ['name' => $server->name])) ?>">
                                 <span class="icon icon--chevron-right" aria-hidden="true"></span>
                             </a>
                         </td>
@@ -214,43 +212,44 @@ $link = static function (array $changes) use ($range, $filter, $search): string 
 
         <footer class="card__footer card__footer--split" data-live="server-footer">
             <span>
-                <?= count($rows) === count($servers)
-                    ? 'Showing all ' . count($servers) . ' ' . (count($servers) === 1 ? 'server' : 'servers')
-                    : 'Showing ' . count($rows) . ' of ' . count($servers) . ' servers' ?>
+                <?= e(count($rows) === count($servers)
+                    ? tn('dashboard.showing_all', count($servers))
+                    : tn('dashboard.showing_some', count($servers), ['shown' => count($rows)])) ?>
             </span>
-            <span class="auto-refresh">Auto-refresh every 60s · Updated <?= e((new DateTimeImmutable('now', $utc))->format('H:i')) ?> UTC</span>
+            <span class="auto-refresh"><?= e(t('dashboard.auto_refresh', ['time' => (new DateTimeImmutable('now', $utc))->format('H:i')])) ?></span>
         </footer>
     </section>
 
     <div class="dashboard-bottom" data-live="bottom">
         <section class="card activity" aria-labelledby="activity-title">
             <header class="card__header">
-                <h2 class="card__title" id="activity-title">Recent activity</h2>
+                <h2 class="card__title" id="activity-title"><?= e(t('dashboard.recent_activity')) ?></h2>
                 <a class="card__link card__link--end" href="/incidents">
-                    All incidents <span class="icon icon--arrow-right" aria-hidden="true"></span>
+                    <?= e(t('dashboard.all_incidents')) ?> <span class="icon icon--arrow-right" aria-hidden="true"></span>
                 </a>
             </header>
 
             <?php if ($recentActivity === []): ?>
-                <p class="table-empty">No incidents yet. Outages and recoveries will show up here.</p>
+                <p class="table-empty"><?= e(t('dashboard.no_activity')) ?></p>
             <?php else: ?>
                 <ul class="activity__list">
                     <?php foreach ($recentActivity as $incident): ?>
                         <?php
+                        $duration = formatDuration($incident->durationSeconds());
                         [$icon, $tone, $title, $detail, $at] = match (true) {
                             $incident->isOngoing() => [
-                                'alert-circle', 'text-down', $incident->serverName . ' went down',
-                                $incident->cause . ' · ongoing for ' . formatDuration($incident->durationSeconds()),
+                                'alert-circle', 'text-down', t('dashboard.activity.went_down', ['name' => $incident->serverName]),
+                                t('dashboard.activity.ongoing', ['cause' => checkError($incident->cause), 'duration' => $duration]),
                                 $incident->startedAt,
                             ],
                             $incident->closeReason === 'recovered' => [
-                                'check-circle', 'text-up', $incident->serverName . ' recovered',
-                                $incident->cause . ' · Resolved after ' . formatDuration($incident->durationSeconds()),
+                                'check-circle', 'text-up', t('dashboard.activity.recovered', ['name' => $incident->serverName]),
+                                t('dashboard.activity.resolved_after', ['cause' => checkError($incident->cause), 'duration' => $duration]),
                                 $incident->resolvedAt,
                             ],
                             default => [
-                                'check-circle', 'muted', $incident->serverName . ': incident closed',
-                                $incident->closeLabel() . ' · after ' . formatDuration($incident->durationSeconds()),
+                                'check-circle', 'muted', t('dashboard.activity.closed', ['name' => $incident->serverName]),
+                                t('dashboard.activity.closed_after', ['reason' => $incident->closeLabel(), 'duration' => $duration]),
                                 $incident->resolvedAt,
                             ],
                         };
@@ -262,7 +261,7 @@ $link = static function (array $changes) use ($range, $filter, $search): string 
                                 <span class="activity__detail"><?= e($detail) ?></span>
                             </div>
                             <time class="activity__time" datetime="<?= e($at->format(DATE_ATOM)) ?>">
-                                <?= e($at->setTimezone($utc)->format('M j, H:i')) ?>
+                                <?= e(formatDate($at->setTimezone($utc), 'month_day_time')) ?>
                             </time>
                         </li>
                     <?php endforeach; ?>
@@ -273,15 +272,15 @@ $link = static function (array $changes) use ($range, $filter, $search): string 
         <section class="card alerts-card" aria-labelledby="alerts-card-title">
             <header class="card__header">
                 <span class="icon icon--mail <?= $alertsOn ? 'text-up' : 'muted' ?>" aria-hidden="true"></span>
-                <h2 class="card__title" id="alerts-card-title">Email alerts are <?= $alertsOn ? 'on' : 'off' ?></h2>
+                <h2 class="card__title" id="alerts-card-title"><?= e(t($alertsOn ? 'dashboard.alerts_card_on' : 'dashboard.alerts_card_off')) ?></h2>
                 <a class="card__link card__link--end" href="/alert-settings">
-                    Manage <span class="icon icon--arrow-right" aria-hidden="true"></span>
+                    <?= e(t('dashboard.manage')) ?> <span class="icon icon--arrow-right" aria-hidden="true"></span>
                 </a>
             </header>
             <p class="alerts-card__recipient"><?= e($alertSettings->recipientEmail) ?></p>
             <p class="alerts-card__text">
-                <?= $coveredCount ?> of <?= count($servers) ?> <?= count($servers) === 1 ? 'server' : 'servers' ?> covered
-                · <?= e($alertSettings->kindsLabel() === 'Off' ? 'No alert emails' : $alertSettings->kindsLabel() . ' alerts') ?>
+                <?= e(tn('alerts.covered', count($servers), ['covered' => $coveredCount])) ?>
+                · <?= e(t('dashboard.kinds.' . $alertSettings->kinds())) ?>
             </p>
         </section>
     </div>
@@ -289,10 +288,10 @@ $link = static function (array $changes) use ($range, $filter, $search): string 
 
 <?= View::render('servers/_dialog', [
     'dialogId' => 'add-server',
-    'title' => 'Add server',
-    'subtitle' => 'Start monitoring an endpoint in a few simple steps.',
+    'title' => t('servers.dialog.add_title'),
+    'subtitle' => t('servers.dialog.add_subtitle'),
     'action' => '/servers',
-    'submitLabel' => 'Add server',
+    'submitLabel' => t('servers.dialog.add_submit'),
     'form' => $addForm,
     'open' => $addDialogOpen,
     'closeUrl' => '/',

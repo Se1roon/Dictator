@@ -15,7 +15,7 @@ return [
     'nav.servers' => 'Serwery',
     'nav.skip_to_content' => 'Przejdź do treści',
     'nav.sign_out' => 'Wyloguj się',
-    'nav.workspace_owner' => 'Właściciel przestrzeni',
+    'nav.workspace_owner' => 'Właściciel',
     'nav.ongoing' => ['one' => '{count} trwający', 'few' => '{count} trwające', 'many' => '{count} trwających'],
 
     'roles.user' => 'Użytkownik',

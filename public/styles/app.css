@@ -351,6 +351,11 @@
     gap: 10px;
 }
 
+/* Button labels stay on one line (longer in Polish); the buttons wrap to a new row instead */
+.page-header__actions .button {
+    white-space: nowrap;
+}
+
 .card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -2561,6 +2566,12 @@
 
     .stat__value {
         font-size: 22px;
+    }
+
+    /* A text value (e.g. a check error) stays smaller and may break inside long words */
+    .stat__value--text {
+        font-size: 16px;
+        overflow-wrap: anywhere;
     }
 
     .chart-card,

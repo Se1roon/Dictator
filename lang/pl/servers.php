@@ -34,7 +34,7 @@ return [
     'servers.page.last_check' => 'Ostatnie sprawdzenie {ago} · {outcome}',
 
     'servers.dialog.add_title' => 'Dodaj serwer',
-    'servers.dialog.add_subtitle' => 'Zacznij monitorować nowy adres.',
+    'servers.dialog.add_subtitle' => 'Zacznij monitorować adres w kilku prostych krokach.',
     'servers.dialog.add_submit' => 'Dodaj serwer',
     'servers.dialog.edit_title' => 'Edytuj serwer',
     'servers.dialog.edit_subtitle' => 'Zmień adres i ustawienia monitorowania.',
