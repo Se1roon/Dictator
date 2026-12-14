@@ -166,8 +166,28 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    margin-right: auto;
     line-height: 1.3;
+}
+
+/* Avatar and name: a link to the account page */
+.user__profile {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: var(--sidebar-text);
+    border-radius: var(--radius);
+}
+
+.user__profile:hover {
+    text-decoration: none;
+}
+
+.user__profile:hover .user__name,
+.user__profile[aria-current="page"] .user__name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .user__name {
@@ -179,7 +199,10 @@
 }
 
 .user__role {
+    overflow: hidden;
     font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     color: var(--sidebar-text-muted);
 }
 
@@ -959,7 +982,12 @@
 @media (max-width: 480px) {
     /* Phones: the header holds logo, avatar, language, theme and sign-out; the avatar's initials stand for the name */
     .user__text {
-        display: none;
+        position: absolute; /* still the link's name for screen readers (see .visually-hidden) */
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
     }
 
     .user {

@@ -3,7 +3,7 @@
  * Layout for signed-in pages. Rendered by AppController::renderApp().
  *
  * Variables: $content (the page's HTML), $user (User), $pageTitle,
- *            $activeNav ('overview' | 'incidents' | 'alert-settings' | 'admin-users'), $breadcrumbs (list of labels),
+ *            $activeNav ('overview' | 'incidents' | 'alert-settings' | 'admin-users' | 'account'), $breadcrumbs (list of labels),
  *            $flashSuccess, $flashError (one-time messages, may be null),
  *            $ongoingIncidentCount (shown next to "Incidents").
  */
@@ -62,11 +62,14 @@ if ($user->isAdmin())
             </nav>
 
             <div class="user">
-                <span class="user__avatar" aria-hidden="true"><?= e(initials($user->name)) ?></span>
-                <span class="user__text">
-                    <span class="user__name"><?= e($user->name) ?></span>
-                    <span class="user__role"><?= e($user->isAdmin() ? $user->role->label() : t('nav.workspace_owner')) ?></span>
-                </span>
+                <a class="user__profile" href="/account" title="<?= e(t('nav.account')) ?>"
+                   <?= $activeNav === 'account' ? 'aria-current="page"' : '' ?>>
+                    <?= View::render('_avatar', ['name' => $user->name, 'url' => $user->avatarUrl(), 'class' => 'user__avatar']) ?>
+                    <span class="user__text">
+                        <span class="user__name"><?= e($user->name) ?></span>
+                        <span class="user__role"><?= e($user->isAdmin() ? $user->role->label() : t('nav.workspace_owner')) ?></span>
+                    </span>
+                </a>
 
                 <?= View::render('_languageSwitch') ?>
                 <?= View::render('_themeToggle', ['class' => 'sidebar-button']) ?>

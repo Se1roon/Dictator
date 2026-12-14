@@ -52,7 +52,7 @@
                 <tr id="user-<?= $account->id ?>">
                     <td class="user-table__account">
                         <div class="user-table__person">
-                            <span class="user-table__avatar" aria-hidden="true"><?= e(initials($account->name)) ?></span>
+                            <?= View::render('_avatar', ['name' => $account->name, 'url' => $account->avatarUrl(), 'class' => 'user-table__avatar']) ?>
                             <span class="user-table__who">
                                 <span class="user-table__name">
                                     <?= e($account->name) ?>
