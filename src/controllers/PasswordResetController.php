@@ -42,12 +42,12 @@ final class PasswordResetController extends AppController
         $old = ['email' => $email];
 
         if (!$this->hasValidCsrfToken()) {
-            $this->renderRequestForm(['form' => 'Your session has expired. Please try again.'], $old, 403);
+            $this->renderRequestForm(['form' => t('session.expired')], $old, 403);
             return;
         }
 
         if (!SmtpMailer::isValidAddress($email) || !mb_check_encoding($email, 'UTF-8')) {
-            $this->renderRequestForm(['email' => 'Enter the email address of your account.'], $old, 422);
+            $this->renderRequestForm(['email' => t('auth.forgot.email_invalid')], $old, 422);
             return;
         }
 
@@ -56,7 +56,7 @@ final class PasswordResetController extends AppController
         $recent = $resets->recentRequests($email, $ip, self::REQUEST_WINDOW_SECONDS);
 
         if ($recent['email'] >= self::MAX_REQUESTS_PER_EMAIL || $recent['ip'] >= self::MAX_REQUESTS_PER_IP) {
-            $this->renderRequestForm(['form' => 'Too many reset requests. Please try again in an hour.'], $old, 429);
+            $this->renderRequestForm(['form' => t('auth.forgot.too_many')], $old, 429);
             return;
         }
 
@@ -74,8 +74,7 @@ final class PasswordResetController extends AppController
         }
 
         ## ? Same answer either way, so this form can't be used to find out who has an account
-        Flash::set('success', 'If an account exists for ' . $email . ', we have sent it a link to reset the password. '
-            . 'The link works for ' . PasswordResetRepository::LINK_MINUTES . ' minutes.');
+        Flash::set('success', t('auth.forgot.sent', ['email' => $email, 'minutes' => PasswordResetRepository::LINK_MINUTES]));
         $this->redirect('/forgot-password');
     }
 
@@ -101,7 +100,7 @@ final class PasswordResetController extends AppController
         $password = $this->postString('password');
 
         if (!$this->hasValidCsrfToken()) {
-            $this->renderResetForm($token, ['form' => 'Your session has expired. Please try again.'], 403);
+            $this->renderResetForm($token, ['form' => t('session.expired')], 403);
             return;
         }
 
@@ -149,7 +148,7 @@ final class PasswordResetController extends AppController
         if (Auth::check())
             Auth::logout();
 
-        Flash::set('success', 'Your password has been changed. Sign in with your new password.');
+        Flash::set('success', t('auth.reset.done'));
         $this->redirect('/login');
     }
 
@@ -164,8 +163,8 @@ final class PasswordResetController extends AppController
     private function renderRequestForm(array $errors = [], array $old = [], int $status = 200, ?string $success = null): void
     {
         $this->renderAuth('forgotPassword', [
-            'pageTitle' => 'Dictator | Forgot password',
-            'topbarLink' => self::SIGN_IN_LINK,
+            'pageTitle' => t('app.page_title', ['page' => t('auth.forgot.page')]),
+            'topbarLink' => self::signInLink(),
             'errors' => $errors,
             'old' => $old,
             'success' => $success,
@@ -175,8 +174,8 @@ final class PasswordResetController extends AppController
     private function renderResetForm(#[\SensitiveParameter] string $token, array $errors = [], int $status = 200): void
     {
         $this->renderAuth('resetPassword', [
-            'pageTitle' => 'Dictator | Choose a new password',
-            'topbarLink' => self::SIGN_IN_LINK,
+            'pageTitle' => t('app.page_title', ['page' => t('auth.reset.page')]),
+            'topbarLink' => self::signInLink(),
             'scripts' => ['password-toggle'],
             'noReferrer' => true,
             'token' => $token,
@@ -187,12 +186,18 @@ final class PasswordResetController extends AppController
     private function renderInvalidLink(): void
     {
         $this->renderAuth('resetPasswordInvalid', [
-            'pageTitle' => 'Dictator | Reset link expired',
-            'topbarLink' => self::SIGN_IN_LINK,
+            'pageTitle' => t('app.page_title', ['page' => t('auth.reset_invalid.page')]),
+            'topbarLink' => self::signInLink(),
             'noReferrer' => true,
             'minutes' => PasswordResetRepository::LINK_MINUTES,
         ], 410);
     }
 
-    private const SIGN_IN_LINK = ['question' => 'Remembered it?', 'label' => 'Sign in', 'href' => '/login'];
+    /**
+     * @return array{question: string, label: string, href: string}
+     */
+    private static function signInLink(): array
+    {
+        return ['question' => t('auth.topbar.remembered'), 'label' => t('auth.topbar.sign_in'), 'href' => '/login'];
+    }
 }

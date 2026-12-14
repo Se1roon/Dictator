@@ -57,26 +57,27 @@ abstract class AppController
         ], $status);
     }
 
-    protected const NOT_FOUND_PAGE = [
-        'pageTitle' => 'Dictator | Error',
-        'code' => 404,
-        'heading' => 'Page not found.',
-        'message' => 'The page you’re looking for doesn’t exist or has moved.',
-    ];
-
-    protected const FORBIDDEN_PAGE = [
-        'pageTitle' => 'Dictator | Error',
-        'code' => 403,
-        'heading' => 'You don’t have access to this page.',
-        'message' => 'It’s only available to administrators. If you think you should have access, ask one of them.',
-    ];
+    /**
+     * Variables of an error page (clientError) in the request's language, e.g. errorPage(404, 'not_found').
+     *
+     * @return array{pageTitle: string, code: int, heading: string, message: string}
+     */
+    protected static function errorPage(int $code, string $name): array
+    {
+        return [
+            'pageTitle' => t('app.page_title_error'),
+            'code' => $code,
+            'heading' => t('errors.' . $name . '.heading'),
+            'message' => t('errors.' . $name . '.message'),
+        ];
+    }
 
     /**
      * Shows the 404 page and stops, e.g. for a server that doesn't exist or isn't the user's.
      */
     protected function abortNotFound(): never
     {
-        $this->renderAuth('clientError', self::NOT_FOUND_PAGE, 404);
+        $this->renderAuth('clientError', self::errorPage(404, 'not_found'), 404);
         exit;
     }
 
@@ -133,7 +134,7 @@ abstract class AppController
         if ($this->hasValidCsrfToken())
             return;
 
-        Flash::set('error', 'Your session has expired. Please try again.');
+        Flash::set('error', t('session.expired'));
         $this->redirect($path);
     }
 
@@ -150,7 +151,7 @@ abstract class AppController
         if ($user === null) {
             if ($this->wantsJson()) {
                 header('WWW-Authenticate: Session realm="Dictator"');
-                $this->respondJson(['error' => 'unauthenticated', 'message' => 'Sign in to continue.'], 401);
+                $this->respondJson(['error' => 'unauthenticated', 'message' => t('errors.json.unauthenticated')], 401);
             }
 
             $this->redirect('/login');
@@ -179,9 +180,9 @@ abstract class AppController
         ]);
 
         if ($this->wantsJson())
-            $this->respondJson(['error' => 'forbidden', 'message' => 'You don\'t have access to this.'], 403);
+            $this->respondJson(['error' => 'forbidden', 'message' => t('errors.json.forbidden')], 403);
 
-        $this->renderAuth('clientError', self::FORBIDDEN_PAGE, 403);
+        $this->renderAuth('clientError', self::errorPage(403, 'forbidden'), 403);
         exit;
     }
 

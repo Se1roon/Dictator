@@ -3,9 +3,9 @@
  * Choose a new password, inside layouts/auth. Variables: $token, $errors (form / password).
  */
 ?>
-<p class="auth-card__eyebrow">Password reset</p>
-<h1 class="auth-card__title">Choose a new password.</h1>
-<p class="auth-card__subtitle">After saving, you'll be signed out everywhere and can sign in with the new password.</p>
+<p class="auth-card__eyebrow"><?= e(t('auth.forgot.eyebrow')) ?></p>
+<h1 class="auth-card__title"><?= e(t('auth.reset.title')) ?></h1>
+<p class="auth-card__subtitle"><?= e(t('auth.reset.subtitle')) ?></p>
 
 <?php if (isset($errors['form'])): ?>
     <p class="alert alert--error" role="alert"><?= e($errors['form']) ?></p>
@@ -16,30 +16,26 @@
     <input type="hidden" name="token" value="<?= e($token) ?>">
 
     <div class="form__field">
-        <label class="form__label" for="password">New password</label>
+        <label class="form__label" for="password"><?= e(t('auth.field.new_password')) ?></label>
         <div class="form__password">
             <input class="form__input" type="password" id="password" name="password"
-                   placeholder="Create a strong password" autocomplete="new-password"
+                   placeholder="<?= e(t('auth.field.new_password_placeholder')) ?>" autocomplete="new-password"
                    minlength="12" maxlength="256" required autofocus
                    <?php if (isset($errors['password'])): ?>
                        aria-invalid="true" aria-describedby="password-error password-hint"
                    <?php else: ?>
                        aria-describedby="password-hint"
                    <?php endif; ?>>
-            <button class="form__toggle" type="button" data-password-toggle
-                    aria-controls="password" aria-pressed="false" aria-label="Show password">
-                <span class="icon icon--eye-off" aria-hidden="true"></span>
-                <span class="icon icon--eye" aria-hidden="true"></span>
-            </button>
+            <?= View::render('_passwordToggle', ['for' => 'password']) ?>
         </div>
         <?php if (isset($errors['password'])): ?>
             <p class="form__error" id="password-error"><?= e($errors['password']) ?></p>
         <?php endif; ?>
-        <p class="form__hint" id="password-hint">At least 12 characters, including a number and a symbol.</p>
+        <p class="form__hint" id="password-hint"><?= e(t('auth.field.password_hint')) ?></p>
     </div>
 
     <button class="button" type="submit">
         <span class="icon icon--arrow-right" aria-hidden="true"></span>
-        Save new password
+        <?= e(t('auth.reset.submit')) ?>
     </button>
 </form>

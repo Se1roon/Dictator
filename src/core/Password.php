@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/helpers.php';
+
 final class Password
 {
     /**
@@ -14,7 +16,7 @@ final class Password
     public const MAX_LENGTH = 256; ## ? Stops huge inputs from making hashing slow
 
     /**
-     * What's wrong with a new password, or null if it's acceptable:
+     * What's wrong with a new password (in the request's language), or null if it's acceptable:
      * 12 to 256 characters, with at least one number and one symbol (spaces don't count).
      */
     public static function problem(#[\SensitiveParameter] string $password): ?string
@@ -22,10 +24,10 @@ final class Password
         $length = mb_strlen($password);
 
         return match (true) {
-            $length < self::MIN_LENGTH => 'Password must be at least ' . self::MIN_LENGTH . ' characters.',
-            $length > self::MAX_LENGTH => 'Password can be at most ' . self::MAX_LENGTH . ' characters.',
+            $length < self::MIN_LENGTH => t('password.too_short', ['min' => self::MIN_LENGTH]),
+            $length > self::MAX_LENGTH => t('password.too_long', ['max' => self::MAX_LENGTH]),
             !preg_match('/\d/u', $password) || !preg_match('/[^\p{L}\p{N}\s]/u', $password)
-                => 'Password must include a number and a symbol.',
+                => t('password.needs_number_and_symbol'),
             default => null,
         };
     }
