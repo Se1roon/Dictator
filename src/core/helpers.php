@@ -171,3 +171,22 @@ function avatarUrl(int $userId, ?string $avatar): ?string
 
     return '/avatars/' . $userId . '?v=' . substr($avatar, 0, 8);
 }
+
+/**
+ * The messages client-side validation shows for a field (public/scripts/modules/validation.js),
+ * as data-error-<problem> attributes. Use the same texts as the server's own checks, so both
+ * say the same thing:
+ *   errorMessages(['required' => t('auth.register.email_required'), 'invalid' => t('auth.register.email_invalid')])
+ *   -> ' data-error-required="Enter your email." data-error-invalid="Enter a valid email address."'
+ *
+ * @param array<string, string> $messages problem code (required, invalid, too_short, ...) => message
+ */
+function errorMessages(array $messages): string
+{
+    $attributes = '';
+
+    foreach ($messages as $problem => $message)
+        $attributes .= ' data-error-' . str_replace('_', '-', $problem) . '="' . e($message) . '"';
+
+    return $attributes;
+}

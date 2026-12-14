@@ -32,6 +32,23 @@ final class Password
         };
     }
 
+    /**
+     * Attributes for a new-password field, from the same rules as problem(): the browser's limits
+     * and what client-side validation (validation.js, data-rule="password") checks and says.
+     */
+    public static function fieldAttributes(): string
+    {
+        $tooShort = t('password.too_short', ['min' => self::MIN_LENGTH]);
+
+        return 'minlength="' . self::MIN_LENGTH . '" maxlength="' . self::MAX_LENGTH . '" data-rule="password"'
+            . errorMessages([
+                'required' => $tooShort,
+                'too_short' => $tooShort,
+                'too_long' => t('password.too_long', ['max' => self::MAX_LENGTH]),
+                'needs_number_and_symbol' => t('password.needs_number_and_symbol'),
+            ]);
+    }
+
     public static function hash(#[\SensitiveParameter] string $password): string
     {
         return password_hash($password, self::algorithm());
