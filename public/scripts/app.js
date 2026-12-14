@@ -11,6 +11,7 @@ import { initAutosubmitForms } from './modules/autosubmit.js';
 import { initResponseCharts } from './modules/response-chart.js';
 import { initLiveRefresh } from './modules/live-refresh.js';
 import { initProtocolPlaceholders } from './modules/protocol-placeholder.js';
+import { initAlertsSwitch } from './modules/alerts-switch.js';
 
 initToasts();
 initValidation(); // before initFetchForms(): an invalid form is never sent
@@ -22,3 +23,4 @@ initAutosubmitForms();
 initResponseCharts();
 initLiveRefresh();
 initProtocolPlaceholders();
+initAlertsSwitch();

@@ -213,16 +213,20 @@ $target = Translator::current()->number($uptimeTarget, 1);
                     <span class="icon icon--mail" aria-hidden="true"></span>
                     <?= e(t('servers.overview.email_alerts')) ?>
                 </span>
-                <form action="<?= $base ?>/alerts" method="post">
+                <?php ## ? With JavaScript the switch posts with fetch() and flips in place (alerts-switch.js) ?>
+                <form action="<?= $base ?>/alerts" method="post" data-fetch data-alerts-switch>
                     <?= Csrf::field() ?>
                     <input type="hidden" name="enabled" value="<?= $server->alertsEnabled ? '0' : '1' ?>">
                     <button class="switch switch--button" type="submit" role="switch"
                             aria-checked="<?= $server->alertsEnabled ? 'true' : 'false' ?>" aria-labelledby="server-alerts-label"
-                            title="<?= e(t($server->alertsEnabled ? 'servers.overview.turn_alerts_off' : 'servers.overview.turn_alerts_on')) ?>"></button>
+                            title="<?= e(t($server->alertsEnabled ? 'servers.overview.turn_alerts_off' : 'servers.overview.turn_alerts_on')) ?>"
+                            data-title-on="<?= e(t('servers.overview.turn_alerts_off')) ?>"
+                            data-title-off="<?= e(t('servers.overview.turn_alerts_on')) ?>"></button>
                 </form>
             </div>
 
-            <?php if ($server->alertsEnabled): ?>
+            <?php ## ? Both versions are on the page, so the switch can show the right one without a reload ?>
+            <div data-alerts-details="on" <?= $server->alertsEnabled ? '' : 'hidden' ?>>
                 <p class="monitoring-settings__recipient"><?= e($alertSettings->recipientEmail) ?></p>
                 <p class="toggle-row__text">
                     <?= e($alertSettings->notifyDown
@@ -230,18 +234,17 @@ $target = Translator::current()->number($uptimeTarget, 1);
                         : t('servers.overview.down_alerts_off')) ?>
                     <?= e(t($alertSettings->notifyRecovery ? 'servers.overview.recovery_on' : 'servers.overview.recovery_off')) ?>
                 </p>
-                <button class="link-button" type="submit" form="server-test-email">
+                <button class="link-button" type="submit" form="server-test-email" data-busy-label="<?= e(t('alerts.sending')) ?>">
                     <span class="icon icon--send" aria-hidden="true"></span>
                     <?= e(t('alerts.send_test')) ?>
                 </button>
-            <?php else: ?>
-                <p class="toggle-row__text"><?= e(t('servers.overview.no_emails')) ?></p>
-            <?php endif; ?>
+            </div>
+            <p class="toggle-row__text" data-alerts-details="off" <?= $server->alertsEnabled ? 'hidden' : '' ?>><?= e(t('servers.overview.no_emails')) ?></p>
         </div>
     </section>
 </div>
 
-<form id="server-test-email" action="/alert-settings/test" method="post" hidden>
+<form id="server-test-email" action="/alert-settings/test" method="post" hidden data-fetch>
     <?= Csrf::field() ?>
     <input type="hidden" name="return_to" value="<?= $base ?>">
 </form>

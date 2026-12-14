@@ -144,8 +144,12 @@ final class ServersController extends AppController
 
         $enabled = $this->postString('enabled') === '1';
         $this->servers->setAlertsEnabled($server->id, $server->userId, $enabled);
+        $message = t($enabled ? 'servers.flash.alerts_on' : 'servers.flash.alerts_off');
 
-        Flash::set('success', t($enabled ? 'servers.flash.alerts_on' : 'servers.flash.alerts_off'));
+        if ($this->wantsJson())
+            $this->respondJson(['alertsEnabled' => $enabled, 'message' => $message]);
+
+        Flash::set('success', $message);
         $this->redirect('/servers/' . $id);
     }
 

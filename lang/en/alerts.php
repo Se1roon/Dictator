@@ -22,6 +22,7 @@ return [
         'other' => '{covered} of {count} servers covered',
     ],
     'alerts.send_test' => 'Send test email',
+    'alerts.sending' => 'Sending…',
 
     'alerts.page.subtitle' => "Know when a server goes down. Know when it's back.",
     'alerts.page.email_notifications' => 'Email notifications',
@@ -44,6 +45,7 @@ return [
     'alerts.page.applies_to_all' => 'Changes apply to all servers with email alerts enabled.',
     'alerts.page.cancel' => 'Cancel',
     'alerts.page.save' => 'Save changes',
+    'alerts.page.saving' => 'Saving…',
 
     'alerts.validation.recipient_required' => 'Enter the email address alerts should go to.',
     'alerts.validation.recipient_invalid' => 'Enter a valid email address.',

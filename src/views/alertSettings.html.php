@@ -99,7 +99,7 @@ $testText = strtr(e(t('alerts.page.test_text')), [
                 <h3 class="settings-row__title"><?= e(t('alerts.page.test_title')) ?></h3>
                 <p class="settings-row__text"><?= $testText ?></p>
             </div>
-            <button class="button button--secondary" type="submit" form="test-email-form">
+            <button class="button button--secondary" type="submit" form="test-email-form" data-busy-label="<?= e(t('alerts.sending')) ?>">
                 <span class="icon icon--send" aria-hidden="true"></span>
                 <?= e(t('alerts.send_test')) ?>
             </button>
@@ -118,6 +118,6 @@ $testText = strtr(e(t('alerts.page.test_text')), [
     </footer>
 </form>
 
-<form id="test-email-form" action="/alert-settings/test" method="post" hidden>
+<form id="test-email-form" action="/alert-settings/test" method="post" hidden data-fetch>
     <?= Csrf::field() ?>
 </form>

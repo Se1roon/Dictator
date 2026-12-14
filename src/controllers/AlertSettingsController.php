@@ -82,6 +82,8 @@ final class AlertSettingsController extends AppController
 
     /**
      * Sends a test email to the saved recipient right away, so the result can be shown immediately.
+     * A fetch() call gets JSON: 200 sent, 429 too soon after the previous one (with Retry-After),
+     * 502 the mail server refused it.
      */
     public function sendTest(): void
     {
@@ -96,7 +98,16 @@ final class AlertSettingsController extends AppController
         $notifications = NotificationRepository::getInstance();
         $lastTest = $notifications->lastCreatedAt($user->id, 'test');
 
-        if ($lastTest !== null && time() - $lastTest->getTimestamp() < self::TEST_EMAIL_COOLDOWN_SECONDS) {
+        $waitSeconds = $lastTest !== null
+            ? self::TEST_EMAIL_COOLDOWN_SECONDS - (time() - $lastTest->getTimestamp())
+            : 0;
+
+        if ($waitSeconds > 0) {
+            if ($this->wantsJson()) {
+                header('Retry-After: ' . $waitSeconds);
+                $this->respondJson(['error' => 'too_many_requests', 'message' => t('alerts.flash.test_too_soon')], 429);
+            }
+
             Flash::set('error', t('alerts.flash.test_too_soon'));
             $this->redirect($returnTo);
         }
@@ -113,10 +124,17 @@ final class AlertSettingsController extends AppController
 
         $notifications->record($user->id, 'test', $settings->recipientEmail, $email['subject'], $email['body'], $error);
 
-        if ($error === null)
-            Flash::set('success', t('alerts.flash.test_sent', ['email' => $settings->recipientEmail]));
-        else
-            Flash::set('error', t('alerts.flash.test_failed', ['error' => $error]));
+        $message = $error === null
+            ? t('alerts.flash.test_sent', ['email' => $settings->recipientEmail])
+            : t('alerts.flash.test_failed', ['error' => $error]);
+
+        if ($this->wantsJson())
+            $this->respondJson(
+                $error === null ? ['message' => $message] : ['error' => 'mail_failed', 'message' => $message],
+                $error === null ? 200 : 502,
+            );
+
+        Flash::set($error === null ? 'success' : 'error', $message);
 
         $this->redirect($returnTo);
     }
