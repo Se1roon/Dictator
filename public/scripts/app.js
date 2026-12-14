@@ -12,6 +12,7 @@ import { initResponseCharts } from './modules/response-chart.js';
 import { initLiveRefresh } from './modules/live-refresh.js';
 import { initProtocolPlaceholders } from './modules/protocol-placeholder.js';
 import { initAlertsSwitch } from './modules/alerts-switch.js';
+import { initAlertSettings } from './modules/alert-settings.js';
 
 initToasts();
 initValidation(); // before initFetchForms(): an invalid form is never sent
@@ -24,3 +25,4 @@ initResponseCharts();
 initLiveRefresh();
 initProtocolPlaceholders();
 initAlertsSwitch();
+initAlertSettings();

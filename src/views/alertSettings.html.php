@@ -9,7 +9,7 @@ $invalid = static fn (string $field): string => isset($errors[$field])
 
 ## ? Translated as one sentence; the address goes into its {email} slot in monospace
 $testText = strtr(e(t('alerts.page.test_text')), [
-    '{email}' => '<span class="mono">' . e($settings->recipientEmail) . '</span>',
+    '{email}' => '<span class="mono" data-recipient-email>' . e($settings->recipientEmail) . '</span>',
 ]);
 ?>
 <header class="page-header">
@@ -19,7 +19,7 @@ $testText = strtr(e(t('alerts.page.test_text')), [
     </div>
 </header>
 
-<form id="alert-settings-form" action="/alert-settings" method="post" data-validate>
+<form id="alert-settings-form" action="/alert-settings" method="post" data-fetch data-validate>
     <?= Csrf::field() ?>
 
     <section class="card settings-card" aria-labelledby="email-settings-title">
@@ -113,7 +113,7 @@ $testText = strtr(e(t('alerts.page.test_text')), [
         </p>
         <div class="settings-footer__actions">
             <a class="button button--secondary" href="/alert-settings"><?= e(t('alerts.page.cancel')) ?></a>
-            <button class="button" type="submit"><?= e(t('alerts.page.save')) ?></button>
+            <button class="button" type="submit" data-busy-label="<?= e(t('alerts.page.saving')) ?>"><?= e(t('alerts.page.save')) ?></button>
         </div>
     </footer>
 </form>

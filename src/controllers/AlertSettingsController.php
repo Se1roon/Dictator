@@ -64,17 +64,33 @@ final class AlertSettingsController extends AppController
             $errors['threshold'] = t('alerts.validation.threshold_required');
 
         if ($errors !== []) {
+            ## ? fetch(): 422 with a message per field, shown next to the fields without reloading
+            if ($this->wantsJson())
+                $this->respondJson(['error' => 'validation_failed', 'message' => t('form.check_fields'), 'errors' => $errors], 422);
+
             Flash::setData(self::FLASH_KEY, ['values' => $values, 'errors' => $errors]);
             $this->redirect('/alert-settings');
         }
 
-        AlertSettingsRepository::getInstance()->save(new AlertSettings(
+        $settings = new AlertSettings(
             $user->id,
             $values['recipient'],
             $values['notifyDown'],
             $values['notifyRecovery'],
             (int) $values['threshold'],
-        ));
+        );
+        AlertSettingsRepository::getInstance()->save($settings);
+
+        if ($this->wantsJson())
+            $this->respondJson([
+                'message' => t('alerts.flash.saved'),
+                'settings' => [
+                    'recipientEmail' => $settings->recipientEmail,
+                    'notifyDown' => $settings->notifyDown,
+                    'notifyRecovery' => $settings->notifyRecovery,
+                    'failureThreshold' => $settings->failureThreshold,
+                ],
+            ]);
 
         Flash::set('success', t('alerts.flash.saved'));
         $this->redirect('/alert-settings');
