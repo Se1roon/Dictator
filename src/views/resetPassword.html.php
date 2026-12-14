@@ -11,7 +11,7 @@
     <p class="alert alert--error" role="alert"><?= e($errors['form']) ?></p>
 <?php endif; ?>
 
-<form class="form" action="/reset-password" method="post">
+<form class="form" action="/reset-password" method="post" data-validate>
     <?= Csrf::field() ?>
     <input type="hidden" name="token" value="<?= e($token) ?>">
 
@@ -20,7 +20,7 @@
         <div class="form__password">
             <input class="form__input" type="password" id="password" name="password"
                    placeholder="<?= e(t('auth.field.new_password_placeholder')) ?>" autocomplete="new-password"
-                   minlength="12" maxlength="256" required autofocus
+                   <?= Password::fieldAttributes() ?> required autofocus
                    <?php if (isset($errors['password'])): ?>
                        aria-invalid="true" aria-describedby="password-error password-hint"
                    <?php else: ?>

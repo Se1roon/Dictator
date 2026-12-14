@@ -19,7 +19,7 @@ $testText = strtr(e(t('alerts.page.test_text')), [
     </div>
 </header>
 
-<form id="alert-settings-form" action="/alert-settings" method="post">
+<form id="alert-settings-form" action="/alert-settings" method="post" data-validate>
     <?= Csrf::field() ?>
 
     <section class="card settings-card" aria-labelledby="email-settings-title">
@@ -45,6 +45,7 @@ $testText = strtr(e(t('alerts.page.test_text')), [
                 <label class="form__label" for="recipient"><?= e(t('alerts.page.recipient_label')) ?></label>
                 <input class="form__input form__input--mono" type="email" id="recipient" name="recipient"
                        value="<?= e($values['recipient']) ?>" maxlength="254" required autocomplete="email"
+                       <?= errorMessages(['required' => t('alerts.validation.recipient_required'), 'invalid' => t('alerts.validation.recipient_invalid')]) ?>
                        <?= $invalid('recipient') ?>>
                 <?php if (isset($errors['recipient'])): ?>
                     <p class="form__error" id="recipient-error"><?= e($errors['recipient']) ?></p>

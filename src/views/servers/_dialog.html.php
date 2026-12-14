@@ -38,7 +38,7 @@ $usesSettings = strtr(e(t('servers.dialog.uses_settings')), [
         </a>
     </div>
 
-    <form action="<?= e($action) ?>" method="post">
+    <form action="<?= e($action) ?>" method="post" data-validate>
         <?= Csrf::field() ?>
 
         <div class="modal__body form">
@@ -46,6 +46,7 @@ $usesSettings = strtr(e(t('servers.dialog.uses_settings')), [
                 <label class="form__label" for="<?= $fieldId('name') ?>"><?= e(t('servers.dialog.name')) ?></label>
                 <input class="form__input" type="text" id="<?= $fieldId('name') ?>" name="name"
                        value="<?= e($form->name) ?>" placeholder="<?= e(t('servers.dialog.name_placeholder')) ?>" maxlength="100" required autofocus
+                       <?= ServerForm::fieldAttributes('name') ?>
                        <?= $invalid('name') ?>>
                 <?= $error('name') ?>
                 <p class="form__hint"><?= e(t('servers.dialog.name_hint')) ?></p>
@@ -56,6 +57,7 @@ $usesSettings = strtr(e(t('servers.dialog.uses_settings')), [
                 <input class="form__input form__input--mono" type="text" id="<?= $fieldId('endpoint') ?>" name="endpoint"
                        value="<?= e($form->endpoint) ?>" placeholder="https://api.example.com/health"
                        maxlength="2048" required spellcheck="false" autocapitalize="off" autocomplete="off"
+                       <?= ServerForm::fieldAttributes('endpoint', $fieldId('protocol')) ?>
                        <?= $invalid('endpoint') ?>>
                 <?= $error('endpoint') ?>
                 <p class="form__hint"><?= e(t('servers.dialog.endpoint_hint')) ?></p>

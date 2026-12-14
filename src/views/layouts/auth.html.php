@@ -27,6 +27,7 @@ $noReferrer ??= false;
     <link rel="stylesheet" href="/styles/auth.css">
     <script src="/scripts/theme-toggle.js"></script>
     <script type="module" src="/scripts/auth.js"></script>
+    <?= View::render('_scriptMessages') ?>
 </head>
 <body>
     <div class="auth">

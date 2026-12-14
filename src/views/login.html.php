@@ -15,7 +15,7 @@
     <p class="alert alert--error" id="login-error" role="alert"><?= e($errors['form']) ?></p>
 <?php endif; ?>
 
-<form class="form" action="/login" method="post">
+<form class="form" action="/login" method="post" data-validate>
     <?= Csrf::field() ?>
 
     <div class="form__field">
@@ -23,6 +23,7 @@
         <input class="form__input" type="email" id="email" name="email"
                value="<?= e($old['email'] ?? '') ?>"
                placeholder="<?= e(t('auth.field.email_placeholder')) ?>" autocomplete="email" required
+               <?= errorMessages(['required' => t('auth.login.missing'), 'invalid' => t('auth.register.email_invalid')]) ?>
                <?php if (isset($errors['form'])): ?>aria-invalid="true" aria-describedby="login-error"<?php endif; ?>>
     </div>
 
@@ -31,6 +32,7 @@
         <div class="form__password">
             <input class="form__input" type="password" id="password" name="password"
                    placeholder="<?= e(t('auth.field.password_placeholder')) ?>" autocomplete="current-password" required
+                   <?= errorMessages(['required' => t('auth.login.missing')]) ?>
                    <?php if (isset($errors['form'])): ?>aria-invalid="true" aria-describedby="login-error"<?php endif; ?>>
             <?= View::render('_passwordToggle', ['for' => 'password']) ?>
         </div>

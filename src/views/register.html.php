@@ -17,7 +17,7 @@ $termsSentence = strtr(e(t('auth.register.terms')), [
     <p class="alert alert--error" role="alert"><?= e($errors['form']) ?></p>
 <?php endif; ?>
 
-<form class="form" action="/register" method="post">
+<form class="form" action="/register" method="post" data-validate>
     <?= Csrf::field() ?>
 
     <div class="form__field">
@@ -25,6 +25,7 @@ $termsSentence = strtr(e(t('auth.register.terms')), [
         <input class="form__input" type="text" id="name" name="name"
                value="<?= e($old['name'] ?? '') ?>"
                placeholder="<?= e(t('auth.field.name_placeholder')) ?>" autocomplete="name" maxlength="100" required
+               <?= errorMessages(['required' => t('auth.register.name_required'), 'invalid' => t('auth.register.name_invalid')]) ?>
                <?php if (isset($errors['name'])): ?>aria-invalid="true" aria-describedby="name-error"<?php endif; ?>>
         <?php if (isset($errors['name'])): ?>
             <p class="form__error" id="name-error"><?= e($errors['name']) ?></p>
@@ -36,6 +37,7 @@ $termsSentence = strtr(e(t('auth.register.terms')), [
         <input class="form__input" type="email" id="email" name="email"
                value="<?= e($old['email'] ?? '') ?>"
                placeholder="<?= e(t('auth.field.email_placeholder')) ?>" autocomplete="email" maxlength="254" required
+               <?= errorMessages(['required' => t('auth.register.email_required'), 'invalid' => t('auth.register.email_invalid')]) ?>
                <?php if (isset($errors['email'])): ?>aria-invalid="true" aria-describedby="email-error"<?php endif; ?>>
         <?php if (isset($errors['email'])): ?>
             <p class="form__error" id="email-error"><?= e($errors['email']) ?></p>
@@ -47,7 +49,7 @@ $termsSentence = strtr(e(t('auth.register.terms')), [
         <div class="form__password">
             <input class="form__input" type="password" id="password" name="password"
                    placeholder="<?= e(t('auth.field.new_password_placeholder')) ?>" autocomplete="new-password"
-                   minlength="12" maxlength="256" required
+                   <?= Password::fieldAttributes() ?> required
                    <?php if (isset($errors['password'])): ?>
                        aria-invalid="true" aria-describedby="password-error password-hint"
                    <?php else: ?>
@@ -64,7 +66,8 @@ $termsSentence = strtr(e(t('auth.register.terms')), [
     <div class="form__field">
         <div class="form__row">
             <label class="form__check">
-                <input class="form__checkbox" type="checkbox" name="terms" value="1" required
+                <input class="form__checkbox" type="checkbox" id="terms" name="terms" value="1" required
+                       <?= errorMessages(['required' => t('auth.register.terms_required')]) ?>
                        <?= !empty($old['terms']) ? 'checked' : '' ?>
                        <?php if (isset($errors['terms'])): ?>aria-invalid="true" aria-describedby="terms-error"<?php endif; ?>>
                 <span><?= $termsSentence ?></span>

@@ -66,4 +66,14 @@ return [
     'language.switch_to' => 'Zmień język na: {language}',
 
     'session.expired' => 'Sesja wygasła. Spróbuj ponownie.',
+    'form.check_fields' => 'Popraw zaznaczone pola.',
+    
+    // Teksty pokazywane przez skrypty (views/_scriptMessages)
+    'script.network_error' => 'Brak połączenia z serwerem. Sprawdź połączenie i spróbuj ponownie.',
+    'script.server_error' => 'Coś poszło nie tak po naszej stronie. Spróbuj ponownie.',
+    'script.status_changed' => 'Status tego serwera zmienił się od załadowania strony.',
+    'script.reload' => 'Odśwież',
+    'script.dismiss' => 'Zamknij',
+    'script.required' => 'Wypełnij to pole.',
+    'script.invalid' => 'Sprawdź tę wartość.',
 ];
