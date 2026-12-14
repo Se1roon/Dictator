@@ -20,6 +20,7 @@ final readonly class UserOverview
         public int $serverCount,
         public int $downCount,   ## ? Down and not paused
         public int $pausedCount,
+        public ?string $avatar = null,
     ) {}
 
     public static function fromRow(array $row): self
@@ -34,6 +35,12 @@ final readonly class UserOverview
             serverCount: (int) $row['server_count'],
             downCount: (int) $row['down_count'],
             pausedCount: (int) $row['paused_count'],
+            avatar: $row['avatar'] ?? null,
         );
+    }
+
+    public function avatarUrl(): ?string
+    {
+        return avatarUrl($this->id, $this->avatar);
     }
 }
