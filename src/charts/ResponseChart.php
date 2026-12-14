@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/core/Translator.php';
+
 /**
  * Turns a response-time series into what the chart template draws.
  *
@@ -13,11 +15,14 @@ final class ResponseChart
     public const WIDTH = 1000;
     public const HEIGHT = 240;
 
-    /** Range key => label, length, interval of one point, subtitle, x-axis label format */
+    /**
+     * Range key => length, interval of one point, x-axis labels ('time' = "14:05", 'day' = "Dec 13").
+     * Texts: chart.range.<key> (button) and chart.note.<key> (subtitle).
+     */
     public const RANGES = [
-        '24h' => ['label' => '24 hours', 'seconds' => 86400, 'bucket' => 300, 'note' => 'Average · 5-minute intervals', 'format' => 'H:i'],
-        '7d' => ['label' => '7 days', 'seconds' => 604800, 'bucket' => 3600, 'note' => 'Average · hourly', 'format' => 'M j'],
-        '30d' => ['label' => '30 days', 'seconds' => 2592000, 'bucket' => 21600, 'note' => 'Average · 6-hour intervals', 'format' => 'M j'],
+        '24h' => ['seconds' => 86400, 'bucket' => 300, 'axis' => 'time'],
+        '7d' => ['seconds' => 604800, 'bucket' => 3600, 'axis' => 'day'],
+        '30d' => ['seconds' => 2592000, 'bucket' => 21600, 'axis' => 'day'],
     ];
 
     public const DEFAULT_RANGE = '24h';
@@ -39,7 +44,7 @@ final class ResponseChart
         $values = array_values(array_filter(array_column($series, 'average'), static fn (?int $v): bool => $v !== null));
         $yMax = self::niceMax($values === [] ? 0 : max($values));
         $count = count($series);
-        $format = self::RANGES[$range]['format'];
+        $axis = self::RANGES[$range]['axis'];
 
         $x = static fn (int $index): float => $count > 1 ? $index / ($count - 1) * self::WIDTH : self::WIDTH / 2;
         $y = static fn (int $value): float => self::HEIGHT - $value / $yMax * self::HEIGHT;
@@ -61,7 +66,7 @@ final class ResponseChart
             $points[] = [
                 'left' => round($x($index) / self::WIDTH * 100, 3),
                 'top' => round($y($bucket['average']) / self::HEIGHT * 100, 3),
-                'label' => self::utc($bucket['start'])->format('M j · H:i') . ' UTC',
+                'label' => Translator::current()->date(self::utc($bucket['start']), 'chart_point') . ' UTC',
                 'value' => $bucket['average'],
             ];
         }
@@ -96,7 +101,9 @@ final class ResponseChart
             for ($i = 0; $i < self::X_LABELS; $i++) {
                 $index = (int) round($i * ($count - 1) / (self::X_LABELS - 1));
                 $xTicks[] = [
-                    'label' => self::utc($series[$index]['start'])->format($format),
+                    'label' => $axis === 'time'
+                        ? self::utc($series[$index]['start'])->format('H:i')
+                        : Translator::current()->date(self::utc($series[$index]['start']), 'month_day'),
                     'left' => round($index / ($count - 1) * 100, 3),
                 ];
             }

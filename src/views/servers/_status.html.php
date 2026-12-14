@@ -5,11 +5,8 @@
  */
 $long ??= false;
 
-[$modifier, $label] = match ($server->displayStatus()) {
-    'paused' => ['paused', 'Paused'],
-    'up' => ['up', $long ? 'Operational' : 'Up'],
-    'down' => ['down', 'Down'],
-    default => ['pending', 'Pending'],
-};
+$status = $server->displayStatus();
+$modifier = in_array($status, ['paused', 'up', 'down'], true) ? $status : 'pending';
+$label = $modifier === 'up' && $long ? t('servers.status.operational') : t('servers.status.' . $modifier);
 ?>
-<span class="badge badge--<?= $modifier ?>"><?= $label ?></span>
+<span class="badge badge--<?= $modifier ?>"><?= e($label) ?></span>

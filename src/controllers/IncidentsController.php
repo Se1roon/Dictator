@@ -11,11 +11,12 @@ require_once dirname(__DIR__) . '/repositories/AlertSettingsRepository.php';
 final class IncidentsController extends AppController
 {
     /** Days => label, for the "Last 30 days" selector */
+    /** Days => range name; texts: ranges.<name>.label ("Last 7 days") and ranges.<name>.in ("in the last 7 days") */
     public const RANGES = [
-        1 => 'Last 24 hours',
-        7 => 'Last 7 days',
-        30 => 'Last 30 days',
-        90 => 'Last 90 days',
+        1 => 'last_24_hours',
+        7 => 'last_7_days',
+        30 => 'last_30_days',
+        90 => 'last_90_days',
     ];
 
     private const DEFAULT_RANGE = 30;
@@ -48,9 +49,9 @@ final class IncidentsController extends AppController
         $incidentIds = array_map(static fn (Incident $incident): int => $incident->id, [...$ongoing, ...$closed]);
 
         $this->renderApp('incidents', [
-            'pageTitle' => 'Dictator | Incidents',
+            'pageTitle' => t('app.page_title', ['page' => t('nav.incidents')]),
             'activeNav' => 'incidents',
-            'breadcrumbs' => ['Incidents'],
+            'breadcrumbs' => [t('nav.incidents')],
             'ongoing' => $ongoing,
             'closed' => $closed,
             'closedLimitReached' => count($closed) === self::LIST_LIMIT,

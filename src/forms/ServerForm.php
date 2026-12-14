@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/models/Server.php';
+require_once dirname(__DIR__) . '/core/helpers.php';
 
 /**
  * The Add server / Edit server form: values, validation and endpoint clean-up.
@@ -80,16 +81,16 @@ final class ServerForm
         $this->errors = [];
 
         if ($this->name === '')
-            $this->errors['name'] = 'Enter a name for this server.';
+            $this->errors['name'] = t('servers.form.name_required');
         elseif (!mb_check_encoding($this->name, 'UTF-8'))
-            $this->errors['name'] = 'Enter a valid name.';
+            $this->errors['name'] = t('servers.form.name_invalid');
         elseif (preg_match('/[\x00-\x1F\x7F]/', $this->name)) ## ? The name goes into email subjects too
-            $this->errors['name'] = 'The name can\'t contain line breaks or other control characters.';
+            $this->errors['name'] = t('servers.form.name_control_characters');
         elseif (mb_strlen($this->name) > self::NAME_MAX_LENGTH)
-            $this->errors['name'] = 'Name can be at most ' . self::NAME_MAX_LENGTH . ' characters.';
+            $this->errors['name'] = t('servers.form.name_too_long', ['max' => self::NAME_MAX_LENGTH]);
 
         if (!array_key_exists($this->protocol, Server::PROTOCOLS)) {
-            $this->errors['protocol'] = 'Choose a monitoring protocol.';
+            $this->errors['protocol'] = t('servers.form.protocol_required');
         } else {
             $error = $this->protocol === 'tcp' ? $this->normalizeTcpEndpoint() : $this->normalizeUrlEndpoint();
 
@@ -98,8 +99,8 @@ final class ServerForm
         }
 
         $interval = (string) $this->interval;
-        if (!ctype_digit($interval) || !array_key_exists((int) $interval, Server::INTERVALS))
-            $this->errors['interval'] = 'Choose a check interval.';
+        if (!ctype_digit($interval) || !in_array((int) $interval, Server::INTERVALS, true))
+            $this->errors['interval'] = t('servers.form.interval_required');
         else
             $this->interval = (int) $interval;
 
@@ -128,7 +129,7 @@ final class ServerForm
         $url = $this->endpoint;
 
         if ($url === '')
-            return 'Enter the URL you want to monitor.';
+            return t('servers.form.url_required');
 
         if (!str_contains($url, '://'))
             $url = $this->protocol . '://' . $url;
@@ -137,8 +138,8 @@ final class ServerForm
 
         if ($scheme !== $this->protocol) {
             return $scheme === 'http' || $scheme === 'https'
-                ? 'This URL starts with ' . $scheme . '://, but the protocol is ' . Server::PROTOCOLS[$this->protocol] . '.'
-                : 'Enter a URL starting with ' . $this->protocol . '://.';
+                ? t('servers.form.scheme_mismatch', ['scheme' => $scheme, 'protocol' => Server::PROTOCOLS[$this->protocol]])
+                : t('servers.form.scheme_required', ['protocol' => $this->protocol]);
         }
 
         $host = parse_url($url, PHP_URL_HOST);
@@ -150,7 +151,7 @@ final class ServerForm
             || !is_string($host)
             || !self::isValidHost(trim($host, '[]'))
         ) {
-            return 'Enter a valid URL, e.g. ' . $this->protocol . '://api.example.com/health.';
+            return t('servers.form.url_invalid', ['protocol' => $this->protocol]);
         }
 
         $this->endpoint = $scheme . substr($url, strlen($scheme)); ## ? Lowercase scheme, rest as typed
@@ -163,13 +164,13 @@ final class ServerForm
      */
     private function normalizeTcpEndpoint(): ?string
     {
-        $example = 'Enter a host and port, e.g. db.example.com:5432.';
+        $example = t('servers.form.tcp_invalid');
 
         if ($this->endpoint === '')
             return $example;
 
         if (str_contains($this->endpoint, '://'))
-            return 'For TCP, enter a host and port without a scheme, e.g. db.example.com:5432.';
+            return t('servers.form.tcp_scheme');
 
         if (!preg_match('/^(?:\[(?<ipv6>[0-9a-fA-F:.]+)\]|(?<host>[^:\s\/]+)):(?<port>\d{1,5})$/', $this->endpoint, $matches))
             return $example;
@@ -181,7 +182,7 @@ final class ServerForm
             return $example;
 
         if ($port < 1 || $port > 65535)
-            return 'Port must be between 1 and 65535.';
+            return t('servers.form.port_range');
 
         $this->endpoint = ($matches['ipv6'] !== '' ? '[' . $host . ']' : strtolower($host)) . ':' . $port;
 

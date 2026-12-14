@@ -67,6 +67,26 @@ final class Translator
         self::$current = self::for($locale);
     }
 
+    /**
+     * Runs $build with another current language and switches back afterwards, e.g. to write an
+     * email in its recipient's language (labels from models use the current language too).
+     *
+     * @template T
+     * @param callable(): T $build
+     * @return T
+     */
+    public static function withLocale(string $locale, callable $build): mixed
+    {
+        $previous = self::$current;
+        self::$current = self::for($locale);
+
+        try {
+            return $build();
+        } finally {
+            self::$current = $previous;
+        }
+    }
+
     public function locale(): string
     {
         return $this->locale;

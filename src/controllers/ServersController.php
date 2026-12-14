@@ -57,7 +57,7 @@ final class ServersController extends AppController
             $form->alertsEnabled,
         );
 
-        Flash::set('success', '“' . $server->name . '” was added.');
+        Flash::set('success', t('servers.flash.added', ['name' => $server->name]));
         $this->redirect('/');
     }
 
@@ -145,7 +145,7 @@ final class ServersController extends AppController
         $enabled = $this->postString('enabled') === '1';
         $this->servers->setAlertsEnabled($server->id, $server->userId, $enabled);
 
-        Flash::set('success', $enabled ? 'Email alerts turned on.' : 'Email alerts turned off.');
+        Flash::set('success', t($enabled ? 'servers.flash.alerts_on' : 'servers.flash.alerts_off'));
         $this->redirect('/servers/' . $id);
     }
 
@@ -179,7 +179,7 @@ final class ServersController extends AppController
                 $this->incidents->close($server->id, 'endpoint_changed');
         });
 
-        Flash::set('success', 'Changes saved.');
+        Flash::set('success', t('servers.flash.saved'));
         $this->redirect('/servers/' . $id);
     }
 
@@ -200,7 +200,7 @@ final class ServersController extends AppController
 
         $this->servers->delete($server->id, $server->userId);
 
-        Flash::set('success', '“' . $server->name . '” was deleted.');
+        Flash::set('success', t('servers.flash.deleted', ['name' => $server->name]));
         $this->redirect('/');
     }
 
@@ -216,7 +216,7 @@ final class ServersController extends AppController
                 $this->incidents->close($server->id, 'paused');
         });
 
-        Flash::set('success', $paused ? 'Monitoring paused.' : 'Monitoring resumed.');
+        Flash::set('success', t($paused ? 'servers.flash.paused' : 'servers.flash.resumed'));
         $this->redirect('/servers/' . $id);
     }
 
@@ -263,12 +263,12 @@ final class ServersController extends AppController
             ? NotificationRepository::getInstance()->forIncidents([$ongoingIncident->id])
             : [];
 
-        $tabTitles = ['overview' => '', 'incidents' => ' · Incidents', 'checks' => ' · Check history'];
+        $page = $tab === 'overview' ? $server->name : $server->name . ' · ' . t('servers.tabs.' . $tab);
 
         $this->renderApp('servers/show', [
-            'pageTitle' => 'Dictator | ' . $server->name . $tabTitles[$tab],
+            'pageTitle' => t('app.page_title', ['page' => $page]),
             'activeNav' => 'overview',
-            'breadcrumbs' => ['Servers', $server->name],
+            'breadcrumbs' => [t('nav.servers'), $server->name],
             'server' => $server,
             'tab' => $tab,
             'tabData' => $tabData,

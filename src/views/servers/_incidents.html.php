@@ -2,24 +2,27 @@
 /**
  * Server page, Incidents tab.
  * Variables: $server, $incidents (list<Incident>, newest first), $emails (incident id => kind => Notification),
- *            $range (days), $ranges (days => label).
+ *            $range (days), $ranges (days => range name, see IncidentsController::RANGES).
  */
 $base = '/servers/' . $server->id;
-$rangeLabel = strtolower($ranges[$range]);
+$rangeIn = t('ranges.' . $ranges[$range] . '.in');
 $ongoing = array_values(array_filter($incidents, static fn (Incident $incident): bool => $incident->isOngoing()));
 $closed = array_values(array_filter($incidents, static fn (Incident $incident): bool => !$incident->isOngoing()));
 $totalDowntime = array_sum(array_map(static fn (Incident $incident): int => $incident->durationSeconds(), $closed));
-$utc = static fn (DateTimeImmutable $t, string $format): string => $t->setTimezone(new DateTimeZone('UTC'))->format($format);
+$utcZone = new DateTimeZone('UTC');
+$time = static fn (DateTimeImmutable $t): string => $t->setTimezone($utcZone)->format('H:i:s');
 ?>
 <?php if ($ongoing === []): ?>
     <div class="all-clear">
         <span class="icon icon--check-circle" aria-hidden="true"></span>
         <div>
-            <p class="all-clear__title">No active incidents</p>
+            <p class="all-clear__title"><?= e(t('servers.overview.no_active_incidents')) ?></p>
             <p class="all-clear__text">
-                <?= $server->isPaused()
-                    ? 'Monitoring is paused.'
-                    : e($server->name) . ' is ' . ($server->status === 'up' ? 'operational' : 'being monitored') . '. All incidents have been resolved.' ?>
+                <?= e(match (true) {
+                    $server->isPaused() => t('servers.incidents.paused'),
+                    $server->status === 'up' => t('servers.incidents.operational', ['name' => $server->name]),
+                    default => t('servers.incidents.monitored', ['name' => $server->name]),
+                }) ?>
             </p>
         </div>
     </div>
@@ -29,29 +32,29 @@ $utc = static fn (DateTimeImmutable $t, string $format): string => $t->setTimezo
 
 <div class="section-header">
     <div>
-        <h2 class="section-title">Incident history</h2>
+        <h2 class="section-title"><?= e(t('servers.incidents.history')) ?></h2>
         <p class="section-header__note">
-            <?= count($closed) ?> resolved <?= count($closed) === 1 ? 'incident' : 'incidents' ?>
-            · <?= e($totalDowntime > 0 ? formatDuration($totalDowntime) : '0s') ?> total downtime
+            <?= e(tn('servers.incidents.resolved_count', count($closed))) ?>
+            · <?= e(t('servers.incidents.total_downtime', ['duration' => formatDuration($totalDowntime)])) ?>
         </p>
     </div>
     <div class="section-header__actions">
-        <label class="visually-hidden" for="server-incident-range">Time range</label>
+        <label class="visually-hidden" for="server-incident-range"><?= e(t('servers.overview.time_range')) ?></label>
         <div class="form__select-wrap select-compact">
             <select class="form__input" id="server-incident-range" name="range" form="server-incident-filters">
-                <?php foreach ($ranges as $days => $label): ?>
-                    <option value="<?= $days ?>" <?= $range === $days ? 'selected' : '' ?>><?= e($label) ?></option>
+                <?php foreach ($ranges as $days => $name): ?>
+                    <option value="<?= $days ?>" <?= $range === $days ? 'selected' : '' ?>><?= e(t('ranges.' . $name . '.label')) ?></option>
                 <?php endforeach; ?>
             </select>
             <span class="icon icon--chevron-down" aria-hidden="true"></span>
         </div>
-        <button class="button button--secondary" type="submit" form="server-incident-filters" data-autosubmit-button>Apply</button>
+        <button class="button button--secondary" type="submit" form="server-incident-filters" data-autosubmit-button><?= e(t('servers.incidents.apply')) ?></button>
     </div>
 </div>
 
 <?php if ($incidents === []): ?>
     <section class="card">
-        <p class="table-empty table-empty--flush">No incidents in the <?= e($rangeLabel) ?>.</p>
+        <p class="table-empty table-empty--flush"><?= e(t('servers.incidents.none_in_range', ['range' => $rangeIn])) ?></p>
     </section>
 <?php endif; ?>
 
@@ -65,31 +68,31 @@ $utc = static fn (DateTimeImmutable $t, string $format): string => $t->setTimezo
             <span class="icon icon--<?= $incident->isOngoing() ? 'alert-circle text-down' : 'check-circle text-up' ?>" aria-hidden="true"></span>
             <h3 class="incident-detail__title" id="incident-detail-<?= $incident->id ?>"><?= e($incident->title()) ?></h3>
             <?php if ($incident->isOngoing()): ?>
-                <span class="badge badge--down">Ongoing</span>
+                <span class="badge badge--down"><?= e(t('incidents.ongoing')) ?></span>
             <?php else: ?>
                 <span class="badge badge--<?= $incident->closeReason === 'recovered' ? 'up' : 'pending' ?>"><?= e($incident->closeLabel()) ?></span>
             <?php endif; ?>
         </header>
 
         <dl class="incident-detail__facts">
-            <div><dt>Incident date</dt><dd><?= e($utc($incident->startedAt, 'M j, Y')) ?></dd></div>
-            <div><dt>Started</dt><dd><?= e($utc($incident->startedAt, 'H:i:s')) ?> UTC</dd></div>
+            <div><dt><?= e(t('servers.incidents.date')) ?></dt><dd><?= e(formatDate($incident->startedAt->setTimezone($utcZone))) ?></dd></div>
+            <div><dt><?= e(t('incidents.started')) ?></dt><dd><?= e($time($incident->startedAt)) ?> UTC</dd></div>
             <div>
-                <dt><?= $incident->closeReason === null || $incident->closeReason === 'recovered' ? 'Recovered' : 'Closed' ?></dt>
-                <dd><?= $incident->resolvedAt !== null ? e($utc($incident->resolvedAt, 'H:i:s')) . ' UTC' : '—' ?></dd>
+                <dt><?= e(t($incident->closeReason === null || $incident->closeReason === 'recovered' ? 'servers.incidents.recovered' : 'servers.incidents.closed')) ?></dt>
+                <dd><?= $incident->resolvedAt !== null ? e($time($incident->resolvedAt)) . ' UTC' : '—' ?></dd>
             </div>
             <div>
-                <dt>Duration</dt>
+                <dt><?= e(t('incidents.duration')) ?></dt>
                 <dd class="<?= $incident->isOngoing() ? 'text-down' : '' ?>">
-                    <?= e(formatDuration($incident->durationSeconds())) ?><?= $incident->isOngoing() ? ' · ongoing' : '' ?>
+                    <?= e(formatDuration($incident->durationSeconds())) ?><?= $incident->isOngoing() ? ' · ' . e(t('servers.incidents.ongoing_lower')) : '' ?>
                 </dd>
             </div>
         </dl>
 
         <div class="incident-detail__emails">
-            <h4 class="incident-detail__subtitle">Email notifications</h4>
+            <h4 class="incident-detail__subtitle"><?= e(t('servers.incidents.email_notifications')) ?></h4>
             <?php if ($down === null && $recovery === null): ?>
-                <p class="incident-detail__none">No emails were sent for this incident.</p>
+                <p class="incident-detail__none"><?= e(t('servers.incidents.no_emails')) ?></p>
             <?php else: ?>
                 <div class="incident-detail__email-grid">
                     <?php foreach ([$down, $recovery] as $email): ?>
@@ -100,7 +103,11 @@ $utc = static fn (DateTimeImmutable $t, string $format): string => $t->setTimezo
                             </span>
                             <span class="email-state__recipient"><?= e($email->recipient) ?></span>
                             <span class="incident-detail__email-time">
-                                <?= $email->sentAt !== null ? e($utc($email->sentAt, 'M j, Y · H:i:s')) . ' UTC' : ($email->lastError !== null ? e($email->lastError) : 'Waiting to be sent') ?>
+                                <?= e(match (true) {
+                                    $email->sentAt !== null => formatDate($email->sentAt->setTimezone($utcZone)) . ' · ' . $time($email->sentAt) . ' UTC',
+                                    $email->lastError !== null => $email->lastError,
+                                    default => t('servers.incidents.waiting_to_send'),
+                                }) ?>
                             </span>
                         </div>
                     <?php endforeach; ?>
@@ -112,7 +119,7 @@ $utc = static fn (DateTimeImmutable $t, string $format): string => $t->setTimezo
 
 <?php if ($incidents !== []): ?>
     <p class="list-footer">
-        <span>Showing <?= count($incidents) ?> <?= count($incidents) === 1 ? 'incident' : 'incidents' ?> in the <?= e($rangeLabel) ?></span>
-        <span>Newest first</span>
+        <span><?= e(tn('servers.incidents.showing', count($incidents), ['range' => $rangeIn])) ?></span>
+        <span><?= e(t('incidents.newest_first')) ?></span>
     </p>
 <?php endif; ?>

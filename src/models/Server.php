@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/core/helpers.php';
+
 final readonly class Server
 {
     /** Protocol value => label */
@@ -11,14 +13,8 @@ final readonly class Server
         'tcp' => 'TCP',
     ];
 
-    /** Check interval in seconds => label */
-    public const INTERVALS = [
-        30 => 'Every 30 seconds',
-        60 => 'Every 60 seconds',
-        300 => 'Every 5 minutes',
-        600 => 'Every 10 minutes',
-        1800 => 'Every 30 minutes',
-    ];
+    /** Check intervals offered, in seconds (labels: intervalLabelFor()) */
+    public const INTERVALS = [30, 60, 300, 600, 1800];
 
     public const DEFAULT_INTERVAL = 60;
 
@@ -101,17 +97,34 @@ final readonly class Server
 
     public function intervalLabel(): string
     {
-        return self::INTERVALS[$this->checkIntervalSeconds] ?? 'Every ' . $this->checkIntervalSeconds . ' seconds';
+        return self::intervalLabelFor($this->checkIntervalSeconds);
     }
 
     /**
-     * "60-second", "5-minute": for phrases like "60-second interval".
+     * "Every 60 seconds", "Every 5 minutes" (in the request's language).
      */
-    public function intervalAdjective(): string
+    public static function intervalLabelFor(int $seconds): string
+    {
+        return self::inMinutes($seconds)
+            ? tn('servers.interval.minutes', intdiv($seconds, 60))
+            : tn('servers.interval.seconds', $seconds);
+    }
+
+    /**
+     * "60-second interval", "5-minute interval": a short note next to the check history.
+     */
+    public function intervalNote(): string
     {
         $seconds = $this->checkIntervalSeconds;
 
-        return $seconds % 60 === 0 && $seconds >= 300 ? ($seconds / 60) . '-minute' : $seconds . '-second';
+        return self::inMinutes($seconds)
+            ? tn('servers.interval_note.minutes', intdiv($seconds, 60))
+            : tn('servers.interval_note.seconds', $seconds);
+    }
+
+    private static function inMinutes(int $seconds): bool
+    {
+        return $seconds >= 300 && $seconds % 60 === 0;
     }
 
     /**
