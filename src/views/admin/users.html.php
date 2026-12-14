@@ -7,43 +7,43 @@
 ?>
 <header class="page-header">
     <div>
-        <h1 class="page-header__title">Users</h1>
-        <p class="page-header__subtitle">Every account and the servers it monitors. Visible to administrators only.</p>
+        <h1 class="page-header__title"><?= e(t('admin.users.title')) ?></h1>
+        <p class="page-header__subtitle"><?= e(t('admin.users.subtitle')) ?></p>
     </div>
 </header>
 
 <div class="stats stats--three">
     <section class="stat">
-        <h2 class="stat__label">Accounts</h2>
+        <h2 class="stat__label"><?= e(t('admin.users.stat_accounts')) ?></h2>
         <p class="stat__value"><?= $totals['accounts'] ?></p>
-        <p class="stat__hint"><?= $totals['admins'] ?> <?= $totals['admins'] === 1 ? 'administrator' : 'administrators' ?></p>
+        <p class="stat__hint"><?= e(tn('admin.users.administrators', $totals['admins'])) ?></p>
     </section>
     <section class="stat">
-        <h2 class="stat__label">Monitored servers</h2>
+        <h2 class="stat__label"><?= e(t('admin.users.stat_servers')) ?></h2>
         <p class="stat__value"><?= $totals['servers'] ?></p>
-        <p class="stat__hint">Across all accounts</p>
+        <p class="stat__hint"><?= e(t('admin.users.across_accounts')) ?></p>
     </section>
     <section class="stat">
-        <h2 class="stat__label">Down right now</h2>
+        <h2 class="stat__label"><?= e(t('admin.users.stat_down')) ?></h2>
         <p class="stat__value <?= $totals['down'] > 0 ? 'text-down' : '' ?>"><?= $totals['down'] ?></p>
-        <p class="stat__hint"><?= $totals['down'] > 0 ? 'Not counting paused servers' : 'All clear' ?></p>
+        <p class="stat__hint"><?= e($totals['down'] > 0 ? t('admin.users.not_counting_paused') : t('admin.users.all_clear')) ?></p>
     </section>
 </div>
 
 <section class="card" aria-labelledby="accounts-title">
     <header class="card__header">
-        <h2 class="card__title" id="accounts-title">All accounts</h2>
+        <h2 class="card__title" id="accounts-title"><?= e(t('admin.users.all_accounts')) ?></h2>
         <span class="card__count"><?= sprintf('%02d', $totals['accounts']) ?></span>
     </header>
 
     <table class="user-table">
         <thead>
             <tr>
-                <th scope="col">Account</th>
-                <th scope="col">Role</th>
-                <th scope="col">Servers</th>
-                <th scope="col">Joined</th>
-                <th scope="col">Last sign-in</th>
+                <th scope="col"><?= e(t('admin.users.col_account')) ?></th>
+                <th scope="col"><?= e(t('admin.users.col_role')) ?></th>
+                <th scope="col"><?= e(t('admin.users.col_servers')) ?></th>
+                <th scope="col"><?= e(t('admin.users.col_joined')) ?></th>
+                <th scope="col"><?= e(t('admin.users.col_last_sign_in')) ?></th>
             </tr>
         </thead>
         <tbody>
@@ -57,7 +57,7 @@
                                 <span class="user-table__name">
                                     <?= e($account->name) ?>
                                     <?php if ($account->id === $user->id): ?>
-                                        <span class="user-table__you">(you)</span>
+                                        <span class="user-table__you"><?= e(t('admin.users.you')) ?></span>
                                     <?php endif; ?>
                                 </span>
                                 <span class="user-table__email"><?= e($account->email) ?></span>
@@ -67,15 +67,15 @@
                     <td class="user-table__role">
                         <span class="role-badge role-badge--<?= e($account->role->value) ?>"><?= e($account->role->label()) ?></span>
                     </td>
-                    <td class="user-table__servers" data-label="Servers">
+                    <td class="user-table__servers" data-label="<?= e(t('admin.users.col_servers')) ?>">
                         <?php if ($servers === []): ?>
-                            <span class="user-table__none">No servers yet</span>
+                            <span class="user-table__none"><?= e(t('admin.users.no_servers')) ?></span>
                         <?php else: ?>
                             <p class="user-table__summary">
                                 <?= e(implode(' · ', array_filter([
-                                    $account->serverCount . ' ' . ($account->serverCount === 1 ? 'server' : 'servers'),
-                                    $account->downCount > 0 ? $account->downCount . ' down' : null,
-                                    $account->pausedCount > 0 ? $account->pausedCount . ' paused' : null,
+                                    tn('servers.count', $account->serverCount),
+                                    $account->downCount > 0 ? tn('servers.count_down', $account->downCount) : null,
+                                    $account->pausedCount > 0 ? tn('servers.count_paused', $account->pausedCount) : null,
                                 ]))) ?>
                             </p>
                             <ul class="user-servers">
@@ -91,11 +91,11 @@
                             </ul>
                         <?php endif; ?>
                     </td>
-                    <td class="user-table__date" data-label="Joined">
-                        <?= e($account->joinedAt->format('M j, Y')) ?>
+                    <td class="user-table__date user-table__joined" data-label="<?= e(t('admin.users.col_joined')) ?>">
+                        <?= e(formatDate($account->joinedAt)) ?>
                     </td>
-                    <td class="user-table__date" data-label="Last sign-in">
-                        <?= $account->lastLoginAt !== null ? e(timeAgo($account->lastLoginAt)) : '<span class="user-table__none">Never</span>' ?>
+                    <td class="user-table__date user-table__last" data-label="<?= e(t('admin.users.col_last_sign_in')) ?>">
+                        <?= $account->lastLoginAt !== null ? e(timeAgo($account->lastLoginAt)) : '<span class="user-table__none">' . e(t('admin.users.never')) . '</span>' ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -103,7 +103,7 @@
     </table>
 
     <footer class="card__footer card__footer--split">
-        <span>Oldest account first</span>
-        <span>Read-only · servers can only be changed by their owners</span>
+        <span><?= e(t('admin.users.oldest_first')) ?></span>
+        <span><?= e(t('admin.users.read_only')) ?></span>
     </footer>
 </section>

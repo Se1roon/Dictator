@@ -9,17 +9,17 @@
  */
 
 $navItems = [
-    ['key' => 'overview', 'href' => '/', 'label' => 'Overview', 'icon' => 'layout-grid', 'count' => 0],
-    ['key' => 'incidents', 'href' => '/incidents', 'label' => 'Incidents', 'icon' => 'alert-circle', 'count' => $ongoingIncidentCount],
-    ['key' => 'alert-settings', 'href' => '/alert-settings', 'label' => 'Alert settings', 'icon' => 'bell', 'count' => 0],
+    ['key' => 'overview', 'href' => '/', 'label' => t('nav.overview'), 'icon' => 'layout-grid', 'count' => 0],
+    ['key' => 'incidents', 'href' => '/incidents', 'label' => t('nav.incidents'), 'icon' => 'alert-circle', 'count' => $ongoingIncidentCount],
+    ['key' => 'alert-settings', 'href' => '/alert-settings', 'label' => t('nav.alert_settings'), 'icon' => 'bell', 'count' => 0],
 ];
 
 ## ? Only a convenience: the page itself checks the role (AppController::requireAdmin())
 if ($user->isAdmin())
-    $navItems[] = ['key' => 'admin-users', 'href' => '/admin/users', 'label' => 'Users', 'icon' => 'users', 'count' => 0];
+    $navItems[] = ['key' => 'admin-users', 'href' => '/admin/users', 'label' => t('nav.users'), 'icon' => 'users', 'count' => 0];
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= e(Translator::current()->locale()) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,7 +34,7 @@ if ($user->isAdmin())
     <script src="/scripts/app.js" defer></script>
 </head>
 <body class="app-body">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main"><?= e(t('nav.skip_to_content')) ?></a>
 
     <div class="app">
         <aside class="sidebar">
@@ -43,8 +43,8 @@ if ($user->isAdmin())
                 dictator
             </a>
 
-            <nav class="nav" aria-label="Main">
-                <p class="nav__label">Workspace</p>
+            <nav class="nav" aria-label="<?= e(t('nav.main')) ?>">
+                <p class="nav__label"><?= e(t('nav.workspace')) ?></p>
                 <ul class="nav__list">
                     <?php foreach ($navItems as $item): ?>
                         <li>
@@ -53,7 +53,7 @@ if ($user->isAdmin())
                                 <span class="icon icon--<?= e($item['icon']) ?>" aria-hidden="true"></span>
                                 <span><?= e($item['label']) ?></span>
                                 <?php if ($item['count'] > 0): ?>
-                                    <span class="nav__count" aria-label="<?= $item['count'] ?> ongoing"><?= $item['count'] ?></span>
+                                    <span class="nav__count" aria-label="<?= e(tn('nav.ongoing', $item['count'])) ?>"><?= $item['count'] ?></span>
                                 <?php endif; ?>
                             </a>
                         </li>
@@ -65,18 +65,15 @@ if ($user->isAdmin())
                 <span class="user__avatar" aria-hidden="true"><?= e(initials($user->name)) ?></span>
                 <span class="user__text">
                     <span class="user__name"><?= e($user->name) ?></span>
-                    <span class="user__role"><?= $user->isAdmin() ? 'Administrator' : 'Workspace owner' ?></span>
+                    <span class="user__role"><?= e($user->isAdmin() ? $user->role->label() : t('nav.workspace_owner')) ?></span>
                 </span>
 
-                <button class="theme-toggle sidebar-button" type="button" data-theme-toggle
-                        aria-pressed="false" aria-label="Switch to dark theme" hidden>
-                    <span class="icon icon--moon" aria-hidden="true"></span>
-                    <span class="icon icon--sun" aria-hidden="true"></span>
-                </button>
+                <?= View::render('_languageSwitch') ?>
+                <?= View::render('_themeToggle', ['class' => 'sidebar-button']) ?>
 
                 <form action="/logout" method="post">
                     <?= Csrf::field() ?>
-                    <button class="sidebar-button" type="submit" aria-label="Sign out" title="Sign out">
+                    <button class="sidebar-button" type="submit" aria-label="<?= e(t('nav.sign_out')) ?>" title="<?= e(t('nav.sign_out')) ?>">
                         <span class="icon icon--log-out" aria-hidden="true"></span>
                     </button>
                 </form>
@@ -85,9 +82,9 @@ if ($user->isAdmin())
 
         <div class="app__main">
             <header class="topbar">
-                <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <nav class="breadcrumbs" aria-label="<?= e(t('nav.breadcrumb')) ?>">
                     <ol>
-                        <li>Workspace</li>
+                        <li><?= e(t('nav.workspace')) ?></li>
                         <?php foreach ($breadcrumbs as $index => $label): ?>
                             <li<?= $index === array_key_last($breadcrumbs) ? ' aria-current="page"' : '' ?>><?= e($label) ?></li>
                         <?php endforeach; ?>
@@ -95,12 +92,9 @@ if ($user->isAdmin())
                 </nav>
 
                 <div class="topbar__actions">
-                    <button class="theme-toggle" type="button" data-theme-toggle
-                            aria-pressed="false" aria-label="Switch to dark theme" hidden>
-                        <span class="icon icon--moon" aria-hidden="true"></span>
-                        <span class="icon icon--sun" aria-hidden="true"></span>
-                    </button>
-                    <a class="icon-link" href="/incidents" aria-label="Incidents" title="Incidents">
+                    <?= View::render('_languageSwitch') ?>
+                    <?= View::render('_themeToggle') ?>
+                    <a class="icon-link" href="/incidents" aria-label="<?= e(t('nav.incidents')) ?>" title="<?= e(t('nav.incidents')) ?>">
                         <span class="icon icon--bell" aria-hidden="true"></span>
                     </a>
                 </div>
