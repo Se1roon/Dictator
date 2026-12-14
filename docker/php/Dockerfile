@@ -6,6 +6,18 @@ RUN apk add --no-cache libpq \
     && docker-php-ext-install pdo_pgsql \
     && apk del .build-deps
 
+# GD re-encodes uploaded avatars; exif reads which way up a phone photo was taken.
+# Runtime image libraries stay; headers are build-only.
+RUN apk add --no-cache libjpeg-turbo libpng libwebp \
+    && apk add --no-cache --virtual .build-deps libjpeg-turbo-dev libpng-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install gd exif \
+    && apk del .build-deps
+
+# Uploaded files live outside the code, in a volume (docker-compose.yaml); PHP-FPM runs as www-data
+RUN mkdir -p /var/lib/dictator/uploads/avatars \
+    && chown -R www-data:www-data /var/lib/dictator/uploads
+
 COPY docker/php/conf.d/dictator.ini /usr/local/etc/php/conf.d/dictator.ini
 
 # Composer (development dependencies such as PHPUnit): docker compose exec php composer install
