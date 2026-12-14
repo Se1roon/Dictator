@@ -31,11 +31,7 @@ $target = Translator::current()->number($uptimeTarget, 1);
 
     <section class="stat">
         <h2 class="stat__label"><?= e(t('servers.overview.current_response')) ?></h2>
-        <?php if ($server->lastCheckFailed()): ?>
-            <p class="stat__value stat__value--text text-down"><?= e(checkError($server->lastError)) ?></p>
-        <?php else: ?>
-            <p class="stat__value"><?= $ms($server->lastResponseMs) ?></p>
-        <?php endif; ?>
+        <p class="stat__value<?= $server->lastCheckFailed() ? ' stat__value--text text-down' : '' ?>" data-server-response><?= e($server->lastResponseText()) ?></p>
         <p class="stat__hint"><?= e(t('servers.overview.latest_check')) ?></p>
     </section>
 

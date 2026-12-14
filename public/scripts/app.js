@@ -11,6 +11,7 @@ import { initAutosubmitForms } from './modules/autosubmit.js';
 import { initResponseCharts } from './modules/response-chart.js';
 import { initLiveRefresh } from './modules/live-refresh.js';
 import { initProtocolPlaceholders } from './modules/protocol-placeholder.js';
+import { initServerStatus } from './modules/server-status.js';
 import { initAlertsSwitch } from './modules/alerts-switch.js';
 import { initAlertSettings } from './modules/alert-settings.js';
 
@@ -24,5 +25,6 @@ initAutosubmitForms();
 initResponseCharts();
 initLiveRefresh();
 initProtocolPlaceholders();
+initServerStatus();
 initAlertsSwitch();
 initAlertSettings();

@@ -19,13 +19,15 @@ $tabs = [
     <?= e(t('servers.page.all_servers')) ?>
 </a>
 
-<header class="page-header server-header">
+<?php ## ? Kept current by server-status.js, which asks GET /servers/{id}/status (JSON) every 30 seconds ?>
+<header class="page-header server-header" data-server-status="<?= $base ?>/status"
+        data-status="<?= e($server->displayStatus()) ?>" data-incident="<?= $ongoingIncident?->id ?? '' ?>">
     <div class="server-header__main">
         <span class="icon-box" aria-hidden="true"><span class="icon icon--server"></span></span>
         <div>
             <div class="server-header__title-row">
                 <h1 class="page-header__title"><?= e($server->name) ?></h1>
-                <?= View::render('servers/_status', ['server' => $server, 'long' => true]) ?>
+                <span data-server-badge><?= View::render('servers/_status', ['server' => $server, 'long' => true]) ?></span>
             </div>
             <?php if ($server->isHttp()): ?>
                 <a class="server-header__endpoint" href="<?= e($server->endpoint) ?>" target="_blank" rel="noopener noreferrer">
@@ -59,13 +61,9 @@ $tabs = [
     <?php if ($server->isPaused()): ?>
         <li><?= e(t('servers.page.paused_since', ['time' => formatDate($server->pausedAt->setTimezone(new DateTimeZone('UTC'))) . ' · ' . $server->pausedAt->setTimezone(new DateTimeZone('UTC'))->format('H:i')])) ?> UTC</li>
     <?php endif; ?>
-    <?php if ($server->lastCheckedAt === null): ?>
-        <li><?= e(t('servers.page.not_checked')) ?></li>
-    <?php else: ?>
-        <li class="<?= $server->lastCheckFailed() ? 'text-down' : 'text-up' ?>">
-            <?= e(t('servers.page.last_check', ['ago' => timeAgo($server->lastCheckedAt), 'outcome' => checkOutcome($server->lastError, $server->lastStatusCode)])) ?>
-        </li>
-    <?php endif; ?>
+    <li class="<?= $server->lastCheckedAt === null ? '' : ($server->lastCheckFailed() ? 'text-down' : 'text-up') ?>" data-server-last-check>
+        <?= e($server->lastCheckSummary()) ?>
+    </li>
 </ul>
 
 <?php if ($ongoingIncident !== null): ?>
