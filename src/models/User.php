@@ -16,6 +16,7 @@ final readonly class User
         public string $email,
         public ?DateTimeImmutable $passwordChangedAt = null, ## ? Ends sessions signed in before it (Auth)
         public Role $role = Role::User,                      ## ? Read from the database on every request
+        public string $locale = 'en',                        ## ? Language of the interface and of emails
     ) {}
 
     /**
@@ -31,6 +32,7 @@ final readonly class User
                 ? new DateTimeImmutable($row['password_changed_at'])
                 : null,
             role: Role::from($row['role'] ?? Role::User->value),
+            locale: $row['locale'] ?? 'en',
         );
     }
 
