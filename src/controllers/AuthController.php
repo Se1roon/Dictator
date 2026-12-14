@@ -6,6 +6,7 @@ require_once __DIR__ . '/AppController.php';
 require_once dirname(__DIR__) . '/core/Password.php';
 require_once dirname(__DIR__) . '/core/LoginThrottle.php';
 require_once dirname(__DIR__) . '/core/SecurityLog.php';
+require_once dirname(__DIR__) . '/core/Language.php';
 require_once dirname(__DIR__) . '/repositories/UserRepository.php';
 require_once dirname(__DIR__) . '/repositories/NotificationRepository.php';
 require_once dirname(__DIR__) . '/mail/AccountEmails.php';
@@ -35,12 +36,12 @@ final class AuthController extends AppController
         $old = ['email' => $email, 'remember' => $remember];
 
         if (!$this->hasValidCsrfToken()) {
-            $this->renderLoginForm(['form' => 'Your session has expired. Please sign in again.'], $old, 403);
+            $this->renderLoginForm(['form' => t('auth.login.session_expired')], $old, 403);
             return;
         }
 
         if ($email === '' || $password === '') {
-            $this->renderLoginForm(['form' => 'Enter your email and password.'], $old, 422);
+            $this->renderLoginForm(['form' => t('auth.login.missing')], $old, 422);
             return;
         }
 
@@ -49,7 +50,7 @@ final class AuthController extends AppController
         ## ? No account can have such an email; the database would also reject it
         if (!mb_check_encoding($email, 'UTF-8') || mb_strlen($email) > self::EMAIL_MAX_LENGTH) {
             SecurityLog::event('login_failed', ['reason' => 'invalid_email', 'email' => $email, 'ip' => $ip]);
-            $this->renderLoginForm(['form' => 'Incorrect email or password.'], $old, 422);
+            $this->renderLoginForm(['form' => t('auth.login.invalid')], $old, 422);
             return;
         }
 
@@ -59,10 +60,7 @@ final class AuthController extends AppController
         if ($waitSeconds > 0) {
             SecurityLog::event('login_blocked', ['email' => $email, 'ip' => $ip, 'retry_after' => $waitSeconds]);
             header('Retry-After: ' . $waitSeconds);
-            $minutes = (int) ceil($waitSeconds / 60);
-            $this->renderLoginForm([
-                'form' => 'Too many sign-in attempts. Try again in ' . $minutes . ' minute' . ($minutes === 1 ? '' : 's') . '.',
-            ], $old, 429);
+            $this->renderLoginForm(['form' => tn('auth.login.throttled', (int) ceil($waitSeconds / 60))], $old, 429);
             return;
         }
 
@@ -87,7 +85,7 @@ final class AuthController extends AppController
                 'user_id' => $credentials?->user->id,
             ]);
 
-            $this->renderLoginForm(['form' => 'Incorrect email or password.'], $old, 422);
+            $this->renderLoginForm(['form' => t('auth.login.invalid')], $old, 422);
             return;
         }
 
@@ -99,6 +97,7 @@ final class AuthController extends AppController
 
         $users->updateLastLogin($user->id);
         Auth::login($user, $remember);
+        $this->syncLanguage($user);
         SecurityLog::event('login_succeeded', ['email' => $user->email, 'ip' => $ip, 'user_id' => $user->id, 'remember' => $remember]);
 
         $this->redirect('/');
@@ -111,7 +110,7 @@ final class AuthController extends AppController
             $this->redirect('/');
 
         Auth::logout();
-        Flash::set('success', 'You have been signed out.');
+        Flash::set('success', t('auth.logout.done'));
 
         $this->redirect('/login');
     }
@@ -142,7 +141,7 @@ final class AuthController extends AppController
 
         if (!$this->hasValidCsrfToken()) {
             $this->renderRegisterForm(
-                ['form' => 'Your session has expired. Please submit the form again.'],
+                ['form' => t('auth.register.session_expired')],
                 $old,
                 403,
             );
@@ -163,7 +162,7 @@ final class AuthController extends AppController
         $passwordHash = Password::hash($input['password']);
 
         try {
-            $user = $users->create($input['name'], $input['email'], $passwordHash);
+            $user = $users->create($input['name'], $input['email'], $passwordHash, Translator::current()->locale());
             $this->sendAccountEmail($user, 'welcome', $emails->welcome($user));
         } catch (EmailAlreadyTakenException) {
             ## ? Nothing is created or changed; only the owner of the address learns about the attempt
@@ -173,9 +172,24 @@ final class AuthController extends AppController
         }
 
         ## ? Same answer either way, so this form can't be used to find out who has an account
-        Flash::set('success', 'Check ' . $input['email'] . ', we have sent you an email. '
-            . 'If this address is new, your account is ready and you can sign in below.');
+        Flash::set('success', t('auth.register.done', ['email' => $input['email']]));
         $this->redirect('/login');
+    }
+
+    /**
+     * The language chosen on this device (e.g. on the sign-in page) wins and is saved to the account;
+     * without a choice, the account's saved language is used from now on in this browser.
+     */
+    private function syncLanguage(User $user): void
+    {
+        $chosen = Language::chosen();
+
+        if ($chosen === null) {
+            Language::remember($user->locale);
+            Translator::setCurrent($user->locale);
+        } elseif ($chosen !== $user->locale) {
+            UserRepository::getInstance()->setLocale($user->id, $chosen);
+        }
     }
 
     /**
@@ -204,24 +218,24 @@ final class AuthController extends AppController
 
         $name = $input['name'];
         if ($name === '')
-            $errors['name'] = 'Enter your name.';
+            $errors['name'] = t('auth.register.name_required');
         elseif (!mb_check_encoding($name, 'UTF-8'))
-            $errors['name'] = 'Enter a valid name.';
+            $errors['name'] = t('auth.register.name_invalid');
         elseif (mb_strlen($name) > self::NAME_MAX_LENGTH)
-            $errors['name'] = 'Name can be at most ' . self::NAME_MAX_LENGTH . ' characters.';
+            $errors['name'] = t('auth.register.name_too_long', ['max' => self::NAME_MAX_LENGTH]);
 
         $email = $input['email'];
         if ($email === '')
-            $errors['email'] = 'Enter your email.';
+            $errors['email'] = t('auth.register.email_required');
         elseif (strlen($email) > self::EMAIL_MAX_LENGTH || filter_var($email, FILTER_VALIDATE_EMAIL) === false)
-            $errors['email'] = 'Enter a valid email address.';
+            $errors['email'] = t('auth.register.email_invalid');
 
         $passwordProblem = Password::problem($input['password']);
         if ($passwordProblem !== null)
             $errors['password'] = $passwordProblem;
 
         if (!$input['terms'])
-            $errors['terms'] = 'Accept the terms to create an account.';
+            $errors['terms'] = t('auth.register.terms_required');
 
         return $errors;
     }
@@ -232,8 +246,10 @@ final class AuthController extends AppController
         int $status = 200,
         ?string $success = null,
     ): void {
-        $this->render('login', [
-            'pageTitle' => 'Dictator | Login',
+        $this->renderAuth('login', [
+            'pageTitle' => t('app.page_title', ['page' => t('auth.login.page')]),
+            'topbarLink' => ['question' => t('auth.topbar.new_here'), 'label' => t('auth.topbar.create_account'), 'href' => '/register'],
+            'scripts' => ['password-toggle'],
             'errors' => $errors,
             'old' => $old,
             'success' => $success,
@@ -242,8 +258,10 @@ final class AuthController extends AppController
 
     private function renderRegisterForm(array $errors = [], array $old = [], int $status = 200): void
     {
-        $this->render('register', [
-            'pageTitle' => 'Dictator | Register',
+        $this->renderAuth('register', [
+            'pageTitle' => t('app.page_title', ['page' => t('auth.register.page')]),
+            'topbarLink' => ['question' => t('auth.topbar.have_account'), 'label' => t('auth.topbar.sign_in'), 'href' => '/login'],
+            'scripts' => ['password-toggle'],
             'errors' => $errors,
             'old' => $old,
         ], $status);

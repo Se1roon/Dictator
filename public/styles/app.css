@@ -218,6 +218,30 @@
     display: none;
 }
 
+/* PL / EN switch on the dark sidebar: like the theme toggle, only on mobile (desktop has it in the top bar) */
+.sidebar .language-switch {
+    display: none;
+    height: 32px;
+    padding: 2px;
+    border-color: var(--sidebar-border);
+}
+
+.sidebar .language-switch__option {
+    min-width: 26px;
+    padding: 0 4px;
+    font-size: 10px;
+    color: var(--sidebar-text-muted);
+}
+
+.sidebar .language-switch__option:hover {
+    color: var(--sidebar-text);
+}
+
+.sidebar .language-switch__option[aria-pressed="true"] {
+    color: var(--sidebar-accent);
+    background: var(--sidebar-active-bg);
+}
+
 /* ---- Top bar ------------------------------------------------------------- */
 
 .app__main {
@@ -325,6 +349,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+}
+
+/* Button labels stay on one line (longer in Polish); the buttons wrap to a new row instead */
+.page-header__actions .button {
+    white-space: nowrap;
 }
 
 .card {
@@ -864,6 +893,10 @@
         display: none;
     }
 
+    .sidebar .language-switch {
+        display: inline-flex;
+    }
+
     /* Navigation -> tab bar fixed to the bottom */
     .nav {
         position: fixed;
@@ -923,10 +956,14 @@
     }
 }
 
-@media (max-width: 360px) {
-    /* Very narrow: keep the header on one line by dropping the role label */
-    .user__role {
+@media (max-width: 480px) {
+    /* Phones: the header holds logo, avatar, language, theme and sign-out; the avatar's initials stand for the name */
+    .user__text {
         display: none;
+    }
+
+    .user {
+        margin-left: auto;
     }
 }
 
@@ -2531,6 +2568,12 @@
         font-size: 22px;
     }
 
+    /* A text value (e.g. a check error) stays smaller and may break inside long words */
+    .stat__value--text {
+        font-size: 16px;
+        overflow-wrap: anywhere;
+    }
+
     .chart-card,
     .uptime-card {
         padding: 18px;
@@ -3109,8 +3152,8 @@
     .user-table__account { grid-area: account; min-width: 0; }
     .user-table__role { grid-area: role; }
     .user-table__servers { grid-area: servers; }
-    .user-table__date[data-label="Joined"] { grid-area: joined; }
-    .user-table__date[data-label="Last sign-in"] { grid-area: last; }
+    .user-table__joined { grid-area: joined; }
+    .user-table__last { grid-area: last; }
 
     .user-table td[data-label]::before {
         content: attr(data-label);

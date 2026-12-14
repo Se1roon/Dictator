@@ -62,8 +62,9 @@ final readonly class Incident
     public function title(): string
     {
         $reason = $this->statusCode !== null ? httpStatusText($this->statusCode) : null;
+        $cause = checkError($this->cause); ## ? Stored in English by the worker, shown in the current language
 
-        return $reason !== null ? $this->cause . ' · ' . $reason : $this->cause;
+        return $reason !== null ? $cause . ' · ' . $reason : $cause;
     }
 
     /**
@@ -82,9 +83,9 @@ final readonly class Incident
     public function closeLabel(): string
     {
         return match ($this->closeReason) {
-            'paused' => 'Monitoring paused',
-            'endpoint_changed' => 'Endpoint changed',
-            default => 'Resolved',
+            'paused' => t('incidents.closed.paused'),
+            'endpoint_changed' => t('incidents.closed.endpoint_changed'),
+            default => t('incidents.closed.resolved'),
         };
     }
 }

@@ -53,13 +53,13 @@ final readonly class Notification
      */
     public function label(): string
     {
-        $what = $this->kind === 'recovery' ? 'Recovery email' : 'Down alert';
-
-        return $what . ' ' . match (true) {
+        $state = match (true) {
             $this->status === 'sent' => 'delivered',
             $this->status === 'failed' => 'failed',
             $this->isRetrying() => 'retrying',
             default => 'pending',
         };
+
+        return t('emails.state.' . ($this->kind === 'recovery' ? 'recovery' : 'down') . '_' . $state);
     }
 }

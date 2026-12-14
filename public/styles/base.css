@@ -269,6 +269,39 @@ a.button:hover {
     display: block;
 }
 
+/* PL / EN switch: two small buttons, the current language highlighted */
+.language-switch {
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 36px;
+    padding: 3px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+.language-switch__option {
+    min-width: 30px;
+    padding: 0 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    border-radius: calc(var(--radius) - 1px);
+    cursor: pointer;
+}
+
+.language-switch__option:hover {
+    color: var(--color-primary);
+}
+
+.language-switch__option[aria-pressed="true"] {
+    color: var(--color-primary);
+    background: var(--color-primary-ring);
+}
+
 /* ---- Forms --------------------------------------------------------------- */
 
 .form {

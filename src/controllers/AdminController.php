@@ -20,9 +20,9 @@ final class AdminController extends AppController
         $servers = ServerRepository::getInstance()->allGroupedByUser();
 
         $this->renderApp('admin/users', [
-            'pageTitle' => 'Dictator | Users',
+            'pageTitle' => t('app.page_title', ['page' => t('nav.users')]),
             'activeNav' => 'admin-users',
-            'breadcrumbs' => ['Administration', 'Users'],
+            'breadcrumbs' => [t('nav.administration'), t('nav.users')],
             'accounts' => $accounts,
             'serversByUser' => $servers,
             'totals' => [

@@ -17,11 +17,11 @@ require_once dirname(__DIR__) . '/charts/Sparkline.php';
  */
 final class DashboardController extends AppController
 {
-    /** Range key => label, length, number of uptime bars and the length of one bar */
+    /** Range key => range name (texts: ranges.<name>.*), length, number of uptime bars and the length of one bar */
     public const RANGES = [
-        '24h' => ['label' => 'Last 24 hours', 'short' => '24 hours', 'seconds' => 86400, 'bars' => 24, 'bar' => 3600],
-        '7d' => ['label' => 'Last 7 days', 'short' => '7 days', 'seconds' => 604800, 'bars' => 28, 'bar' => 21600],
-        '30d' => ['label' => 'Last 30 days', 'short' => '30 days', 'seconds' => 2592000, 'bars' => 30, 'bar' => 86400],
+        '24h' => ['name' => 'last_24_hours', 'seconds' => 86400, 'bars' => 24, 'bar' => 3600],
+        '7d' => ['name' => 'last_7_days', 'seconds' => 604800, 'bars' => 28, 'bar' => 21600],
+        '30d' => ['name' => 'last_30_days', 'seconds' => 2592000, 'bars' => 30, 'bar' => 86400],
     ];
 
     private const DEFAULT_RANGE = '30d';
@@ -84,9 +84,9 @@ final class DashboardController extends AppController
         $incidentIds = array_map(static fn (Incident $incident): int => $incident->id, $ongoingIncidents);
 
         $this->renderApp('dashboard', [
-            'pageTitle' => 'Dictator | Overview',
+            'pageTitle' => t('app.page_title', ['page' => t('nav.overview')]),
             'activeNav' => 'overview',
-            'breadcrumbs' => ['Overview'],
+            'breadcrumbs' => [t('nav.overview')],
             'servers' => $servers,
             'rows' => self::filterRows($rows, $filter, $search),
             'totals' => self::totals($rows),

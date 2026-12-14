@@ -11,7 +11,7 @@ require_once dirname(__DIR__) . '/exceptions/EmailAlreadyTakenException.php';
 final class UserRepository extends Repository
 {
     ## ? Only what User needs. The password hash is read in one place: findCredentialsByEmail().
-    private const COLUMNS = 'id, name, email, password_changed_at, role';
+    private const COLUMNS = 'id, name, email, password_changed_at, role, locale';
 
     private const UNIQUE_VIOLATION = '23505'; ## ? Postgres SQLSTATE code
 
@@ -58,11 +58,11 @@ final class UserRepository extends Repository
     /**
      * @throws EmailAlreadyTakenException when another account uses this email.
      */
-    public function create(string $name, string $email, #[\SensitiveParameter] string $passwordHash): User
+    public function create(string $name, string $email, #[\SensitiveParameter] string $passwordHash, string $locale = 'en'): User
     {
         $statement = $this->db->prepare(
-            'INSERT INTO users (name, email, password_hash)
-             VALUES (:name, :email, :password_hash)
+            'INSERT INTO users (name, email, password_hash, locale)
+             VALUES (:name, :email, :password_hash, :locale)
              RETURNING ' . self::COLUMNS
         );
 
@@ -71,6 +71,7 @@ final class UserRepository extends Repository
                 'name' => $name,
                 'email' => $email,
                 'password_hash' => $passwordHash,
+                'locale' => $locale,
             ]);
         } catch (PDOException $exception) {
             if ($exception->getCode() === self::UNIQUE_VIOLATION)
@@ -112,6 +113,12 @@ final class UserRepository extends Repository
         $statement->execute(['id' => $id, 'role' => $role->value]);
 
         return $statement->rowCount() === 1;
+    }
+
+    public function setLocale(int $id, string $locale): void
+    {
+        $statement = $this->db->prepare('UPDATE users SET locale = :locale WHERE id = :id');
+        $statement->execute(['id' => $id, 'locale' => $locale]);
     }
 
     public function updateLastLogin(int $id): void

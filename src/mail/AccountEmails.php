@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/core/helpers.php';
 require_once dirname(__DIR__) . '/models/User.php';
 
 /**
  * Emails about the account itself (not alerts): welcome, account already exists,
- * password reset link and password changed.
+ * password reset link and password changed. Written in the account's language (User::$locale),
+ * also when someone else triggers them (e.g. a sign-up attempt with an existing address).
  */
 final class AccountEmails
 {
@@ -24,18 +26,18 @@ final class AccountEmails
      */
     public function welcome(User $user): array
     {
-        return [
-            'subject' => '[Dictator] Your account is ready',
+        return Translator::withLocale($user->locale, fn (): array => [
+            'subject' => t('mail.welcome.subject'),
             'body' => $this->layout([
-                'Hi ' . $user->name . ',',
+                t('mail.hi', ['name' => $user->name]),
                 '',
-                'Your Dictator account (' . $user->email . ') is ready. Sign in here:',
+                t('mail.welcome.ready', ['email' => $user->email]),
                 $this->appUrl . '/login',
                 '',
-                "If you didn't sign up, someone else used your email address. You can take the account over",
-                'by choosing a new password: ' . $this->appUrl . '/forgot-password',
+                t('mail.welcome.not_you'),
+                t('mail.welcome.take_over', ['url' => $this->appUrl . '/forgot-password']),
             ]),
-        ];
+        ]);
     }
 
     /**
@@ -45,20 +47,20 @@ final class AccountEmails
      */
     public function accountExists(User $user): array
     {
-        return [
-            'subject' => '[Dictator] You already have an account',
+        return Translator::withLocale($user->locale, fn (): array => [
+            'subject' => t('mail.exists.subject'),
             'body' => $this->layout([
-                'Hi ' . $user->name . ',',
+                t('mail.hi', ['name' => $user->name]),
                 '',
-                'Someone, hopefully you, tried to sign up for Dictator with ' . $user->email . '.',
-                'This address already has an account, so nothing was created or changed.',
+                t('mail.exists.attempt', ['email' => $user->email]),
+                t('mail.exists.nothing_changed'),
                 '',
-                'Sign in: ' . $this->appUrl . '/login',
-                'Forgot your password? ' . $this->appUrl . '/forgot-password',
+                t('mail.exists.sign_in', ['url' => $this->appUrl . '/login']),
+                t('mail.exists.forgot', ['url' => $this->appUrl . '/forgot-password']),
                 '',
-                "If this wasn't you, you can ignore this email. Your account and password stay the same.",
+                t('mail.exists.ignore'),
             ]),
-        ];
+        ]);
     }
 
     /**
@@ -66,19 +68,19 @@ final class AccountEmails
      */
     public function passwordReset(User $user, #[\SensitiveParameter] string $token, int $validMinutes): array
     {
-        return [
-            'subject' => '[Dictator] Reset your password',
+        return Translator::withLocale($user->locale, fn (): array => [
+            'subject' => t('mail.reset.subject'),
             'body' => $this->layout([
-                'Hi ' . $user->name . ',',
+                t('mail.hi', ['name' => $user->name]),
                 '',
-                'Someone, hopefully you, asked to reset the password of your Dictator account (' . $user->email . ').',
+                t('mail.reset.requested', ['email' => $user->email]),
                 '',
-                'Choose a new password here. The link works once and expires in ' . $validMinutes . ' minutes:',
+                t('mail.reset.choose', ['minutes' => $validMinutes]),
                 $this->appUrl . '/reset-password?token=' . $token,
                 '',
-                "If you didn't ask for this, you can ignore this email. Your password stays the same.",
+                t('mail.reset.ignore'),
             ]),
-        ];
+        ]);
     }
 
     /**
@@ -86,17 +88,17 @@ final class AccountEmails
      */
     public function passwordChanged(User $user): array
     {
-        return [
-            'subject' => '[Dictator] Your password was changed',
+        return Translator::withLocale($user->locale, fn (): array => [
+            'subject' => t('mail.changed.subject'),
             'body' => $this->layout([
-                'Hi ' . $user->name . ',',
+                t('mail.hi', ['name' => $user->name]),
                 '',
-                'The password of your Dictator account (' . $user->email . ') was just changed,',
-                'and every other sign-in to the account was ended.',
+                t('mail.changed.changed', ['email' => $user->email]),
+                t('mail.changed.signed_out'),
                 '',
-                "If this wasn't you, reset your password right away: " . $this->appUrl . '/forgot-password',
+                t('mail.changed.not_you', ['url' => $this->appUrl . '/forgot-password']),
             ]),
-        ];
+        ]);
     }
 
     /**
@@ -104,6 +106,6 @@ final class AccountEmails
      */
     private function layout(array $lines): string
     {
-        return implode("\n", array_merge($lines, ['', '--', 'Dictator uptime monitor'])) . "\n";
+        return implode("\n", array_merge($lines, ['', '--', t('mail.signature')])) . "\n";
     }
 }

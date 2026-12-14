@@ -2,18 +2,15 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/core/helpers.php';
+
 /**
  * A user's email alert settings (workspace defaults for servers with email alerts on).
  */
 final readonly class AlertSettings
 {
-    /** Failed checks in a row => label. Also decides when a server counts as down. */
-    public const THRESHOLDS = [
-        1 => '1 failed check',
-        2 => '2 consecutive failed checks',
-        3 => '3 consecutive failed checks',
-        5 => '5 consecutive failed checks',
-    ];
+    /** Failed checks in a row that are offered. Also decides when a server counts as down. */
+    public const THRESHOLDS = [1, 2, 3, 5];
 
     public const DEFAULT_THRESHOLD = 2;
 
@@ -23,6 +20,7 @@ final readonly class AlertSettings
         public bool $notifyDown,
         public bool $notifyRecovery,
         public int $failureThreshold,
+        public string $locale = 'en', ## ? The account's language: alert emails are written in it
     ) {}
 
     /**
@@ -36,13 +34,34 @@ final readonly class AlertSettings
             notifyDown: (bool) $row['notify_down'],
             notifyRecovery: (bool) $row['notify_recovery'],
             failureThreshold: (int) $row['failure_threshold'],
+            locale: $row['locale'] ?? 'en',
         );
     }
 
     public function thresholdLabel(): string
     {
-        return self::THRESHOLDS[$this->failureThreshold]
-            ?? $this->failureThreshold . ' consecutive failed checks';
+        return self::thresholdLabelFor($this->failureThreshold);
+    }
+
+    /**
+     * "1 failed check", "3 consecutive failed checks" (in the request's language).
+     */
+    public static function thresholdLabelFor(int $failures): string
+    {
+        return tn('alerts.threshold', $failures);
+    }
+
+    /**
+     * Which emails are on: 'both', 'down', 'recovery' or 'off' (texts: alerts.kinds.<value>).
+     */
+    public function kinds(): string
+    {
+        return match (true) {
+            $this->notifyDown && $this->notifyRecovery => 'both',
+            $this->notifyDown => 'down',
+            $this->notifyRecovery => 'recovery',
+            default => 'off',
+        };
     }
 
     /**
@@ -50,11 +69,6 @@ final readonly class AlertSettings
      */
     public function kindsLabel(): string
     {
-        return match (true) {
-            $this->notifyDown && $this->notifyRecovery => 'Down & recovery',
-            $this->notifyDown => 'Down only',
-            $this->notifyRecovery => 'Recovery only',
-            default => 'Off',
-        };
+        return t('alerts.kinds.' . $this->kinds());
     }
 }

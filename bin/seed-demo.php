@@ -148,7 +148,7 @@ try {
 
             foreach ([
                 'down' => [$emails->down($saved, $settings), $outageStart->modify('+60 seconds')],
-                'recovery' => [$emails->recovery($saved), $outageEnd->modify('+1 second')],
+                'recovery' => [$emails->recovery($saved, $settings), $outageEnd->modify('+1 second')],
             ] as $emailKind => [$message, $sentAt]) {
                 $db->prepare(
                     "INSERT INTO notifications (user_id, incident_id, kind, recipient, subject, body, status, attempts, created_at, sent_at)

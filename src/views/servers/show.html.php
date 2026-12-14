@@ -9,14 +9,14 @@
 $base = '/servers/' . $server->id;
 
 $tabs = [
-    'overview' => ['label' => 'Overview', 'href' => $base],
-    'incidents' => ['label' => 'Incidents', 'href' => $base . '/incidents'],
-    'checks' => ['label' => 'Check history', 'href' => $base . '/checks'],
+    'overview' => ['label' => t('servers.tabs.overview'), 'href' => $base],
+    'incidents' => ['label' => t('servers.tabs.incidents'), 'href' => $base . '/incidents'],
+    'checks' => ['label' => t('servers.tabs.checks'), 'href' => $base . '/checks'],
 ];
 ?>
 <a class="back-link" href="/">
     <span class="icon icon--arrow-left" aria-hidden="true"></span>
-    All servers
+    <?= e(t('servers.page.all_servers')) ?>
 </a>
 
 <header class="page-header server-header">
@@ -43,27 +43,27 @@ $tabs = [
             <?= Csrf::field() ?>
             <button class="button button--secondary" type="submit">
                 <span class="icon icon--<?= $server->isPaused() ? 'play' : 'pause' ?>" aria-hidden="true"></span>
-                <?= $server->isPaused() ? 'Resume monitor' : 'Pause monitor' ?>
+                <?= e(t($server->isPaused() ? 'servers.page.resume' : 'servers.page.pause')) ?>
             </button>
         </form>
         <a class="button button--secondary" href="<?= $base ?>/edit" data-dialog-open="edit-server">
             <span class="icon icon--settings" aria-hidden="true"></span>
-            Edit server
+            <?= e(t('servers.page.edit')) ?>
         </a>
     </div>
 </header>
 
 <ul class="server-meta">
     <li class="server-meta__mono"><?= e($server->protocolLabel()) ?><?= $server->isHttp() ? ' / GET' : '' ?></li>
-    <li>Checked <?= e(lcfirst($server->intervalLabel())) ?></li>
+    <li><?= e(t('servers.page.checked', ['interval' => mb_strtolower($server->intervalLabel())])) ?></li>
     <?php if ($server->isPaused()): ?>
-        <li>Paused since <?= e($server->pausedAt->format('M j, Y · H:i')) ?> UTC</li>
+        <li><?= e(t('servers.page.paused_since', ['time' => formatDate($server->pausedAt->setTimezone(new DateTimeZone('UTC'))) . ' · ' . $server->pausedAt->setTimezone(new DateTimeZone('UTC'))->format('H:i')])) ?> UTC</li>
     <?php endif; ?>
     <?php if ($server->lastCheckedAt === null): ?>
-        <li>Not checked yet</li>
+        <li><?= e(t('servers.page.not_checked')) ?></li>
     <?php else: ?>
         <li class="<?= $server->lastCheckFailed() ? 'text-down' : 'text-up' ?>">
-            Last check <?= e(timeAgo($server->lastCheckedAt)) ?> · <?= e(checkOutcome($server->lastError, $server->lastStatusCode)) ?>
+            <?= e(t('servers.page.last_check', ['ago' => timeAgo($server->lastCheckedAt), 'outcome' => checkOutcome($server->lastError, $server->lastStatusCode)])) ?>
         </li>
     <?php endif; ?>
 </ul>
@@ -72,11 +72,11 @@ $tabs = [
     <?= View::render('incidents/_banner', [
         'incident' => $ongoingIncident,
         'downEmail' => $ongoingIncidentEmail,
-        'title' => 'Ongoing incident',
+        'title' => t('incidents.banner.ongoing'),
     ]) ?>
 <?php endif; ?>
 
-<nav class="tabs" aria-label="<?= e($server->name) ?> sections">
+<nav class="tabs" aria-label="<?= e(t('servers.tabs.label', ['name' => $server->name])) ?>">
     <?php foreach ($tabs as $key => $item): ?>
         <a class="tabs__link" href="<?= e($item['href']) ?>" <?= $key === $tab ? 'aria-current="page"' : '' ?>><?= e($item['label']) ?></a>
     <?php endforeach; ?>
@@ -86,10 +86,10 @@ $tabs = [
 
 <?= View::render('servers/_dialog', [
     'dialogId' => 'edit-server',
-    'title' => 'Edit server',
-    'subtitle' => 'Update your endpoint and monitoring preferences.',
+    'title' => t('servers.dialog.edit_title'),
+    'subtitle' => t('servers.dialog.edit_subtitle'),
     'action' => $base,
-    'submitLabel' => 'Save changes',
+    'submitLabel' => t('servers.dialog.save'),
     'form' => $editForm,
     'open' => $editDialogOpen,
     'closeUrl' => $base,

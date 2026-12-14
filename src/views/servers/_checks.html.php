@@ -15,67 +15,74 @@ $pageUrl = static fn (int $number): string => $base . '/checks?' . http_build_qu
 ]));
 $first = $matching === 0 ? 0 : ($page - 1) * $perPage + 1;
 $last = min($page * $perPage, $matching);
+$number = static fn (int $n): string => Translator::current()->number($n);
+$utcZone = new DateTimeZone('UTC');
 ?>
 <form id="check-filters" action="<?= $base ?>/checks" method="get" data-autosubmit></form>
 
 <div class="section-header">
     <div>
-        <h2 class="section-title">Check history</h2>
-        <p class="section-header__note">Every check for <?= e($server->name) ?>, newest first.</p>
+        <h2 class="section-title"><?= e(t('servers.tabs.checks')) ?></h2>
+        <p class="section-header__note"><?= e(t('servers.checks.subtitle', ['name' => $server->name])) ?></p>
     </div>
     <div class="section-header__actions">
-        <label class="visually-hidden" for="check-date">Day (UTC)</label>
+        <label class="visually-hidden" for="check-date"><?= e(t('servers.checks.day')) ?></label>
         <input class="form__input date-input" type="date" id="check-date" name="date" form="check-filters"
                value="<?= e($dayParam) ?>" min="<?= e($minDay) ?>" max="<?= e($maxDay) ?>">
 
-        <label class="visually-hidden" for="check-result">Result</label>
+        <label class="visually-hidden" for="check-result"><?= e(t('servers.checks.result')) ?></label>
         <div class="form__select-wrap select-compact">
             <select class="form__input" id="check-result" name="result" form="check-filters">
-                <option value="all" <?= $result === 'all' ? 'selected' : '' ?>>All results</option>
-                <option value="up" <?= $result === 'up' ? 'selected' : '' ?>>Up only</option>
-                <option value="down" <?= $result === 'down' ? 'selected' : '' ?>>Down only</option>
+                <option value="all" <?= $result === 'all' ? 'selected' : '' ?>><?= e(t('servers.checks.all_results')) ?></option>
+                <option value="up" <?= $result === 'up' ? 'selected' : '' ?>><?= e(t('servers.checks.up_only')) ?></option>
+                <option value="down" <?= $result === 'down' ? 'selected' : '' ?>><?= e(t('servers.checks.down_only')) ?></option>
             </select>
             <span class="icon icon--chevron-down" aria-hidden="true"></span>
         </div>
-        <button class="button button--secondary" type="submit" form="check-filters" data-autosubmit-button>Show</button>
+        <button class="button button--secondary" type="submit" form="check-filters" data-autosubmit-button><?= e(t('servers.checks.show')) ?></button>
     </div>
 </div>
 
 <section class="card" aria-labelledby="checks-count">
     <header class="card__header checks-header">
-        <h3 class="card__title" id="checks-count"><?= number_format($counts['total']) ?> <?= $counts['total'] === 1 ? 'check' : 'checks' ?></h3>
+        <h3 class="card__title" id="checks-count"><?= e(tn('servers.checks.count', $counts['total'], ['count' => $number($counts['total'])])) ?></h3>
         <span class="card__note">
-            <?= number_format($counts['up']) ?> up · <?= number_format($counts['total'] - $counts['up']) ?> down
-            · <?= e($isToday ? 'today' : $day->format('M j, Y')) ?>
+            <?= e(t('servers.checks.up_down', ['up' => $number($counts['up']), 'down' => $number($counts['total'] - $counts['up'])])) ?>
+            · <?= e($isToday ? t('servers.checks.today') : formatDate($day)) ?>
         </span>
-        <span class="card__note card__note--end"><?= e($server->intervalAdjective()) ?> interval</span>
+        <span class="card__note card__note--end"><?= e($server->intervalNote()) ?></span>
     </header>
 
     <?php if ($checks === []): ?>
         <p class="table-empty">
-            <?= $counts['total'] === 0 ? 'No checks on this day.' : 'No ' . ($result === 'up' ? 'successful' : 'failed') . ' checks on this day.' ?>
+            <?= e(match (true) {
+                $counts['total'] === 0 => t('servers.checks.none_on_day'),
+                $result === 'up' => t('servers.checks.none_successful'),
+                default => t('servers.checks.none_failed'),
+            }) ?>
         </p>
     <?php else: ?>
         <table class="check-table">
             <thead>
                 <tr>
-                    <th scope="col">Timestamp (UTC) ↓</th>
-                    <th scope="col">Result</th>
-                    <th scope="col"><?= $server->isHttp() ? 'HTTP status' : 'Details' ?></th>
-                    <th scope="col" class="check-table__number">Response time</th>
+                    <th scope="col"><?= e(t('servers.checks.col_time')) ?> ↓</th>
+                    <th scope="col"><?= e(t('servers.checks.result')) ?></th>
+                    <th scope="col"><?= e(t($server->isHttp() ? 'servers.checks.col_http_status' : 'servers.checks.col_details')) ?></th>
+                    <th scope="col" class="check-table__number"><?= e(t('servers.overview.response_time')) ?></th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($checks as $index => $check): ?>
+                    <?php $checkedAt = $check->checkedAt->setTimezone($utcZone); ?>
                     <tr>
                         <td class="check-table__time">
-                            <span class="check-table__date"><?= e($check->checkedAt->setTimezone(new DateTimeZone('UTC'))->format('M j, Y · ')) ?></span><?= e($check->checkedAt->setTimezone(new DateTimeZone('UTC'))->format('H:i:s')) ?>
+                            <span class="check-table__date"><?= e(formatDate($checkedAt)) ?> · </span><?= e($checkedAt->format('H:i:s')) ?>
                             <?php if ($index === 0 && $page === 1 && $isToday && $result === 'all'): ?>
-                                <span class="check-table__latest">Latest</span>
+                                <span class="check-table__latest"><?= e(t('servers.checks.latest')) ?></span>
                             <?php endif; ?>
                         </td>
                         <td class="check-table__result">
-                            <span class="badge badge--<?= $check->isUp ? 'up' : 'down' ?>"><?= $check->isUp ? 'Up' : 'Down' ?></span>
+                            <span class="badge badge--<?= $check->isUp ? 'up' : 'down' ?>"><?= e(t($check->isUp ? 'servers.status.up' : 'servers.status.down')) ?></span>
                         </td>
                         <td class="check-table__status">
                             <?php if ($check->statusCode !== null): ?>
@@ -94,7 +101,9 @@ $last = min($page * $perPage, $matching);
 
     <footer class="card__footer card__footer--split checks-footer">
         <span>
-            <?= $matching === 0 ? 'No checks to show' : 'Showing ' . number_format($first) . '–' . number_format($last) . ' of ' . number_format($matching) . ' ' . ($matching === 1 ? 'check' : 'checks') ?>
+            <?= e($matching === 0
+                ? t('servers.checks.nothing_to_show')
+                : tn('servers.checks.showing', $matching, ['first' => $number($first), 'last' => $number($last), 'count' => $number($matching)])) ?>
         </span>
         <?= View::render('_pagination', ['page' => $page, 'pageCount' => $pageCount, 'url' => $pageUrl]) ?>
     </footer>

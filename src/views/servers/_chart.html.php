@@ -5,7 +5,7 @@
  */
 ?>
 <?php if (!$chart['hasData']): ?>
-    <p class="chart-empty">No successful checks in this period yet.</p>
+    <p class="chart-empty"><?= e(t('chart.empty')) ?></p>
 <?php else: ?>
     <div class="chart" data-chart>
         <div class="chart__y" aria-hidden="true">

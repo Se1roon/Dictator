@@ -16,11 +16,18 @@ require_once dirname(__DIR__) . '/src/controllers/ServersController.php';
 require_once dirname(__DIR__) . '/src/controllers/IncidentsController.php';
 require_once dirname(__DIR__) . '/src/controllers/AlertSettingsController.php';
 require_once dirname(__DIR__) . '/src/controllers/AdminController.php';
+require_once dirname(__DIR__) . '/src/controllers/LanguageController.php';
+require_once dirname(__DIR__) . '/src/core/Language.php';
 require_once dirname(__DIR__) . '/Routing.php';
 
 Session::start();
 
+## ? Language of this request: the visitor's choice, the account's saved language, or the browser's
+Translator::setCurrent(Language::resolve(static fn (): ?string => Auth::user()?->locale));
+
 $routing = new Routing();
+
+$routing->post('/language', LanguageController::class, 'switch');
 
 $routing->get('/login', AuthController::class, 'login');
 $routing->post('/login', AuthController::class, 'handleLogin');

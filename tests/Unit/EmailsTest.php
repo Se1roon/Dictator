@@ -103,7 +103,7 @@ final class EmailsTest extends TestCase
 
     public function testRecoveryEmailShowsTheDowntime(): void
     {
-        $email = AlertEmails::fromEnvironment()->recovery(self::incident(new DateTimeImmutable('2026-12-13 10:08:38 UTC')));
+        $email = AlertEmails::fromEnvironment()->recovery(self::incident(new DateTimeImmutable('2026-12-13 10:08:38 UTC')), self::settings());
 
         self::assertSame('[Dictator] Billing API is back up', $email['subject']);
         self::assertStringContainsString('Downtime:    8m 38s', $email['body']);

@@ -34,9 +34,12 @@
         const syncAll = () => {
             const isDark = root.dataset.theme === 'dark';
 
+            // Labels come from the page (data-label-*), so they are in the page's language
             buttons.forEach((button) => {
                 button.setAttribute('aria-pressed', String(isDark));
-                button.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+                button.setAttribute('aria-label', isDark
+                    ? (button.dataset.labelLight || 'Switch to light theme')
+                    : (button.dataset.labelDark || 'Switch to dark theme'));
             });
         };
 

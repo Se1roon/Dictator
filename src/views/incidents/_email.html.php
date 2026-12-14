@@ -6,25 +6,26 @@
  */
 $compact ??= false;
 $sent = array_values(array_filter([$down, $recovery]));
+$statuses = array_map(static fn (Notification $n): string => $n->status, $sent);
 
 if ($sent === []) {
     $state = 'none';
-    $label = $compact ? 'None' : 'No email alert';
-} elseif (in_array('failed', array_map(static fn (Notification $n): string => $n->status, $sent), true)) {
+    $label = t($compact ? 'emails.summary.none' : 'emails.summary.no_alert');
+} elseif (in_array('failed', $statuses, true)) {
     $state = 'failed';
-    $label = $compact ? 'Email failed' : ($down?->label() ?? $recovery->label());
-} elseif (in_array('pending', array_map(static fn (Notification $n): string => $n->status, $sent), true)) {
+    $label = $compact ? t('emails.summary.failed') : ($down?->label() ?? $recovery->label());
+} elseif (in_array('pending', $statuses, true)) {
     $state = 'pending';
     $retrying = array_filter($sent, static fn (Notification $n): bool => $n->isRetrying()) !== [];
-    $label = $compact ? ($retrying ? 'Retrying…' : 'Sending…') : ($down?->label() ?? $recovery->label());
+    $label = $compact ? t($retrying ? 'emails.summary.retrying' : 'emails.summary.sending') : ($down?->label() ?? $recovery->label());
 } else {
     $state = 'sent';
     $label = $compact
-        ? match (true) {
-            $down !== null && $recovery !== null => 'Down & recovery',
-            $down !== null => 'Down alert',
-            default => 'Recovery email',
-        }
+        ? t(match (true) {
+            $down !== null && $recovery !== null => 'emails.summary.down_and_recovery',
+            $down !== null => 'emails.summary.down',
+            default => 'emails.summary.recovery',
+        })
         : ($down?->label() ?? $recovery->label());
 }
 

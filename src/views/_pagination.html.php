@@ -13,14 +13,14 @@ $shown = array_unique(array_filter(
 ));
 sort($shown);
 ?>
-<nav class="pagination" aria-label="Pages">
+<nav class="pagination" aria-label="<?= e(t('pagination.label')) ?>">
     <?php if ($page > 1): ?>
         <a class="pagination__step" href="<?= e($url($page - 1)) ?>" rel="prev">
-            <span class="icon icon--arrow-left" aria-hidden="true"></span> Previous
+            <span class="icon icon--arrow-left" aria-hidden="true"></span> <?= e(t('pagination.previous')) ?>
         </a>
     <?php else: ?>
         <span class="pagination__step pagination__step--disabled" aria-hidden="true">
-            <span class="icon icon--arrow-left"></span> Previous
+            <span class="icon icon--arrow-left"></span> <?= e(t('pagination.previous')) ?>
         </span>
     <?php endif; ?>
 
@@ -32,7 +32,7 @@ sort($shown);
             <?php endif; ?>
             <li>
                 <a class="pagination__page" href="<?= e($url($number)) ?>"
-                   <?= $number === $page ? 'aria-current="page"' : '' ?> aria-label="Page <?= $number ?>"><?= $number ?></a>
+                   <?= $number === $page ? 'aria-current="page"' : '' ?> aria-label="<?= e(t('pagination.page', ['n' => $number])) ?>"><?= $number ?></a>
             </li>
             <?php $previous = $number; ?>
         <?php endforeach; ?>
@@ -40,11 +40,11 @@ sort($shown);
 
     <?php if ($page < $pageCount): ?>
         <a class="pagination__step" href="<?= e($url($page + 1)) ?>" rel="next">
-            Next <span class="icon icon--arrow-right" aria-hidden="true"></span>
+            <?= e(t('pagination.next')) ?> <span class="icon icon--arrow-right" aria-hidden="true"></span>
         </a>
     <?php else: ?>
         <span class="pagination__step pagination__step--disabled" aria-hidden="true">
-            Next <span class="icon icon--arrow-right"></span>
+            <?= e(t('pagination.next')) ?> <span class="icon icon--arrow-right"></span>
         </span>
     <?php endif; ?>
 </nav>
