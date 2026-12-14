@@ -15,7 +15,7 @@ return [
     'date.format.chart_point' => '{day} {month} · {time}',
 
     'number.decimal' => ',',
-    'number.thousands' => ' ',
+    'number.thousands' => "\u{00A0}", // non-breaking space: "1 234" never splits across lines
 
     'time.just_now' => 'przed chwilą',
     'time.seconds_ago' => '{n} s temu',
