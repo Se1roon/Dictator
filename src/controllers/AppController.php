@@ -24,6 +24,20 @@ abstract class AppController
     }
 
     /**
+     * Renders a page outside the app (sign-in, registration, password reset, errors): the view's HTML
+     * goes into the card of layouts/auth. Layout options travel with the variables:
+     * pageTitle, topbarLink (question, label, href), scripts, noReferrer.
+     *
+     * @param array{pageTitle: string} $variables plus any variables the view itself needs
+     */
+    protected function renderAuth(string $template, array $variables, int $status = 200): void
+    {
+        $this->render('layouts/auth', $variables + [
+            'content' => View::render($template, $variables),
+        ], $status);
+    }
+
+    /**
      * Renders a signed-in page: the view's HTML goes inside the app layout (sidebar, top bar),
      * together with any one-time success/error message.
      *
@@ -62,7 +76,7 @@ abstract class AppController
      */
     protected function abortNotFound(): never
     {
-        $this->render('clientError', self::NOT_FOUND_PAGE, 404);
+        $this->renderAuth('clientError', self::NOT_FOUND_PAGE, 404);
         exit;
     }
 
@@ -167,7 +181,7 @@ abstract class AppController
         if ($this->wantsJson())
             $this->respondJson(['error' => 'forbidden', 'message' => 'You don\'t have access to this.'], 403);
 
-        $this->render('clientError', self::FORBIDDEN_PAGE, 403);
+        $this->renderAuth('clientError', self::FORBIDDEN_PAGE, 403);
         exit;
     }
 

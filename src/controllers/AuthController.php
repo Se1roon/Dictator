@@ -232,8 +232,10 @@ final class AuthController extends AppController
         int $status = 200,
         ?string $success = null,
     ): void {
-        $this->render('login', [
+        $this->renderAuth('login', [
             'pageTitle' => 'Dictator | Login',
+            'topbarLink' => ['question' => 'New to Dictator?', 'label' => 'Create an account', 'href' => '/register'],
+            'scripts' => ['password-toggle'],
             'errors' => $errors,
             'old' => $old,
             'success' => $success,
@@ -242,8 +244,10 @@ final class AuthController extends AppController
 
     private function renderRegisterForm(array $errors = [], array $old = [], int $status = 200): void
     {
-        $this->render('register', [
+        $this->renderAuth('register', [
             'pageTitle' => 'Dictator | Register',
+            'topbarLink' => ['question' => 'Already have an account?', 'label' => 'Sign in', 'href' => '/login'],
+            'scripts' => ['password-toggle'],
             'errors' => $errors,
             'old' => $old,
         ], $status);

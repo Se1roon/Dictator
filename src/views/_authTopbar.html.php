@@ -1,7 +1,7 @@
 <?php
 /**
- * Top bar of the signed-out pages: theme switch on the left, a link on the right.
- * Variables: $question ("Remembered it?"), $linkLabel ("Sign in"), $linkHref ("/login").
+ * Top bar of the pages outside the app: theme switch on the left, an optional link on the right.
+ * Variables: $link (null, or question, label, href: "Remembered it?" / "Sign in" / "/login").
  */
 ?>
 <header class="auth__topbar">
@@ -11,11 +11,13 @@
         <span class="icon icon--sun" aria-hidden="true"></span>
     </button>
 
-    <p class="auth__topbar-cta">
-        <span><?= e($question) ?></span>
-        <a class="auth__topbar-link" href="<?= e($linkHref) ?>">
-            <?= e($linkLabel) ?>
-            <span class="icon icon--arrow-up-right" aria-hidden="true"></span>
-        </a>
-    </p>
+    <?php if ($link !== null): ?>
+        <p class="auth__topbar-cta">
+            <span><?= e($link['question']) ?></span>
+            <a class="auth__topbar-link" href="<?= e($link['href']) ?>">
+                <?= e($link['label']) ?>
+                <span class="icon icon--arrow-up-right" aria-hidden="true"></span>
+            </a>
+        </p>
+    <?php endif; ?>
 </header>

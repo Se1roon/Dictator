@@ -8,7 +8,7 @@ final class ErrorController extends AppController
 {
     public function notFound(): void
     {
-        $this->render('clientError', self::NOT_FOUND_PAGE, 404);
+        $this->renderAuth('clientError', self::NOT_FOUND_PAGE, 404);
     }
 
     /**
@@ -20,7 +20,7 @@ final class ErrorController extends AppController
     {
         header('Allow: ' . implode(', ', $allowedMethods));
 
-        $this->render('clientError', [
+        $this->renderAuth('clientError', [
             'pageTitle' => 'Dictator | Error',
             'code' => 405,
             'heading' => 'This page can’t be opened like this.',

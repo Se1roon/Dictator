@@ -163,8 +163,9 @@ final class PasswordResetController extends AppController
 
     private function renderRequestForm(array $errors = [], array $old = [], int $status = 200, ?string $success = null): void
     {
-        $this->render('forgotPassword', [
+        $this->renderAuth('forgotPassword', [
             'pageTitle' => 'Dictator | Forgot password',
+            'topbarLink' => self::SIGN_IN_LINK,
             'errors' => $errors,
             'old' => $old,
             'success' => $success,
@@ -173,8 +174,11 @@ final class PasswordResetController extends AppController
 
     private function renderResetForm(#[\SensitiveParameter] string $token, array $errors = [], int $status = 200): void
     {
-        $this->render('resetPassword', [
+        $this->renderAuth('resetPassword', [
             'pageTitle' => 'Dictator | Choose a new password',
+            'topbarLink' => self::SIGN_IN_LINK,
+            'scripts' => ['password-toggle'],
+            'noReferrer' => true,
             'token' => $token,
             'errors' => $errors,
         ], $status);
@@ -182,9 +186,13 @@ final class PasswordResetController extends AppController
 
     private function renderInvalidLink(): void
     {
-        $this->render('resetPasswordInvalid', [
+        $this->renderAuth('resetPasswordInvalid', [
             'pageTitle' => 'Dictator | Reset link expired',
+            'topbarLink' => self::SIGN_IN_LINK,
+            'noReferrer' => true,
             'minutes' => PasswordResetRepository::LINK_MINUTES,
         ], 410);
     }
+
+    private const SIGN_IN_LINK = ['question' => 'Remembered it?', 'label' => 'Sign in', 'href' => '/login'];
 }
