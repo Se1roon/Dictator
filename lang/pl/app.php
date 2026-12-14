@@ -12,6 +12,7 @@ return [
     'nav.incidents' => 'Incydenty',
     'nav.alert_settings' => 'Alerty',
     'nav.users' => 'Użytkownicy',
+    'nav.account' => 'Konto',
     'nav.servers' => 'Serwery',
     'nav.skip_to_content' => 'Przejdź do treści',
     'nav.sign_out' => 'Wyloguj się',
