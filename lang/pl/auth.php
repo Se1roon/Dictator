@@ -91,4 +91,5 @@ return [
     'errors.server.message' => 'Nie udało się wykonać żądania. Spróbuj ponownie za chwilę.',
     'errors.json.unauthenticated' => 'Zaloguj się, aby kontynuować.',
     'errors.json.forbidden' => 'Nie masz do tego dostępu.',
+    'errors.json.not_found' => 'To nie istnieje albo nie masz do tego dostępu.',
 ];
