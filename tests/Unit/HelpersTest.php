@@ -115,4 +115,14 @@ final class HelpersTest extends TestCase
         yield 'Polish letters' => ['łukasz Żak', 'ŁŻ'];
         yield 'empty' => ['   ', '?'];
     }
+
+    public function testAvatarAddressChangesWithEveryPicture(): void
+    {
+        self::assertNull(avatarUrl(7, null));
+        self::assertSame('/avatars/7?v=0123abcd', avatarUrl(7, '0123abcd' . str_repeat('f', 24) . '.webp'));
+        self::assertNotSame(
+            avatarUrl(7, str_repeat('a', 32) . '.webp'),
+            avatarUrl(7, str_repeat('b', 32) . '.webp'),
+        );
+    }
 }
