@@ -201,6 +201,40 @@ Zmiana zdjęcia usuwa poprzedni plik, a adres zdjęcia (`/avatars/{id}?v=…`) z
 
 Wolumen `uploads` przetrwa `docker compose down`; `docker compose down -v` usuwa go razem z bazą.
 
+### JavaScript: Fetch API i walidacja formularzy
+
+Aplikacja działa w pełni bez JavaScriptu: linki prowadzą do prawdziwych stron, a formularze wysyłają się zwykłym `POST` i wracają przekierowaniem z komunikatem. JavaScript tylko to ulepsza — wybrane akcje wykonuje bez przeładowania strony i sprawdza formularze, zanim zostaną wysłane.
+
+Skrypty są modułami ES (`<script type="module">`), po jednym na funkcję:
+
+| Plik | Co robi |
+|---|---|
+| `public/scripts/app.js`, `auth.js` | punkty wejścia dla stron aplikacji i stron logowania — tylko importują i uruchamiają moduły |
+| `modules/api.js` | `requestJson()`: `fetch()` z `Accept: application/json`, obsługa kodów HTTP i braku połączenia |
+| `modules/fetch-form.js` | formularze z `data-fetch` wysyłane przez `fetch()`: stan ładowania (`aria-busy`, napis „Wysyłanie…”), komunikat sukcesu lub błędu, błędy pól z odpowiedzi `422` |
+| `modules/validation.js`, `rules.js` | walidacja po stronie klienta (niżej) |
+| `modules/server-status.js` | strona serwera: co 30 s pobiera status (GET) i aktualizuje odznakę, ostatnie sprawdzenie i czas odpowiedzi |
+| `modules/alerts-switch.js`, `alert-settings.js` | przełącznik alertów e-mail i zapis ustawień alertów bez przeładowania |
+| `modules/toast.js`, `messages.js` | komunikaty w regionie `aria-live` (czytane przez czytniki ekranu); teksty skryptów w języku strony |
+| `modules/dialogs.js`, `confirm.js`, `autosubmit.js`, `response-chart.js`, `live-refresh.js`, `protocol-placeholder.js`, `password-toggle.js` | okna dialogowe, potwierdzenie usunięcia, filtry, dymek wykresu, odświeżanie przeglądu, podpowiedź adresu, pokazywanie hasła |
+
+**Żądania JSON (Fetch API).** Te same adresy co formularze odpowiadają JSON-em, gdy żądanie ma nagłówek `Accept: application/json`:
+
+| Metoda i adres | Gdzie | Odpowiedź |
+|---|---|---|
+| `GET /servers/{id}/status` | strona serwera, co 30 s | `200` `{status, statusLabel, lastCheck: {at, summary, failed, responseMs, responseText}, ongoingIncidentId}` |
+| `POST /servers/{id}/alerts` | przełącznik „Alerty e-mail” | `200` `{alertsEnabled, message}` |
+| `POST /alert-settings` | zapis ustawień alertów | `200` `{message, settings}` albo `422` `{error, message, errors: {pole: komunikat}}` |
+| `POST /alert-settings/test` | „Wyślij testowy e-mail” | `200` `{message}`, `429` z nagłówkiem `Retry-After` (za szybko po poprzednim), `502` (serwer pocztowy odmówił) |
+
+Błędy mają zawsze postać `{"error": "kod", "message": "tekst w języku użytkownika"}`: `401` (sesja wygasła — skrypt przechodzi do logowania), `403` (nieważny token CSRF), `404` (nie istnieje albo nie należy do użytkownika), `405` (zła metoda). Żądania `POST` wysyłają token CSRF w treści formularza (`FormData`), tak jak zwykłe formularze.
+
+**Walidacja po stronie klienta.** Formularze z `data-validate` (logowanie, rejestracja, reset hasła, dodawanie i edycja serwera, ustawienia alertów, zdjęcie profilowe) są sprawdzane przy wysyłaniu, po opuszczeniu zmienionego pola i w trakcie poprawiania błędnego pola. Komunikat pojawia się pod polem (`aria-invalid`, `aria-describedby`), a fokus przechodzi do pierwszego błędnego pola.
+
+- Reguły pochodzą z atrybutów HTML (`required`, `type="email"`, `minlength`, `maxlength`) i z `data-rule` dla tego, czego HTML nie wyrazi: hasło (cyfra i symbol), adres serwera (zależny od wybranego protokołu), plik (rozszerzenie i rozmiar).
+- Limity i komunikaty generuje PHP z tych samych reguł i tłumaczeń, których używa backend (`Password::fieldAttributes()`, `ServerForm::fieldAttributes()`, `errorMessages()`), więc przeglądarka i serwer mówią to samo i w tym samym języku.
+- Walidacja w przeglądarce to tylko wygoda: serwer sprawdza wszystko ponownie. Reguły w JS mogą przepuścić coś, co serwer odrzuci, ale nigdy nie odrzucają wartości, którą serwer by przyjął.
+
 ### Tłumaczenia (PL / EN)
 
 Interfejs, komunikaty walidacji i błędów oraz e-maile są dostępne po polsku i po angielsku. Przełącznik **EN | PL** jest na stronach logowania (lewy górny róg) i w aplikacji (górny pasek; na telefonie w nagłówku).
@@ -257,6 +291,15 @@ docker compose exec php composer install
 docker compose exec php composer test
 ```
 
+Reguły walidacji z JavaScriptu (`public/scripts/modules/rules.js`) mają osobne testy w `tests/js`, uruchamiane wbudowanym runnerem Node.js (bez instalowania pakietów):
+
+```bash
+node --test "tests/js/*.test.mjs"                                                            # Node 22+
+docker run --rm -v "${PWD}:/app" -w /app node:22-alpine node --test "tests/js/*.test.mjs"    # bez Node na komputerze
+```
+
+W Git Bash na Windows przed komendą z `docker run` dodaj `MSYS_NO_PATHCONV=1` i zamień `${PWD}` na `$(pwd -W)` (PowerShell, Linux i macOS działają bez zmian).
+
 Przydatne warianty:
 
 ```bash
@@ -271,7 +314,9 @@ docker compose exec php vendor/bin/phpunit --order-by=random         # losowa ko
 | `ServerFormTest` | walidację formularza serwera i porządkowanie adresów (HTTP/HTTPS/TCP, IPv6, porty, interwały) |
 | `TranslatorTest`, `CatalogueTest`, `LanguageTest` | tłumaczenia: polskie liczby mnogie, daty i liczby, kompletność katalogów (te same klucze i znaczniki w obu językach), wybór języka (`Accept-Language`, ciasteczko), bezpieczny powrót po przełączeniu |
 | `RoutingTest` | dopasowanie tras i parametrów `{id}`, odrzucanie błędnych identyfikatorów, `HEAD` jak `GET`, metody dla `405` |
-| `HelpersTest` | escapowanie HTML, formatowanie czasu, procentów, czasu trwania, inicjały, adres zdjęcia profilowego |
+| `HelpersTest` | escapowanie HTML, formatowanie czasu, procentów, czasu trwania, inicjały, adres zdjęcia profilowego, atrybuty z komunikatami walidacji |
+| `ServerStatusTest` | opis stanu serwera wspólny dla strony i `GET /servers/{id}/status`: etykieta statusu, ostatnie sprawdzenie, czas odpowiedzi lub błąd |
+| `tests/js/rules.test.mjs` | reguły walidacji w przeglądarce: hasło, adresy HTTP/HTTPS/TCP, nazwy hostów, pliki |
 | `AvatarProcessorTest`, `AvatarStorageTest` | upload zdjęcia: akceptowane typy, odrzucanie plików udających obraz (tekst, PHP, SVG, GIF, złe rozszerzenie), limity rozmiaru i wymiarów (także „bomba dekompresyjna”), usuwanie doklejonego kodu, przycinanie do kwadratu; zapis pod losową nazwą i brak dostępu do plików spoza katalogu |
 | `EmailsTest` | treść e-maili (reset hasła, rejestracja, alerty) i linki do `APP_URL` |
 | `SmtpMailerTest` | walidację adresów, ochronę przed wstrzyknięciem nagłówków, kodowanie treści, błąd połączenia |

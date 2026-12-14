@@ -24,7 +24,7 @@ $hasAvatar = $user->avatar !== null;
     <div class="avatar-editor">
         <?= View::render('_avatar', ['name' => $user->name, 'url' => $user->avatarUrl(), 'class' => 'avatar-editor__preview']) ?>
 
-        <form class="avatar-editor__form" action="/account/avatar" method="post" enctype="multipart/form-data">
+        <form class="avatar-editor__form" action="/account/avatar" method="post" enctype="multipart/form-data" data-validate>
             <?= Csrf::field() ?>
 
             <div class="form__field">
@@ -32,8 +32,11 @@ $hasAvatar = $user->avatar !== null;
                 <input class="form__file" type="file" id="avatar" name="avatar" accept="<?= e($accept) ?>" required
                        aria-describedby="avatar-hint"
                        data-max-bytes="<?= $maxBytes ?>"
-                       data-label-too-large="<?= e(t('account.avatar.errors.too_large', $limits)) ?>"
-                       data-label-type="<?= e(t('account.avatar.errors.type')) ?>">
+                       <?= errorMessages([
+                           'required' => t('account.avatar.errors.missing'),
+                           'type' => t('account.avatar.errors.type'),
+                           'too_large' => t('account.avatar.errors.too_large', $limits),
+                       ]) ?>>
                 <p class="form__hint" id="avatar-hint"><?= e(t('account.avatar.hint', $limits)) ?></p>
             </div>
 

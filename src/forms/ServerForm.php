@@ -108,6 +108,29 @@ final class ServerForm
     }
 
     /**
+     * What client-side validation (validation.js) says about a field, in the same words as validate().
+     * The endpoint is checked against the protocol chosen in $protocolFieldId (data-rule="endpoint").
+     */
+    public static function fieldAttributes(string $field, string $protocolFieldId = ''): string
+    {
+        return match ($field) {
+            'name' => errorMessages([
+                'required' => t('servers.form.name_required'),
+                'too_long' => t('servers.form.name_too_long', ['max' => self::NAME_MAX_LENGTH]),
+            ]),
+            'endpoint' => 'data-rule="endpoint" data-rule-protocol="' . e($protocolFieldId) . '"' . errorMessages([
+                'required' => t('servers.form.url_required'),
+                'invalid_http' => t('servers.form.url_invalid', ['protocol' => 'http']),
+                'invalid_https' => t('servers.form.url_invalid', ['protocol' => 'https']),
+                'invalid_tcp' => t('servers.form.tcp_invalid'),
+                'tcp_scheme' => t('servers.form.tcp_scheme'),
+                'port_range' => t('servers.form.port_range'),
+            ]),
+            default => throw new \InvalidArgumentException('No client-side checks for field: ' . $field),
+        };
+    }
+
+    /**
      * Values to send back to the form after a redirect.
      */
     public function values(): array

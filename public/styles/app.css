@@ -3331,3 +3331,113 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ---- Without reloading: messages, busy buttons, status notice ------------- */
+
+/* Messages after an action sent with fetch() (scripts/modules/toast.js) */
+.toasts {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(380px, calc(100vw - 40px));
+}
+
+.toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 10px 12px 14px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.toast--error {
+    border-left-color: var(--color-danger);
+}
+
+.toast__text {
+    flex: 1;
+    margin: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.toast__close {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.toast__close .icon {
+    width: 14px;
+    height: 14px;
+}
+
+/* A button whose request is running (scripts/modules/fetch-form.js) */
+.is-busy {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+.is-busy .icon {
+    animation: busy-pulse 1s ease-in-out infinite;
+}
+
+@keyframes busy-pulse {
+    50% { opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-busy .icon {
+        animation: none;
+    }
+}
+
+/* Server page: "The status of this server has changed" (scripts/modules/server-status.js) */
+.status-notice {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 10px 12px 10px 14px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary);
+    border-radius: var(--radius);
+}
+
+.status-notice__text {
+    margin: 0;
+    font-size: 13px;
+}
+
+.button--small {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+}
+
+@media (max-width: 900px) {
+    .toasts {
+        right: 20px;
+        bottom: calc(96px + env(safe-area-inset-bottom)); /* above the tab bar */
+    }
+}

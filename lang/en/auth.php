@@ -90,4 +90,5 @@ return [
     'errors.server.message' => "We couldn't finish your request. Please try again in a moment.",
     'errors.json.unauthenticated' => 'Sign in to continue.',
     'errors.json.forbidden' => 'You don’t have access to this.',
+    'errors.json.not_found' => 'It doesn’t exist, or you don’t have access to it.',
 ];

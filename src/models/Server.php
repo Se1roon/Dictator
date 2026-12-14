@@ -78,6 +78,41 @@ final readonly class Server
     }
 
     /**
+     * Text of the status badge: "Up", or "Operational" where there's room for it (the server page).
+     */
+    public function statusLabel(bool $long = false): string
+    {
+        $status = $this->displayStatus();
+
+        return $status === 'up' && $long ? t('servers.status.operational') : t('servers.status.' . $status);
+    }
+
+    /**
+     * "Last check 2 min ago · 200 OK", or "Not checked yet".
+     */
+    public function lastCheckSummary(): string
+    {
+        if ($this->lastCheckedAt === null)
+            return t('servers.page.not_checked');
+
+        return t('servers.page.last_check', [
+            'ago' => timeAgo($this->lastCheckedAt),
+            'outcome' => checkOutcome($this->lastError, $this->lastStatusCode),
+        ]);
+    }
+
+    /**
+     * The latest response time ("182 ms"), or what went wrong when the latest check failed.
+     */
+    public function lastResponseText(): string
+    {
+        if ($this->lastCheckFailed())
+            return checkError($this->lastError);
+
+        return $this->lastResponseMs !== null ? $this->lastResponseMs . ' ms' : '—';
+    }
+
+    /**
      * Did the most recent check fail? (The status only turns "down" after several failures in a row.)
      */
     public function lastCheckFailed(): bool

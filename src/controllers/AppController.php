@@ -12,6 +12,9 @@ require_once dirname(__DIR__) . '/repositories/IncidentRepository.php';
 
 abstract class AppController
 {
+    ## ? For JSON-only endpoints: errors answer in JSON even without Accept: application/json
+    protected bool $alwaysJson = false;
+
     /**
      * Renders a full-page view (login, register, error pages).
      */
@@ -26,7 +29,7 @@ abstract class AppController
     /**
      * Renders a page outside the app (sign-in, registration, password reset, errors): the view's HTML
      * goes into the card of layouts/auth. Layout options travel with the variables:
-     * pageTitle, topbarLink (question, label, href), scripts, noReferrer.
+     * pageTitle, topbarLink (question, label, href), noReferrer.
      *
      * @param array{pageTitle: string} $variables plus any variables the view itself needs
      */
@@ -73,10 +76,14 @@ abstract class AppController
     }
 
     /**
-     * Shows the 404 page and stops, e.g. for a server that doesn't exist or isn't the user's.
+     * Shows the 404 page (or a JSON error to fetch() calls) and stops, e.g. for a server that
+     * doesn't exist or isn't the user's.
      */
     protected function abortNotFound(): never
     {
+        if ($this->wantsJson())
+            $this->respondJson(['error' => 'not_found', 'message' => t('errors.json.not_found')], 404);
+
         $this->renderAuth('clientError', self::errorPage(404, 'not_found'), 404);
         exit;
     }
@@ -128,11 +135,15 @@ abstract class AppController
 
     /**
      * For app forms: without a valid token, go back to $path with a message instead of acting.
+     * A fetch() call gets 403 with the same message as JSON.
      */
     protected function requireValidCsrfToken(string $path): void
     {
         if ($this->hasValidCsrfToken())
             return;
+
+        if ($this->wantsJson())
+            $this->respondJson(['error' => 'invalid_csrf_token', 'message' => t('session.expired')], 403);
 
         Flash::set('error', t('session.expired'));
         $this->redirect($path);
@@ -191,7 +202,7 @@ abstract class AppController
      */
     protected function wantsJson(): bool
     {
-        return str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+        return $this->alwaysJson || str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
     }
 
     /**

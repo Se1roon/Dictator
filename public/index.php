@@ -48,6 +48,7 @@ $routing->get('/servers/{id}', ServersController::class, 'show');
 $routing->get('/servers/{id}/edit', ServersController::class, 'edit');
 $routing->get('/servers/{id}/incidents', ServersController::class, 'showIncidents');
 $routing->get('/servers/{id}/checks', ServersController::class, 'showChecks');
+$routing->get('/servers/{id}/status', ServersController::class, 'status'); ## ? JSON, for fetch()
 $routing->post('/servers/{id}/alerts', ServersController::class, 'setAlerts');
 $routing->post('/servers/{id}', ServersController::class, 'update');
 $routing->post('/servers/{id}/pause', ServersController::class, 'pause');

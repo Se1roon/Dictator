@@ -66,4 +66,14 @@ return [
     'language.switch_to' => 'Switch language to {language}',
 
     'session.expired' => 'Your session has expired. Please try again.',
+    'form.check_fields' => 'Check the highlighted fields.',
+    
+    // Texts scripts show on their own (views/_scriptMessages)
+    'script.network_error' => 'Can’t reach the server. Check your connection and try again.',
+    'script.server_error' => 'Something went wrong on our side. Please try again.',
+    'script.status_changed' => 'The status of this server has changed since the page was loaded.',
+    'script.reload' => 'Reload',
+    'script.dismiss' => 'Dismiss',
+    'script.required' => 'Fill in this field.',
+    'script.invalid' => 'Check this value.',
 ];

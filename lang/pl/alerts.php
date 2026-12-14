@@ -29,6 +29,7 @@ return [
         'many' => 'Objęte: {covered} z {count} serwerów',
     ],
     'alerts.send_test' => 'Wyślij testowy e-mail',
+    'alerts.sending' => 'Wysyłanie…',
 
     'alerts.page.subtitle' => 'Dowiedz się, kiedy serwer przestaje działać. I kiedy wraca.',
     'alerts.page.email_notifications' => 'Powiadomienia e-mail',
@@ -51,6 +52,7 @@ return [
     'alerts.page.applies_to_all' => 'Zmiany dotyczą wszystkich serwerów z włączonymi alertami e-mail.',
     'alerts.page.cancel' => 'Anuluj',
     'alerts.page.save' => 'Zapisz zmiany',
+    'alerts.page.saving' => 'Zapisywanie…',
 
     'alerts.validation.recipient_required' => 'Wpisz adres, na który mają trafiać alerty.',
     'alerts.validation.recipient_invalid' => 'Wpisz poprawny adres e-mail.',

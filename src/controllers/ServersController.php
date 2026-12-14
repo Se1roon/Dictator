@@ -144,9 +144,39 @@ final class ServersController extends AppController
 
         $enabled = $this->postString('enabled') === '1';
         $this->servers->setAlertsEnabled($server->id, $server->userId, $enabled);
+        $message = t($enabled ? 'servers.flash.alerts_on' : 'servers.flash.alerts_off');
 
-        Flash::set('success', t($enabled ? 'servers.flash.alerts_on' : 'servers.flash.alerts_off'));
+        if ($this->wantsJson())
+            $this->respondJson(['alertsEnabled' => $enabled, 'message' => $message]);
+
+        Flash::set('success', $message);
         $this->redirect('/servers/' . $id);
+    }
+
+    /**
+     * GET /servers/{id}/status: the server's current state as JSON, for the server page to stay
+     * up to date without reloading (server-status.js). Always JSON, also for errors (401, 404).
+     */
+    public function status(int $id): void
+    {
+        $this->alwaysJson = true; ## ? Errors from the checks below (401, 404) answer in JSON too
+
+        $server = $this->findServerOrFail($id);
+        $ongoing = $this->incidents->ongoingForServer($server->id, $server->userId);
+
+        $this->respondJson([
+            'id' => $server->id,
+            'status' => $server->displayStatus(),
+            'statusLabel' => $server->statusLabel(long: true),
+            'lastCheck' => [
+                'at' => $server->lastCheckedAt?->format(DATE_ATOM),
+                'summary' => $server->lastCheckSummary(),
+                'failed' => $server->lastCheckFailed(),
+                'responseMs' => $server->lastResponseMs,
+                'responseText' => $server->lastResponseText(),
+            ],
+            'ongoingIncidentId' => $ongoing?->id,
+        ]);
     }
 
     public function update(int $id): void

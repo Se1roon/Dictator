@@ -125,4 +125,13 @@ final class HelpersTest extends TestCase
             avatarUrl(7, str_repeat('b', 32) . '.webp'),
         );
     }
+
+    public function testWritesValidationMessagesAsEscapedDataAttributes(): void
+    {
+        self::assertSame(
+            ' data-error-required="Enter it." data-error-too-short="At least &quot;12&quot; &lt;chars&gt;"',
+            errorMessages(['required' => 'Enter it.', 'too_short' => 'At least "12" <chars>']),
+        );
+        self::assertSame('', errorMessages([]));
+    }
 }

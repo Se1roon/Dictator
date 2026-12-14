@@ -176,7 +176,6 @@ final class PasswordResetController extends AppController
         $this->renderAuth('resetPassword', [
             'pageTitle' => t('app.page_title', ['page' => t('auth.reset.page')]),
             'topbarLink' => self::signInLink(),
-            'scripts' => ['password-toggle'],
             'noReferrer' => true,
             'token' => $token,
             'errors' => $errors,

@@ -15,7 +15,7 @@
     <p class="alert alert--error" role="alert"><?= e($errors['form']) ?></p>
 <?php endif; ?>
 
-<form class="form" action="/forgot-password" method="post">
+<form class="form" action="/forgot-password" method="post" data-validate>
     <?= Csrf::field() ?>
 
     <div class="form__field">
@@ -23,6 +23,7 @@
         <input class="form__input" type="email" id="email" name="email"
                value="<?= e($old['email'] ?? '') ?>" placeholder="<?= e(t('auth.field.email_placeholder')) ?>"
                autocomplete="email" maxlength="254" required autofocus
+               <?= errorMessages(['required' => t('auth.forgot.email_invalid'), 'invalid' => t('auth.forgot.email_invalid')]) ?>
                <?php if (isset($errors['email'])): ?>aria-invalid="true" aria-describedby="email-error"<?php endif; ?>>
         <?php if (isset($errors['email'])): ?>
             <p class="form__error" id="email-error"><?= e($errors['email']) ?></p>
