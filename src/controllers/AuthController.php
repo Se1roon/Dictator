@@ -249,7 +249,6 @@ final class AuthController extends AppController
         $this->renderAuth('login', [
             'pageTitle' => t('app.page_title', ['page' => t('auth.login.page')]),
             'topbarLink' => ['question' => t('auth.topbar.new_here'), 'label' => t('auth.topbar.create_account'), 'href' => '/register'],
-            'scripts' => ['password-toggle'],
             'errors' => $errors,
             'old' => $old,
             'success' => $success,
@@ -261,7 +260,6 @@ final class AuthController extends AppController
         $this->renderAuth('register', [
             'pageTitle' => t('app.page_title', ['page' => t('auth.register.page')]),
             'topbarLink' => ['question' => t('auth.topbar.have_account'), 'label' => t('auth.topbar.sign_in'), 'href' => '/login'],
-            'scripts' => ['password-toggle'],
             'errors' => $errors,
             'old' => $old,
         ], $status);

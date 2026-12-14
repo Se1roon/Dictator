@@ -26,7 +26,7 @@ abstract class AppController
     /**
      * Renders a page outside the app (sign-in, registration, password reset, errors): the view's HTML
      * goes into the card of layouts/auth. Layout options travel with the variables:
-     * pageTitle, topbarLink (question, label, href), scripts, noReferrer.
+     * pageTitle, topbarLink (question, label, href), noReferrer.
      *
      * @param array{pageTitle: string} $variables plus any variables the view itself needs
      */

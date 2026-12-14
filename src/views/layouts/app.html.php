@@ -31,7 +31,7 @@ if ($user->isAdmin())
     <link rel="stylesheet" href="/styles/base.css">
     <link rel="stylesheet" href="/styles/app.css">
     <script src="/scripts/theme-toggle.js"></script>
-    <script src="/scripts/app.js" defer></script>
+    <script type="module" src="/scripts/app.js"></script>
 </head>
 <body class="app-body">
     <a class="skip-link" href="#main"><?= e(t('nav.skip_to_content')) ?></a>

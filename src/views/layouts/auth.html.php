@@ -5,11 +5,9 @@
  *
  * Variables: $content (the card's HTML), $pageTitle,
  *            $topbarLink (optional: question, label, href; e.g. "New to Dictator?" / "Create an account"),
- *            $scripts (optional: extra scripts from /scripts, e.g. ['password-toggle']),
  *            $noReferrer (optional: true on pages whose address holds a secret token).
  */
 $topbarLink ??= null;
-$scripts ??= [];
 $noReferrer ??= false;
 ?>
 <!DOCTYPE html>
@@ -28,9 +26,7 @@ $noReferrer ??= false;
     <link rel="stylesheet" href="/styles/base.css">
     <link rel="stylesheet" href="/styles/auth.css">
     <script src="/scripts/theme-toggle.js"></script>
-    <?php foreach ($scripts as $script): ?>
-        <script src="/scripts/<?= e($script) ?>.js" defer></script>
-    <?php endforeach; ?>
+    <script type="module" src="/scripts/auth.js"></script>
 </head>
 <body>
     <div class="auth">
