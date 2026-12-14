@@ -98,4 +98,26 @@ final class ServerFormTest extends TestCase
         self::assertSame('abc', $restored->interval);
         self::assertSame($form->errors, $restored->errors);
     }
+
+    public function testEndpointAttributesNameTheProtocolFieldAndTheServersMessages(): void
+    {
+        $attributes = ServerForm::fieldAttributes('endpoint', 'add-server-protocol');
+
+        self::assertStringContainsString('data-rule="endpoint" data-rule-protocol="add-server-protocol"', $attributes);
+
+        $tcp = self::form(['protocol' => 'tcp', 'endpoint' => 'db.example.com:0']);
+        $tcp->validate();
+        self::assertStringContainsString('data-error-port-range="' . e($tcp->errors['endpoint']) . '"', $attributes);
+
+        $https = self::form(['endpoint' => 'https://bad host']);
+        $https->validate();
+        self::assertStringContainsString('data-error-invalid-https="' . e($https->errors['endpoint']) . '"', $attributes);
+    }
+
+    public function testNoClientSideChecksForUnknownFields(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        ServerForm::fieldAttributes('interval');
+    }
 }

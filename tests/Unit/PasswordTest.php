@@ -74,4 +74,16 @@ final class PasswordTest extends TestCase
         self::assertTrue(Password::needsRehash(password_hash('Old-password-1', PASSWORD_BCRYPT)));
         self::assertFalse(Password::needsRehash(Password::hash('New-password-1')));
     }
+
+    public function testFieldAttributesCarryTheSameRulesAsTheServer(): void
+    {
+        $attributes = Password::fieldAttributes();
+
+        self::assertStringContainsString('minlength="' . Password::MIN_LENGTH . '"', $attributes);
+        self::assertStringContainsString('maxlength="' . Password::MAX_LENGTH . '"', $attributes);
+        self::assertStringContainsString('data-rule="password"', $attributes);
+        ## ? The browser shows the server's own message for each problem
+        self::assertStringContainsString('data-error-too-short="' . e(Password::problem('short1!')) . '"', $attributes);
+        self::assertStringContainsString('data-error-needs-number-and-symbol="' . e(Password::problem('long enough but plain')) . '"', $attributes);
+    }
 }
