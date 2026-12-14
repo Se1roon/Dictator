@@ -181,6 +181,26 @@ Uprawnienia sprawdza backend (`AppController::requireAuth()` i `requireAdmin()`)
 
 Strony dla zalogowanych mają nagłówek `Cache-Control: no-store`, więc po wylogowaniu przycisk „Wstecz” nie pokaże ich z pamięci przeglądarki.
 
+### Konto i zdjęcie profilowe
+
+Strona **Account** (`/account`, link pod awatarem w menu bocznym; na telefonie awatar w nagłówku) pokazuje dane konta i pozwala dodać, zmienić albo usunąć zdjęcie profilowe. Zdjęcie widać obok nazwy użytkownika w menu oraz na stronie administratora **Users**.
+
+Upload jest traktowany jako niezaufane dane:
+
+| Zabezpieczenie | Jak |
+|---|---|
+| typ pliku | tylko JPG, PNG i WebP; typ jest odczytywany z **zawartości** pliku (`finfo`), a nie z nagłówka `Content-Type` ani nazwy; rozszerzenie musi pasować do typu (`zdjecie.png.php`, PNG nazwany `.jpg` → odrzucone) |
+| rozmiar | do 5 MB (`AvatarProcessor::MAX_BYTES`), sprawdzane też w przeglądarce przed wysłaniem; limity PHP (8 MB) i Nginx (9 MB) są wyższe, żeby za duży plik dostał czytelny komunikat zamiast surowego błędu |
+| wymiary | najwyżej 6000 px na bok i 16 mln pikseli — sprawdzane z nagłówka obrazu **przed** dekodowaniem, więc mały plik udający 50 000 × 50 000 px nie zajmie pamięci serwera |
+| zawartość | obraz jest **rysowany od nowa** (GD): środkowy kwadrat, 256 × 256 px, WebP. Z oryginału nie zostaje nic poza pikselami — ani doklejony skrypt (plik będący jednocześnie PNG i PHP), ani metadane EXIF, np. miejsce zrobienia zdjęcia. Zdjęcia z telefonu są obracane zgodnie z EXIF |
+| nazwa i miejsce | losowa nazwa (`<32 znaki hex>.webp`) nadawana przez aplikację, nigdy nazwa od użytkownika. Pliki leżą w wolumenie Dockera `uploads` (`/var/lib/dictator/uploads/avatars`), **poza** `public/`, więc Nginx ich nie serwuje i nic z nich nie może zostać wykonane jako PHP |
+| dostęp | `GET /avatars/{id}` wydaje zdjęcie tylko jego właścicielowi i administratorom; innym odpowiada `404` (jak przy cudzych serwerach). Odpowiedź ma `Content-Type: image/webp`, `X-Content-Type-Options: nosniff` i `Cache-Control: private` |
+| formularze | `POST /account/avatar` i `POST /account/avatar/delete` wymagają tokenu CSRF; odrzucone pliki trafiają do logu jako `security: avatar_rejected` (z powodem) |
+
+Zmiana zdjęcia usuwa poprzedni plik, a adres zdjęcia (`/avatars/{id}?v=…`) zmienia się przy każdej zmianie, więc przeglądarka nie pokaże starej wersji z pamięci. W bazie zapisana jest tylko nazwa pliku (`users.avatar`).
+
+Wolumen `uploads` przetrwa `docker compose down`; `docker compose down -v` usuwa go razem z bazą.
+
 ### Tłumaczenia (PL / EN)
 
 Interfejs, komunikaty walidacji i błędów oraz e-maile są dostępne po polsku i po angielsku. Przełącznik **EN | PL** jest na stronach logowania (lewy górny róg) i w aplikacji (górny pasek; na telefonie w nagłówku).
@@ -251,7 +271,8 @@ docker compose exec php vendor/bin/phpunit --order-by=random         # losowa ko
 | `ServerFormTest` | walidację formularza serwera i porządkowanie adresów (HTTP/HTTPS/TCP, IPv6, porty, interwały) |
 | `TranslatorTest`, `CatalogueTest`, `LanguageTest` | tłumaczenia: polskie liczby mnogie, daty i liczby, kompletność katalogów (te same klucze i znaczniki w obu językach), wybór języka (`Accept-Language`, ciasteczko), bezpieczny powrót po przełączeniu |
 | `RoutingTest` | dopasowanie tras i parametrów `{id}`, odrzucanie błędnych identyfikatorów, `HEAD` jak `GET`, metody dla `405` |
-| `HelpersTest` | escapowanie HTML, formatowanie czasu, procentów, czasu trwania, inicjały |
+| `HelpersTest` | escapowanie HTML, formatowanie czasu, procentów, czasu trwania, inicjały, adres zdjęcia profilowego |
+| `AvatarProcessorTest`, `AvatarStorageTest` | upload zdjęcia: akceptowane typy, odrzucanie plików udających obraz (tekst, PHP, SVG, GIF, złe rozszerzenie), limity rozmiaru i wymiarów (także „bomba dekompresyjna”), usuwanie doklejonego kodu, przycinanie do kwadratu; zapis pod losową nazwą i brak dostępu do plików spoza katalogu |
 | `EmailsTest` | treść e-maili (reset hasła, rejestracja, alerty) i linki do `APP_URL` |
 | `SmtpMailerTest` | walidację adresów, ochronę przed wstrzyknięciem nagłówków, kodowanie treści, błąd połączenia |
 | `SecurityLogTest` | format logu logowań (JSON, czas), odporność na podrobienie wpisu, ucinanie długich wartości |
