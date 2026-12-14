@@ -17,7 +17,8 @@ final class AlertSettingsRepository extends Repository
                     coalesce(a.recipient_email, u.email) AS recipient_email,
                     coalesce(a.notify_down, true) AS notify_down,
                     coalesce(a.notify_recovery, true) AS notify_recovery,
-                    coalesce(a.failure_threshold, ' . AlertSettings::DEFAULT_THRESHOLD . ') AS failure_threshold
+                    coalesce(a.failure_threshold, ' . AlertSettings::DEFAULT_THRESHOLD . ') AS failure_threshold,
+                    u.locale
              FROM users u
              LEFT JOIN alert_settings a ON a.user_id = u.id
              WHERE u.id = :user_id'

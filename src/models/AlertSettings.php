@@ -20,6 +20,7 @@ final readonly class AlertSettings
         public bool $notifyDown,
         public bool $notifyRecovery,
         public int $failureThreshold,
+        public string $locale = 'en', ## ? The account's language: alert emails are written in it
     ) {}
 
     /**
@@ -33,6 +34,7 @@ final readonly class AlertSettings
             notifyDown: (bool) $row['notify_down'],
             notifyRecovery: (bool) $row['notify_recovery'],
             failureThreshold: (int) $row['failure_threshold'],
+            locale: $row['locale'] ?? 'en',
         );
     }
 

@@ -7,7 +7,9 @@ require_once dirname(__DIR__) . '/models/Incident.php';
 require_once dirname(__DIR__) . '/models/AlertSettings.php';
 
 /**
- * Subjects and plain-text bodies of the alert emails.
+ * Subjects and plain-text bodies of the alert emails, in the language of the account they go to
+ * (AlertSettings::$locale). The worker writes them without a browser, so the language can't come
+ * from a request.
  */
 final class AlertEmails
 {
@@ -28,45 +30,48 @@ final class AlertEmails
      */
     public function down(Incident $incident, AlertSettings $settings): array
     {
-        $failures = $settings->failureThreshold === 1
-            ? 'the first failed check'
-            : $settings->failureThreshold . ' failed checks in a row';
-
-        return [
-            'subject' => '[Dictator] ' . $incident->serverName . ' is DOWN',
+        return Translator::withLocale($settings->locale, fn (): array => [
+            'subject' => t('mail.down.subject', ['name' => $incident->serverName]),
             'body' => $this->layout([
-                $incident->serverName . ' is down.',
+                t('mail.down.intro', ['name' => $incident->serverName]),
                 '',
-                'Endpoint:    ' . $incident->serverEndpoint,
-                'Problem:     ' . $incident->title(),
-                'Down since:  ' . $this->time($incident->startedAt) . ' (after ' . $failures . ')',
+                ...self::rows([
+                    'mail.label.endpoint' => $incident->serverEndpoint,
+                    'mail.label.problem' => $incident->title(),
+                    'mail.label.down_since' => t('mail.down.since', [
+                        'time' => self::time($incident->startedAt),
+                        'failures' => tn('mail.down.failures', $settings->failureThreshold),
+                    ]),
+                ], 13),
                 '',
-                'View the incident: ' . $this->appUrl . '/incidents#incident-' . $incident->id,
+                t('mail.view_incident', ['url' => $this->appUrl . '/incidents#incident-' . $incident->id]),
                 '',
-                "You'll get another email when it's back up.",
+                t('mail.down.next'),
             ]),
-        ];
+        ]);
     }
 
     /**
      * @return array{subject: string, body: string}
      */
-    public function recovery(Incident $incident): array
+    public function recovery(Incident $incident, AlertSettings $settings): array
     {
-        return [
-            'subject' => '[Dictator] ' . $incident->serverName . ' is back up',
+        return Translator::withLocale($settings->locale, fn (): array => [
+            'subject' => t('mail.recovery.subject', ['name' => $incident->serverName]),
             'body' => $this->layout([
-                $incident->serverName . ' is responding again.',
+                t('mail.recovery.intro', ['name' => $incident->serverName]),
                 '',
-                'Endpoint:    ' . $incident->serverEndpoint,
-                'Problem was: ' . $incident->title(),
-                'Down from:   ' . $this->time($incident->startedAt),
-                'Back at:     ' . $this->time($incident->resolvedAt ?? new DateTimeImmutable()),
-                'Downtime:    ' . formatDuration($incident->durationSeconds()),
+                ...self::rows([
+                    'mail.label.endpoint' => $incident->serverEndpoint,
+                    'mail.label.problem_was' => $incident->title(),
+                    'mail.label.down_from' => self::time($incident->startedAt),
+                    'mail.label.back_at' => self::time($incident->resolvedAt ?? new DateTimeImmutable()),
+                    'mail.label.downtime' => formatDuration($incident->durationSeconds()),
+                ], 13),
                 '',
-                'View the incident: ' . $this->appUrl . '/incidents#incident-' . $incident->id,
+                t('mail.view_incident', ['url' => $this->appUrl . '/incidents#incident-' . $incident->id]),
             ]),
-        ];
+        ]);
     }
 
     /**
@@ -74,15 +79,19 @@ final class AlertEmails
      */
     public function test(AlertSettings $settings): array
     {
-        return [
-            'subject' => '[Dictator] Test email',
+        return Translator::withLocale($settings->locale, fn (): array => [
+            'subject' => t('mail.test.subject'),
             'body' => $this->layout([
-                'This is a test email from Dictator. Your alert emails will arrive here.',
+                t('mail.test.intro'),
                 '',
-                'Down alerts:      ' . ($settings->notifyDown ? 'on, after ' . lcfirst($settings->thresholdLabel()) : 'off'),
-                'Recovery emails:  ' . ($settings->notifyRecovery ? 'on' : 'off'),
+                ...self::rows([
+                    'mail.label.down_alerts' => $settings->notifyDown
+                        ? tn('mail.test.down_on', $settings->failureThreshold)
+                        : t('mail.test.off'),
+                    'mail.label.recovery_emails' => t($settings->notifyRecovery ? 'mail.test.on' : 'mail.test.off'),
+                ], 18),
             ]),
-        ];
+        ]);
     }
 
     /**
@@ -93,15 +102,33 @@ final class AlertEmails
         return implode("\n", array_merge($lines, [
             '',
             '--',
-            'Dictator uptime monitor',
-            'Change your alert settings: ' . $this->appUrl . '/alert-settings',
+            t('mail.signature'),
+            t('mail.alert_settings', ['url' => $this->appUrl . '/alert-settings']),
         ])) . "\n";
     }
 
-    private function time(DateTimeInterface $time): string
+    /**
+     * "Label:  value" lines with the values lined up; $minWidth keeps the English layout as it always was.
+     *
+     * @param array<string, string> $rows label key => value
+     * @return list<string>
+     */
+    private static function rows(array $rows, int $minWidth): array
     {
-        return DateTimeImmutable::createFromInterface($time)
-            ->setTimezone(new DateTimeZone('UTC'))
-            ->format('M j, Y · H:i:s') . ' UTC';
+        $labels = array_map(static fn (string $key): string => t($key) . ':', array_keys($rows));
+        $width = max($minWidth, ...array_map(static fn (string $label): int => mb_strlen($label) + 1, $labels));
+
+        return array_map(
+            static fn (string $label, string $value): string => mb_str_pad($label, $width) . $value,
+            $labels,
+            array_values($rows),
+        );
+    }
+
+    private static function time(DateTimeInterface $time): string
+    {
+        $utc = DateTimeImmutable::createFromInterface($time)->setTimezone(new DateTimeZone('UTC'));
+
+        return formatDate($utc) . ' · ' . $utc->format('H:i:s') . ' UTC';
     }
 }

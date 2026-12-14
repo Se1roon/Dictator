@@ -186,7 +186,7 @@ final class Monitor
         if ($incident === null)
             return;
 
-        $email = $kind === 'down' ? $this->emails->down($incident, $settings) : $this->emails->recovery($incident);
+        $email = $kind === 'down' ? $this->emails->down($incident, $settings) : $this->emails->recovery($incident, $settings);
 
         $this->notifications->enqueue(
             $server->userId,
