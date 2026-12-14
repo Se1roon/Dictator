@@ -29,6 +29,9 @@ server {
     # Nginx's own redirects (e.g. adding a trailing slash) keep the browser's host and port
     absolute_redirect off;
 
+    # Largest request body (avatar uploads). The app allows 2 MB; see docker/php/conf.d/dictator.ini.
+    client_max_body_size 9m;
+
     root /dictator/public;
 
     # Existing files (CSS, JS, images) are served as they are; every other address, "/" and folders
