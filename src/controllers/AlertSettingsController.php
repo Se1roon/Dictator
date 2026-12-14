@@ -30,9 +30,9 @@ final class AlertSettingsController extends AppController
         ];
 
         $this->renderApp('alertSettings', [
-            'pageTitle' => 'Dictator | Alert settings',
+            'pageTitle' => t('app.page_title', ['page' => t('nav.alert_settings')]),
             'activeNav' => 'alert-settings',
-            'breadcrumbs' => ['Alert settings'],
+            'breadcrumbs' => [t('nav.alert_settings')],
             'settings' => $settings,
             'values' => $values,
             'errors' => array_filter($failedSubmit['errors'] ?? [], 'is_string'),
@@ -56,12 +56,12 @@ final class AlertSettingsController extends AppController
         $errors = [];
 
         if ($values['recipient'] === '')
-            $errors['recipient'] = 'Enter the email address alerts should go to.';
+            $errors['recipient'] = t('alerts.validation.recipient_required');
         elseif (!SmtpMailer::isValidAddress($values['recipient']))
-            $errors['recipient'] = 'Enter a valid email address.';
+            $errors['recipient'] = t('alerts.validation.recipient_invalid');
 
-        if (!ctype_digit($values['threshold']) || !array_key_exists((int) $values['threshold'], AlertSettings::THRESHOLDS))
-            $errors['threshold'] = 'Choose after how many failed checks to alert.';
+        if (!ctype_digit($values['threshold']) || !in_array((int) $values['threshold'], AlertSettings::THRESHOLDS, true))
+            $errors['threshold'] = t('alerts.validation.threshold_required');
 
         if ($errors !== []) {
             Flash::setData(self::FLASH_KEY, ['values' => $values, 'errors' => $errors]);
@@ -76,7 +76,7 @@ final class AlertSettingsController extends AppController
             (int) $values['threshold'],
         ));
 
-        Flash::set('success', 'Alert settings saved.');
+        Flash::set('success', t('alerts.flash.saved'));
         $this->redirect('/alert-settings');
     }
 
@@ -97,7 +97,7 @@ final class AlertSettingsController extends AppController
         $lastTest = $notifications->lastCreatedAt($user->id, 'test');
 
         if ($lastTest !== null && time() - $lastTest->getTimestamp() < self::TEST_EMAIL_COOLDOWN_SECONDS) {
-            Flash::set('error', 'A test email was just sent. Please wait a few seconds before sending another.');
+            Flash::set('error', t('alerts.flash.test_too_soon'));
             $this->redirect($returnTo);
         }
 
@@ -114,9 +114,9 @@ final class AlertSettingsController extends AppController
         $notifications->record($user->id, 'test', $settings->recipientEmail, $email['subject'], $email['body'], $error);
 
         if ($error === null)
-            Flash::set('success', 'Test email sent to ' . $settings->recipientEmail . '.');
+            Flash::set('success', t('alerts.flash.test_sent', ['email' => $settings->recipientEmail]));
         else
-            Flash::set('error', 'The test email could not be sent: ' . $error);
+            Flash::set('error', t('alerts.flash.test_failed', ['error' => $error]));
 
         $this->redirect($returnTo);
     }
