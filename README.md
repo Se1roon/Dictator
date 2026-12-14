@@ -181,6 +181,30 @@ Uprawnienia sprawdza backend (`AppController::requireAuth()` i `requireAdmin()`)
 
 Strony dla zalogowanych mają nagłówek `Cache-Control: no-store`, więc po wylogowaniu przycisk „Wstecz” nie pokaże ich z pamięci przeglądarki.
 
+### Tłumaczenia (PL / EN)
+
+Interfejs, komunikaty walidacji i błędów oraz e-maile są dostępne po polsku i po angielsku. Przełącznik **EN | PL** jest na stronach logowania (lewy górny róg) i w aplikacji (górny pasek; na telefonie w nagłówku).
+
+Język żądania jest wybierany w tej kolejności:
+
+1. wybór z przełącznika (ciasteczko `dictator_lang`, ważne rok),
+2. język zapisany na koncie zalogowanego użytkownika (`users.locale`),
+3. nagłówek przeglądarki `Accept-Language`,
+4. angielski.
+
+Wybór dokonany po zalogowaniu (albo na stronie logowania tuż przed nim) zapisuje się na koncie. E-maile — także alerty wysyłane przez workera i e-maile wywołane przez kogoś innego (np. „Masz już konto”) — są pisane w języku **odbiorcy**, a nie osoby, która je wywołała.
+
+Teksty nie są wpisane w widokach ani kontrolerach — leżą w katalogach `lang/<język>/<obszar>.php` (np. `lang/pl/servers.php`) jako płaskie klucze:
+
+```php
+'servers.flash.deleted' => 'Usunięto „{name}”.',                  // {name} — wartość wstawiana w miejsce znacznika
+'servers.count' => ['one' => '{count} serwer', 'few' => '{count} serwery', 'many' => '{count} serwerów'],
+```
+
+W kodzie: `t('servers.flash.deleted', ['name' => $name])`, a dla tekstów zależnych od liczby `tn('servers.count', $n)`. Polskie liczby mnogie mają trzy formy (1 serwer, 2–4 serwery, 5+ serwerów; 12–14 i np. 21 to „serwerów”), angielskie dwie (`one`, `other`). Daty (`13 gru 2026` / `Dec 13, 2026`), separatory liczb (`99,98%`) i czas trwania (`8 min 38 s`) też zależą od języka. Błędy sprawdzeń zapisane przez workera po angielsku („Connection timeout”) są tłumaczone przy wyświetlaniu.
+
+Nowy tekst trzeba dodać do **obu** języków — pilnuje tego test `CatalogueTest` (te same klucze, te same znaczniki `{…}`, właściwe formy liczby mnogiej). Brakujący klucz w polskim pokazuje tekst angielski, a nieistniejący — sam klucz.
+
 ### Dane demonstracyjne
 
 Wykresy na stronie serwera potrzebują historii. Skrypt dodaje do wskazanego konta trzy serwery „Demo · …” z historią z 30 dni (sprawdzenie co minutę, dwie awarie z incydentami i e-mailami):
@@ -225,6 +249,7 @@ docker compose exec php vendor/bin/phpunit --order-by=random         # losowa ko
 |---|---|
 | `PasswordTest` | zasady hasła (długość w znakach, cyfra, symbol), hashowanie Argon2id, weryfikację, rehash starych hashy |
 | `ServerFormTest` | walidację formularza serwera i porządkowanie adresów (HTTP/HTTPS/TCP, IPv6, porty, interwały) |
+| `TranslatorTest`, `CatalogueTest`, `LanguageTest` | tłumaczenia: polskie liczby mnogie, daty i liczby, kompletność katalogów (te same klucze i znaczniki w obu językach), wybór języka (`Accept-Language`, ciasteczko), bezpieczny powrót po przełączeniu |
 | `RoutingTest` | dopasowanie tras i parametrów `{id}`, odrzucanie błędnych identyfikatorów, `HEAD` jak `GET`, metody dla `405` |
 | `HelpersTest` | escapowanie HTML, formatowanie czasu, procentów, czasu trwania, inicjały |
 | `EmailsTest` | treść e-maili (reset hasła, rejestracja, alerty) i linki do `APP_URL` |
