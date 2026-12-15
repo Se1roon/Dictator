@@ -69,4 +69,48 @@ final class AvatarStorage
         if ($path !== null)
             @unlink($path);
     }
+
+    /**
+     * Files in the folder that are not in $inUse and are older than $graceSeconds: pictures no account
+     * points at, and half-written uploads (".part"). Anything else in the folder is never touched.
+     *
+     * @param list<string> $inUse file names the accounts point at
+     * @return list<string> file names, for deleteFile()
+     */
+    public function unusedFiles(array $inUse, int $graceSeconds, ?int $now = null): array
+    {
+        $now ??= time();
+        $inUse = array_flip($inUse);
+        $unused = [];
+
+        foreach (scandir($this->directory) ?: [] as $file) {
+            if (!self::isOwnFile($file) || isset($inUse[$file]))
+                continue;
+
+            $modifiedAt = @filemtime($this->directory . '/' . $file);
+
+            if ($modifiedAt !== false && $now - $modifiedAt >= $graceSeconds)
+                $unused[] = $file;
+        }
+
+        return $unused;
+    }
+
+    /**
+     * Deletes one of the folder's own files (a picture or a ".part" leftover).
+     *
+     * @return bool false when it isn't one of ours or is already gone
+     */
+    public function deleteFile(string $file): bool
+    {
+        return self::isOwnFile($file) && @unlink($this->directory . '/' . $file);
+    }
+
+    /**
+     * A name this class gives files: "<32 hex>.webp", or the same with ".part" while being written.
+     */
+    private static function isOwnFile(string $file): bool
+    {
+        return self::isValidName(str_ends_with($file, '.part') ? substr($file, 0, -5) : $file);
+    }
 }
