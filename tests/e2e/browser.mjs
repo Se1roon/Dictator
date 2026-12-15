@@ -25,7 +25,7 @@ const BASE = `https://localhost:${setting('HTTPS_HOST_PORT', '8443')}`;
 const MAILPIT = `http://localhost:${setting('MAILPIT_HOST_PORT', '8025')}`;
 
 function findBrowser() {
-    if (process.env.BROWSER) return process.env.BROWSER;
+    if (process.env.BROWSER) return existsSync(process.env.BROWSER) ? process.env.BROWSER : null;
     const candidates = [
         'C:/Program Files/Google/Chrome/Application/chrome.exe',
         'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
