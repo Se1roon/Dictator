@@ -311,15 +311,53 @@ W kodzie: `t('servers.flash.deleted', ['name' => $name])`, a dla tekstów zależ
 
 Nowy tekst trzeba dodać do **obu** języków — pilnuje tego test `CatalogueTest` (te same klucze, te same znaczniki `{…}`, właściwe formy liczby mnogiej). Brakujący klucz w polskim pokazuje tekst angielski, a nieistniejący — sam klucz.
 
-### Dane demonstracyjne
+### Import bazy i dane demonstracyjne
 
-Wykresy na stronie serwera potrzebują historii. Skrypt dodaje do wskazanego konta trzy serwery „Demo · …” z historią z 30 dni (sprawdzenie co minutę, dwie awarie z incydentami i e-mailami):
+Plik **`database/dictator.sql`** odtwarza całą bazę na pustym serwerze PostgreSQL: schemat (tabele, klucze, ograniczenia, indeksy, funkcję i wyzwalacze `updated_at`, stan migracji) oraz bezpieczne dane demonstracyjne — dwa konta demo, pięć serwerów z historią z 30 dni (sprawdzenie co 5 minut), trzy dawne awarie z incydentami i e-mailami.
+
+Plik jest **generowany**, nie pisany ręcznie, i nigdy nie jest kopią prawdziwej bazy: skrypt tworzy osobną, tymczasową bazę, stosuje w niej migracje, wypełnia ją danymi demo (`src/demo/DemoData.php`), zrzuca ją `pg_dump` i usuwa. Dzięki temu w pliku nie ma niczyich danych osobowych ani sekretów: tylko adresy w zarezerwowanej domenie `.test`, hasła jako skróty Argon2id, bez ról, właścicieli i haseł serwera bazy. Po dodaniu migracji albo zmianie danych demo wystarczy go wygenerować ponownie:
 
 ```bash
-docker compose exec php php bin/seed-demo.php twoj@email.com
+docker compose exec php php bin/export-sql.php
 ```
 
-Konto musi już istnieć. Ponowne uruchomienie zastępuje poprzednie serwery demo tego konta; inne serwery nie są zmieniane. Serwery demo wskazują na serwer testowy, więc worker sprawdza je dalej na bieżąco.
+Daty w danych demo są przesuwane w chwili importu (blok na końcu pliku), więc historia zawsze kończy się „teraz”, niezależnie od tego, kiedy plik powstał.
+
+**Import do aplikacji** (zastępuje całą bazę aplikacji — wszystko, co w niej było, zostanie usunięte):
+
+```bash
+docker compose up -d --build
+docker compose exec php php bin/import-sql.php --replace
+```
+
+Baza aplikacji nigdy nie jest pusta (kontener `php` stosuje migracje przy starcie), dlatego skrypt usuwa ją, tworzy od nowa pustą i importuje plik w jednej transakcji. Bez `--replace` tylko informuje, co zostałoby usunięte. Worker traci połączenie z bazą i sam się restartuje.
+
+**Import do dowolnej pustej bazy** (np. poza Dockerem):
+
+```bash
+createdb dictator_demo
+psql --single-transaction -v ON_ERROR_STOP=1 -d dictator_demo -f database/dictator.sql
+```
+
+Import do bazy, która nie jest pusta, kończy się błędem i niczego nie zmienia (`--single-transaction`).
+
+#### Konta demonstracyjne
+
+| Rola | E-mail | Hasło | Język konta | Co pokazuje |
+|---|---|---|---|---|
+| Administrator | `admin@dictator.test` | `DemoAdmin!2026` | angielski | stronę **Users** (wszystkie konta i ich serwery), własny serwer „Demo · Status page” |
+| Użytkownik | `user@dictator.test` | `DemoUser!2026` | polski | cztery serwery z wykresami, incydentami i e-mailami; „Demo · Legacy CRM” zawsze odpowiada 503, więc po minucie od startu ma trwający incydent i wysłany alert (Mailpit); `/admin/users` → `403` |
+
+Hasła są publiczne celowo, tylko dla danych demonstracyjnych — nie używaj ich nigdzie indziej. E-maile do kont demo trafiają do Mailpit (http://localhost:8025).
+
+**Dane demo bez wymiany bazy** (w działającej bazie developerskiej):
+
+```bash
+docker compose exec php php bin/seed-demo.php --accounts         # oba konta demo z serwerami (tworzone od nowa)
+docker compose exec php php bin/seed-demo.php twoj@email.com     # trzy serwery „Demo · …” dla własnego konta
+```
+
+Ponowne uruchomienie zastępuje wcześniejsze dane demo (konta demo albo serwery „Demo · …” wskazanego konta); inne konta i serwery nie są zmieniane. Serwery demo wskazują na serwer testowy, więc worker sprawdza je dalej na bieżąco.
 
 ### Serwer testowy
 
@@ -367,6 +405,7 @@ docker compose exec php vendor/bin/phpunit --order-by=random         # losowa ko
 | `TranslatorTest`, `CatalogueTest`, `LanguageTest` | tłumaczenia: polskie liczby mnogie, daty i liczby, kompletność katalogów (te same klucze i znaczniki w obu językach), wybór języka (`Accept-Language`, ciasteczko), bezpieczny powrót po przełączeniu |
 | `RoutingTest` | dopasowanie tras i parametrów `{id}`, odrzucanie błędnych identyfikatorów, `HEAD` jak `GET`, metody dla `405` |
 | `HelpersTest` | escapowanie HTML, formatowanie czasu, procentów, czasu trwania, inicjały, adres zdjęcia profilowego, atrybuty z komunikatami walidacji |
+| `DemoDataTest` | dane demo zgodne z regułami aplikacji: hasła z README spełniają zasady haseł, adresy w domenie `.test`, po jednym koncie na rolę, serwery demo przeszłyby walidację formularza |
 | `CleanupTest` | zadanie czyszczące: każda część się wykonuje, tryb `--dry-run` tylko liczy, błąd jednej części nie zatrzymuje pozostałych, drugie uruchomienie nic nie usuwa, linia logu w JSON; pliki zdjęć: usuwane tylko stare i nieużywane, nigdy cudze pliki |
 | `ServerStatusTest` | opis stanu serwera wspólny dla strony i `GET /servers/{id}/status`: etykieta statusu, ostatnie sprawdzenie, czas odpowiedzi lub błąd |
 | `tests/js/rules.test.mjs` | reguły walidacji w przeglądarce: hasło, adresy HTTP/HTTPS/TCP, nazwy hostów, pliki |
