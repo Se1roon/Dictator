@@ -2,7 +2,7 @@
    Signed-in pages: sidebar, top bar, page content. Load after base.css.
 
    Desktop: sidebar on the left, top bar with breadcrumbs above the content.
-   Mobile (<= 900px): the sidebar becomes a header (logo + user) and its
+   Phones and tablets (<= 1024px): the sidebar becomes a header (logo + user) and its
    navigation becomes a tab bar fixed to the bottom of the screen.
    ==========================================================================
 */
@@ -872,7 +872,7 @@
 
 /* ---- Mobile -------------------------------------------------------------- */
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .app {
         display: block;
     }
@@ -997,7 +997,7 @@
 
 /* ---- Mobile: servers table as cards, dialog and server page ------------- */
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .server-table thead {
         display: none;
     }
@@ -1074,7 +1074,7 @@
     overflow-x: auto;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .data-table th,
     .data-table td {
         padding: 10px 14px;
@@ -1407,7 +1407,7 @@
     gap: 6px 16px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .nav__link {
         position: relative;
     }
@@ -1610,7 +1610,7 @@
     gap: 10px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .settings-card__header {
         flex-wrap: wrap;
         padding: 20px;
@@ -1716,7 +1716,7 @@
     height: 13px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .incident-card__details--with-email {
         grid-template-columns: 1fr 1fr;
     }
@@ -1733,7 +1733,7 @@
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     /* Row with a button (Send test email): text first, full-width button below */
     .settings-row--action {
         flex-direction: column;
@@ -1747,7 +1747,7 @@
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .settings-card__heading {
         flex-basis: calc(100% - 34px); /* full width, so the coverage label wraps below */
     }
@@ -2578,7 +2578,7 @@
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .tabs {
         gap: 0;
         justify-content: space-between;
@@ -2706,7 +2706,7 @@
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     /* Narrow chart: every other time label, so they do not crowd */
     .chart__x-label:nth-child(even) {
         display: none;
@@ -2929,7 +2929,7 @@
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .chips {
         margin-left: auto;
     }
@@ -2979,7 +2979,7 @@
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     /* Banner: text full width, "View incident" on its own line below */
     .incident-banner__body {
         flex-basis: calc(100% - 34px);
@@ -3144,7 +3144,7 @@
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .stats--three {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -3312,7 +3312,7 @@
     color: var(--color-text-muted);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .avatar-editor {
         flex-direction: column;
         align-items: center;
@@ -3435,7 +3435,7 @@
     font-size: 13px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .toasts {
         right: 20px;
         bottom: calc(96px + env(safe-area-inset-bottom)); /* above the tab bar */
@@ -3455,4 +3455,17 @@
 .cleanup-status .icon {
     width: 14px;
     height: 14px;
+}
+
+/* Tablets and small laptops, while the sidebar is still on screen: the widest tables leave out a column
+   that is also shown elsewhere (alerts: on the server page; incident emails: in the incident's details)
+   instead of making the page scroll sideways */
+@media (min-width: 1025px) and (max-width: 1180px) {
+    .hide-on-tablet {
+        display: none;
+    }
+
+    .user-table__account {
+        min-width: 180px;
+    }
 }

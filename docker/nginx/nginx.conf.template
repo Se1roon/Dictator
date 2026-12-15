@@ -29,8 +29,14 @@ server {
     # Nginx's own redirects (e.g. adding a trailing slash) keep the browser's host and port
     absolute_redirect off;
 
-    # Largest request body (avatar uploads). The app allows 2 MB; see docker/php/conf.d/dictator.ini.
+    # Largest request body (avatar uploads). The app allows 5 MB; see docker/php/conf.d/dictator.ini.
     client_max_body_size 9m;
+
+    # Security headers on every response, errors included ("always"). The app adds its own Cache-Control,
+    # and a strict Content-Security-Policy on profile pictures (AccountController::avatar()).
+    add_header X-Frame-Options "DENY" always;            # never shown inside another site's frame (clickjacking)
+    add_header X-Content-Type-Options "nosniff" always;  # a file is only ever what its Content-Type says
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always; # features the app never needs
 
     root /dictator/public;
 

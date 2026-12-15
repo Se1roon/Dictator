@@ -131,7 +131,7 @@ $utcZone = new DateTimeZone('UTC');
                     <th scope="col"><?= e(t('incidents.started')) ?></th>
                     <th scope="col"><?= e(t('incidents.duration')) ?></th>
                     <th scope="col"><?= e(t('incidents.status')) ?></th>
-                    <th scope="col"><?= e(t('servers.overview.email_alerts')) ?></th>
+                    <th scope="col" class="hide-on-tablet"><?= e(t('servers.overview.email_alerts')) ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -158,7 +158,7 @@ $utcZone = new DateTimeZone('UTC');
                         <td class="incident-table__status">
                             <span class="badge badge--<?= $incident->closeReason === 'recovered' ? 'up' : 'pending' ?>"><?= e($incident->closeLabel()) ?></span>
                         </td>
-                        <td class="incident-table__email">
+                        <td class="incident-table__email hide-on-tablet">
                             <?= View::render('incidents/_email', [
                                 'down' => $emails[$incident->id]['down'] ?? null,
                                 'recovery' => $emails[$incident->id]['recovery'] ?? null,

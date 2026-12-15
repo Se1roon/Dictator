@@ -100,7 +100,7 @@ services:
     environment:
       PHP_CLI_SERVER_WORKERS: 16 # answers many checks at once; a slow response doesn't block the rest
     ports:
-      - "127.0.0.1:8081:8000"
+      - "127.0.0.1:${TESTTARGET_HOST_PORT:-8081}:8000"
     volumes:
       - .:/dictator
     networks:

@@ -42,6 +42,10 @@ export function initDialogs() {
 
         // After closing, show the page's own address (e.g. /servers/new -> /)
         dialog.addEventListener('close', () => {
+            // Also fired (later) for the close() in showModal(); by then the dialog is open again
+            if (dialog.open)
+                return;
+
             const closeUrl = dialog.dataset.closeUrl;
 
             if (closeUrl && window.location.pathname !== closeUrl)
