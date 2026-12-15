@@ -2,3 +2,5 @@
 *.sh text eol=lf
 # Cron schedule, read by busybox crond in Linux: Unix line endings too
 docker/cron/crontab text eol=lf
+# The database export (bin/export-sql.php): Unix line endings for psql, and shown as generated on GitHub
+database/dictator.sql text eol=lf linguist-generated=true
