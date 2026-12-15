@@ -1,8 +1,9 @@
 FROM php:8.3-fpm-alpine
 
-# PDO driver for PostgreSQL. libpq is kept at runtime; headers are build-only.
+# PDO driver for PostgreSQL. libpq is kept at runtime; its headers are build-only.
+# libpq-dev, not postgresql-dev: the latter brings the server's headers and clang/LLVM (hundreds of MB).
 RUN apk add --no-cache libpq \
-    && apk add --no-cache --virtual .build-deps postgresql-dev \
+    && apk add --no-cache --virtual .build-deps libpq-dev \
     && docker-php-ext-install pdo_pgsql \
     && apk del .build-deps
 
