@@ -52,7 +52,7 @@ Dictator pilnuje Twoich serwerów: co kilkadziesiąt sekund sprawdza wskazane ad
 | Baza danych | PostgreSQL 17 |
 | Poczta | własny klient SMTP, w developmencie Mailpit |
 | Konteneryzacja | Docker Compose |
-| Testy | PHPUnit 12, test runner Node.js (reguły walidacji JS) |
+| Testy | PHPUnit 12, test runner Node.js (reguły walidacji JS), testy end-to-end (bash + curl, przeglądarka przez DevTools) |
 
 ## Zrzuty ekranu
 
@@ -165,7 +165,7 @@ migrations/        schemat bazy (pliki SQL stosowane po kolei)
 database/          eksport bazy z danymi demo (dictator.sql)
 bin/               skrypty CLI: migracje, worker, cron, eksport/import, dane demo, nadawanie roli
 docker/            konfiguracja Nginx, PHP, crona, pgAdmin, serwera testowego
-tests/             testy jednostkowe (Unit/) i reguł walidacji JS (js/)
+tests/             testy jednostkowe (Unit/), reguł walidacji JS (js/) i end-to-end (e2e/)
 docs/              zrzuty ekranu i raport WCAG
 ```
 
@@ -479,7 +479,7 @@ Aplikacja: **https://localhost:8443** (http://localhost:8080 tylko przekierowuje
 | `pgadmin` | podgląd bazy w przeglądarce | http://localhost:5050 |
 | `testtarget` | atrapa serwera do testowania monitoringu (tylko development) | http://localhost:8081 |
 
-Porty usług pomocniczych są dostępne tylko z `localhost`. Zdjęcia profilowe leżą w wolumenie `uploads`. Przydatne polecenia:
+Porty usług pomocniczych są dostępne tylko z `localhost`. Zdjęcia profilowe leżą w wolumenie `uploads`. Drugą kopię aplikacji (np. świeży klon) można uruchomić obok pierwszej: w jej `.env` ustaw inną nazwę `COMPOSE_PROJECT_NAME` i inne porty (`*_HOST_PORT`, `APP_URL`). Przydatne polecenia:
 
 ```bash
 docker compose logs -f worker              # zmiany statusów serwerów
@@ -569,6 +569,7 @@ Plik `.env` (kopia `.env.example`) jest w `.gitignore` — sekrety nigdy nie tra
 | `POSTGRES_HOST_PORT` | `5432` | port bazy na komputerze |
 | `MAILPIT_HOST_PORT`, `PGADMIN_HOST_PORT`, `TESTTARGET_HOST_PORT` | `8025`, `5050`, `8081` | porty narzędzi deweloperskich |
 | `PGADMIN_EMAIL`, `PGADMIN_PASSWORD` | `admin@example.com`, — (wymagane) | logowanie do pgAdmin |
+| `COMPOSE_PROJECT_NAME` | `dictator` | nazwa kopii w Docker Compose (kontenery, wolumeny); z inną nazwą i innymi portami druga kopia działa obok pierwszej, np. świeży klon do sprawdzenia |
 
 Ustawiane w `docker-compose.yaml` (nie trzeba ich zmieniać): `DB_HOST=db`, `DB_PORT=5432`, `SMTP_HOST=mailpit`, `SMTP_PORT=1025`. Na produkcji wystarczy wskazać w nich prawdziwy serwer bazy i poczty.
 
@@ -622,6 +623,8 @@ Ponowne uruchomienie zastępuje wcześniejsze dane demo (konta demo albo serwery
 
 ## Testy
 
+Trzy poziomy: testy jednostkowe PHP (bez bazy, w kilka sekund), testy reguł walidacji JavaScript i [testy end-to-end](#testy-end-to-end-testse2e) działającej aplikacji (HTTP, worker, cron, e-maile, przeglądarka).
+
 Testy jednostkowe (PHPUnit) są w katalogu `tests/Unit`. Nie potrzebują bazy danych ani serwera pocztowego, więc są szybkie i powtarzalne. Za pierwszym razem zainstaluj zależności deweloperskie (Composer jest w obrazie `php`), potem uruchamiaj testy:
 
 ```bash
@@ -665,6 +668,40 @@ docker compose exec php vendor/bin/phpunit --order-by=random         # losowa ko
 | `ChartsTest` | geometrię wykresów SVG (skalowanie, przerwy w danych, etykiety osi) |
 
 Każdy plik zawiera przypadki poprawne i błędne. `phpunit.xml` traktuje ostrzeżenia, deprecjacje i nieoczekiwany output jako błąd testu.
+
+### Testy end-to-end (`tests/e2e`)
+
+Sprawdzają działającą aplikację z zewnątrz, tak jak użytkownik: wysyłają prawdziwe żądania HTTPS (z ciasteczkami i tokenami CSRF), czekają na workera i crona, czytają e-maile z Mailpit i porównują wynik z bazą. Aplikacja musi działać (`docker compose up -d`):
+
+```bash
+tests/e2e/run.sh                 # wszystkie zestawy, ok. 6 minut
+tests/e2e/run.sh smoke roles     # wybrane zestawy
+bash tests/e2e/avatar.sh         # jeden zestaw
+```
+
+Na komputerze potrzebne są bash, curl i Docker (na Windows: Git Bash). Zestaw `browser` wymaga też Node.js 22+ oraz Chrome lub Edge; bez nich jest pomijany (ścieżkę przeglądarki można podać w zmiennej `BROWSER`). Porty skrypty czytają z `.env`, tak jak Docker Compose, więc działają też z kopią uruchomioną na innych portach.
+
+| Zestaw | Testów | Co sprawdza |
+|---|---|---|
+| `smoke` | 28 | HTTPS i przekierowanie z HTTP, flagi ciasteczek, nagłówki bezpieczeństwa; rejestracja, logowanie z „Zapamiętaj mnie”, serwery (dodanie, edycja, pauza, usunięcie, escapowanie nazw), `405`/`404`, ustawienia alertów, testowy e-mail, wylogowanie, reset hasła z linkiem z e-maila, log logowań bez haseł |
+| `roles` | 33 | `bin/make-admin.php`, strona **Users** administratora, `403` dla zwykłego konta (także JSON i `HEAD`), `401` dla JSON bez sesji, `no-store`, odebranie roli działa od razu |
+| `fetch` | 42 | endpointy JSON: status serwera, przełącznik alertów, ustawienia alertów (`422` z błędami pól, po polsku), testowy e-mail (`429` z `Retry-After`), CSRF, cudze serwery, wersja bez JavaScriptu |
+| `avatar` | 55 | upload zdjęcia: zapis poza `public/`, dostęp tylko dla właściciela i administratora, odrzucanie tekstu, PHP, SVG, GIF, złych rozszerzeń i za dużych plików (także `413` z Nginx), usuwanie doklejonego kodu, podmiana i usunięcie pliku |
+| `translations` | 52 | każda strona po polsku i angielsku bez nieprzetłumaczonych kluczy, przełącznik języka (ciasteczko, bezpieczny powrót, CSRF, zapis w koncie), język z `Accept-Language` |
+| `demo` | 21 | konta demonstracyjne z hasłami z README, ich role i języki, „Legacy CRM” przechodzi w awarię z incydentem i e-mailem, `seed-demo.php` dla własnego konta |
+| `import` | 27 | `database/dictator.sql` (schemat, brak sekretów i cudzych adresów) i import: `bin/import-sql.php --replace` oraz zwykły `psql --single-transaction` |
+| `cleanup-job` | 30 | zadanie CRON: cron sam je uruchamia, znika dokładnie to, co przeterminowane, tryb `--dry-run`, ponowne uruchomienie, blokada przed dwoma naraz |
+| `browser` | 57 | JavaScript w prawdziwej przeglądarce: walidacja formularzy, okno „Dodaj serwer”, formularze wysyłane przez `fetch()`, powiadomienia, status serwera odświeżany na żywo, wykres, sprawdzenie pliku przed wysłaniem, komunikaty po polsku, brak błędów JavaScriptu |
+
+**Twoje dane są bezpieczne.** Każdy zestaw tworzy tylko własne konta w domenie `example.com` (np. `user.smoke@example.com`), a na końcu usuwa je razem z ich plikami i e-mailami (z Mailpit usuwa tylko swoje wiadomości). Serwery testowe korzystają ze ścieżek `/status/...` serwera testowego, więc nie przełączają `/health`. Warto wiedzieć o trzech zestawach:
+
+- `cleanup-job` uruchamia prawdziwe zadanie czyszczące, więc usuwa też inne przeterminowane dane, tak jak co noc cron. Na czas testu przełącza kontener `cron` na harmonogram „co minutę”, a potem przywraca ustawiony.
+- `demo` tworzy konta demo. Jeśli już istniały (np. po imporcie), zostają, ale z nowo wygenerowanymi danymi demo.
+- `import` działa w dwóch tymczasowych bazach na tym samym serwerze PostgreSQL i usuwa je na końcu. Baza aplikacji się nie zmienia.
+
+### Sprawdzenie na czystym klonie
+
+Całe README sprawdzono krok po kroku w świeżym klonie repozytorium, uruchomionym obok istniejącej kopii (własne `COMPOSE_PROJECT_NAME` i porty): `cp .env.example .env`, `docker compose up -d --build` (migracje, certyfikat i worker uruchamiają się same), import danych demo, logowanie na oba konta demo, Mailpit, pgAdmin i serwer testowy. W tym klonie przeszły testy jednostkowe (244), testy JavaScript (37, przez Node i przez Docker, w Git Bash i PowerShell) i wszystkie testy end-to-end (345).
 
 ## Raport WCAG
 
