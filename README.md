@@ -479,7 +479,7 @@ Aplikacja: **https://localhost:8443** (http://localhost:8080 tylko przekierowuje
 | `pgadmin` | podgląd bazy w przeglądarce | http://localhost:5050 |
 | `testtarget` | atrapa serwera do testowania monitoringu (tylko development) | http://localhost:8081 |
 
-Porty usług pomocniczych są dostępne tylko z `localhost`. Zdjęcia profilowe leżą w wolumenie `uploads`. Przydatne polecenia:
+Porty usług pomocniczych są dostępne tylko z `localhost`. Zdjęcia profilowe leżą w wolumenie `uploads`. Drugą kopię aplikacji (np. świeży klon) można uruchomić obok pierwszej: w jej `.env` ustaw inną nazwę `COMPOSE_PROJECT_NAME` i inne porty (`*_HOST_PORT`, `APP_URL`). Przydatne polecenia:
 
 ```bash
 docker compose logs -f worker              # zmiany statusów serwerów
@@ -569,6 +569,7 @@ Plik `.env` (kopia `.env.example`) jest w `.gitignore` — sekrety nigdy nie tra
 | `POSTGRES_HOST_PORT` | `5432` | port bazy na komputerze |
 | `MAILPIT_HOST_PORT`, `PGADMIN_HOST_PORT`, `TESTTARGET_HOST_PORT` | `8025`, `5050`, `8081` | porty narzędzi deweloperskich |
 | `PGADMIN_EMAIL`, `PGADMIN_PASSWORD` | `admin@example.com`, — (wymagane) | logowanie do pgAdmin |
+| `COMPOSE_PROJECT_NAME` | `dictator` | nazwa kopii w Docker Compose (kontenery, wolumeny); z inną nazwą i innymi portami druga kopia działa obok pierwszej, np. świeży klon do sprawdzenia |
 
 Ustawiane w `docker-compose.yaml` (nie trzeba ich zmieniać): `DB_HOST=db`, `DB_PORT=5432`, `SMTP_HOST=mailpit`, `SMTP_PORT=1025`. Na produkcji wystarczy wskazać w nich prawdziwy serwer bazy i poczty.
 
