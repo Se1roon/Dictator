@@ -1,0 +1,857 @@
+{
+ "tool": "Lighthouse 12.8.2 (accessibility, axe-core), Edg/158.0.0.0",
+ "date": "2026-12-15T10:17:39.972Z",
+ "runs": [
+  {
+   "phase": "before",
+   "page": "account-desktop-dark",
+   "url": "/account",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "account-desktop-light",
+   "url": "/account",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "account-mobile-light",
+   "url": "/account",
+   "score": 99,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "add-server-desktop-dark",
+   "url": "/",
+   "score": 95,
+   "failed": [
+    {
+     "audit": "link-in-text-block",
+     "elements": 1
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "add-server-desktop-light",
+   "url": "/",
+   "score": 95,
+   "failed": [
+    {
+     "audit": "link-in-text-block",
+     "elements": 1
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "add-server-mobile-light",
+   "url": "/",
+   "score": 95,
+   "failed": [
+    {
+     "audit": "link-in-text-block",
+     "elements": 1
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "admin-users-desktop-dark",
+   "url": "/admin/users",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 8
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "admin-users-desktop-light",
+   "url": "/admin/users",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 9
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "admin-users-mobile-light",
+   "url": "/admin/users",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 8
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "alert-settings-desktop-dark",
+   "url": "/alert-settings",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 2
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "alert-settings-desktop-light",
+   "url": "/alert-settings",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 2
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "alert-settings-mobile-light",
+   "url": "/alert-settings",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "checks-desktop-dark",
+   "url": "/servers/1/checks",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 22
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "checks-desktop-light",
+   "url": "/servers/1/checks",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 23
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "checks-mobile-light",
+   "url": "/servers/1/checks",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 22
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "forgot-password-desktop-dark",
+   "url": "/forgot-password",
+   "score": 99,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "forgot-password-desktop-light",
+   "url": "/forgot-password",
+   "score": 95,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "forgot-password-mobile-light",
+   "url": "/forgot-password",
+   "score": 95,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "incidents-desktop-dark",
+   "url": "/incidents",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 4
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "incidents-desktop-light",
+   "url": "/incidents",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 7
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "incidents-mobile-light",
+   "url": "/incidents",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 6
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "login-desktop-dark",
+   "url": "/login",
+   "score": 99,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "login-desktop-light",
+   "url": "/login",
+   "score": 95,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "login-mobile-light",
+   "url": "/login",
+   "score": 95,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "overview-desktop-dark",
+   "url": "/",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 14
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "overview-desktop-light",
+   "url": "/",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 18
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "overview-mobile-light",
+   "url": "/",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 17
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "register-desktop-dark",
+   "url": "/register",
+   "score": 99,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "register-desktop-light",
+   "url": "/register",
+   "score": 95,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "register-mobile-light",
+   "url": "/register",
+   "score": 95,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 1
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "server-desktop-dark",
+   "url": "/servers/1",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 15
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "server-desktop-light",
+   "url": "/servers/1",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 16
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "before",
+   "page": "server-mobile-light",
+   "url": "/servers/1",
+   "score": 96,
+   "failed": [
+    {
+     "audit": "aria-allowed-role",
+     "elements": 1
+    },
+    {
+     "audit": "color-contrast",
+     "elements": 12
+    },
+    {
+     "audit": "label-content-name-mismatch",
+     "elements": 2
+    }
+   ]
+  },
+  {
+   "phase": "after",
+   "page": "account-desktop-dark",
+   "url": "/account",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "account-desktop-light",
+   "url": "/account",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "account-mobile-light",
+   "url": "/account",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "add-server-desktop-dark",
+   "url": "/servers/new",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "add-server-desktop-light",
+   "url": "/servers/new",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "add-server-mobile-light",
+   "url": "/servers/new",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "admin-users-desktop-dark",
+   "url": "/admin/users",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "admin-users-desktop-light",
+   "url": "/admin/users",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "admin-users-mobile-light",
+   "url": "/admin/users",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "alert-settings-desktop-dark",
+   "url": "/alert-settings",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "alert-settings-desktop-light",
+   "url": "/alert-settings",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "alert-settings-mobile-light",
+   "url": "/alert-settings",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "checks-desktop-dark",
+   "url": "/servers/1/checks",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "checks-desktop-light",
+   "url": "/servers/1/checks",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "checks-mobile-light",
+   "url": "/servers/1/checks",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "forgot-password-desktop-dark",
+   "url": "/forgot-password",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "forgot-password-desktop-light",
+   "url": "/forgot-password",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "forgot-password-mobile-light",
+   "url": "/forgot-password",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "incidents-desktop-dark",
+   "url": "/incidents",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "incidents-desktop-light",
+   "url": "/incidents",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "incidents-mobile-light",
+   "url": "/incidents",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "login-desktop-dark",
+   "url": "/login",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "login-desktop-light",
+   "url": "/login",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "login-mobile-light",
+   "url": "/login",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "overview-desktop-dark",
+   "url": "/",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "overview-desktop-light",
+   "url": "/",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "overview-mobile-light",
+   "url": "/",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "register-desktop-dark",
+   "url": "/register",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "register-desktop-light",
+   "url": "/register",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "register-mobile-light",
+   "url": "/register",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "server-desktop-dark",
+   "url": "/servers/1",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "server-desktop-light",
+   "url": "/servers/1",
+   "score": 100,
+   "failed": []
+  },
+  {
+   "phase": "after",
+   "page": "server-mobile-light",
+   "url": "/servers/1",
+   "score": 100,
+   "failed": []
+  }
+ ]
+}
