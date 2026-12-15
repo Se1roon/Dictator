@@ -133,6 +133,18 @@ a:hover {
     outline-offset: 2px;
 }
 
+/* Visitors who asked their system for less motion get none: no transitions, no animations */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 /* ---- Icons --------------------------------------------------------------- */
 
 /* SVG files are used as masks and filled with currentColor, so icons follow
