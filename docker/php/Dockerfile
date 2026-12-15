@@ -6,6 +6,9 @@ RUN apk add --no-cache libpq \
     && docker-php-ext-install pdo_pgsql \
     && apk del .build-deps
 
+# pg_dump for bin/export-sql.php (database/dictator.sql); same major version as the db service
+RUN apk add --no-cache postgresql17-client
+
 # GD re-encodes uploaded avatars; exif reads which way up a phone photo was taken.
 # Runtime image libraries stay; headers are build-only.
 RUN apk add --no-cache libjpeg-turbo libpng libwebp \
