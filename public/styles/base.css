@@ -272,6 +272,10 @@ a.button:hover {
 }
 
 /* PL / EN switch: two small buttons, the current language highlighted */
+.language-switch__form {
+    display: contents; /* the form only carries the request; the group inside it is the box */
+}
+
 .language-switch {
     display: inline-flex;
     flex-shrink: 0;
