@@ -8,14 +8,14 @@
 :root {
     color-scheme: light;
 
-    --color-primary: #0a7d5a;
-    --color-primary-hover: #086a4c;
+    --color-primary: #086a4c;        /* text on its own tint (--color-primary-ring) stays above 4.5:1 */
+    --color-primary-hover: #06573e;
     --color-primary-ring: rgba(10, 125, 90, 0.18);
     --color-on-primary: #ffffff;
 
     --color-text: #15262a;
-    --color-text-muted: #5f6b6e;
-    --color-text-subtle: #8a9497;
+    --color-text-muted: #56615f;
+    --color-text-subtle: #66706f;    /* still 4.5:1 on the canvas, for small labels */
 
     --color-border: #d9dee0;
     --color-border-hover: #bfc7ca;
@@ -23,7 +23,7 @@
     --color-canvas: #f4f6f5;   /* behind cards on app pages */
     --color-surface: #ffffff;  /* cards, top bar */
 
-    --color-danger: #c0392b;
+    --color-danger: #a93226;
     --color-danger-ring: rgba(192, 57, 43, 0.16);
 
     --color-warning: #a15c07;
@@ -55,12 +55,12 @@
 
     --color-primary: #a78bfa;
     --color-primary-hover: #c4b5fd;
-    --color-primary-ring: rgba(167, 139, 250, 0.28);
+    --color-primary-ring: rgba(167, 139, 250, 0.2); /* light enough behind --color-primary text (4.5:1) */
     --color-on-primary: #120d1f;
 
     --color-text: #ecebf2;
     --color-text-muted: #a3a1b0;
-    --color-text-subtle: #6f6c7d;
+    --color-text-subtle: #8a8799;
 
     --color-border: #2c2a35;
     --color-border-hover: #423f4f;
