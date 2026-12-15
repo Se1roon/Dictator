@@ -3441,3 +3441,18 @@
         bottom: calc(96px + env(safe-area-inset-bottom)); /* above the tab bar */
     }
 }
+
+/* Admin Users page: the latest run of the daily cleanup job */
+.cleanup-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.cleanup-status .icon {
+    width: 14px;
+    height: 14px;
+}

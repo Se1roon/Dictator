@@ -1,2 +1,4 @@
 # Shell scripts run inside Linux containers: always Unix line endings, also on Windows checkouts
 *.sh text eol=lf
+# Cron schedule, read by busybox crond in Linux: Unix line endings too
+docker/cron/crontab text eol=lf

@@ -23,7 +23,6 @@ final class RememberMe
     public static function issue(User $user): void
     {
         $tokens = RememberTokenRepository::getInstance();
-        $tokens->deleteExpired();
 
         $selector = bin2hex(random_bytes(self::SELECTOR_BYTES));
         $validator = bin2hex(random_bytes(self::VALIDATOR_BYTES));

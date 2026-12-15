@@ -1,0 +1,6 @@
+# Scheduled jobs of the cron container (docker-compose.yaml, service "cron"). Times are UTC.
+# docker/cron/start.sh puts CLEANUP_SCHEDULE from .env in place of the placeholder below
+# (default "15 3 * * *": every day at 03:15).
+#
+# min hour day month weekday  command
+CLEANUP_SCHEDULE sh /dictator/docker/cron/run-cleanup.sh

@@ -2,7 +2,8 @@
 /**
  * Administrators only: every account and the servers it monitors.
  * Variables: $accounts (list<UserOverview>), $serversByUser (user id => list<Server>),
- *            $totals (accounts, admins, servers, down), $user (the signed-in admin).
+ *            $totals (accounts, admins, servers, down), $lastCleanup (?CleanupReport, the latest run
+ *            of the daily cleanup job), $user (the signed-in admin).
  */
 ?>
 <header class="page-header">
@@ -107,3 +108,12 @@
         <span><?= e(t('admin.users.read_only')) ?></span>
     </footer>
 </section>
+
+<p class="cleanup-status<?= $lastCleanup !== null && !$lastCleanup->isOk() ? ' text-down' : '' ?>">
+    <span class="icon icon--check-circle" aria-hidden="true"></span>
+    <?= e(match (true) {
+        $lastCleanup === null => t('admin.cleanup.never'),
+        !$lastCleanup->isOk() => t('admin.cleanup.failed', ['ago' => timeAgo($lastCleanup->finishedAt)]),
+        default => tn('admin.cleanup.last', $lastCleanup->total(), ['ago' => timeAgo($lastCleanup->finishedAt)]),
+    }) ?>
+</p>

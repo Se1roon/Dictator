@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/AppController.php';
 require_once dirname(__DIR__) . '/repositories/UserRepository.php';
 require_once dirname(__DIR__) . '/repositories/ServerRepository.php';
+require_once dirname(__DIR__) . '/repositories/CleanupRunRepository.php';
 
 /**
  * Pages for administrators only:
@@ -25,6 +26,7 @@ final class AdminController extends AppController
             'breadcrumbs' => [t('nav.administration'), t('nav.users')],
             'accounts' => $accounts,
             'serversByUser' => $servers,
+            'lastCleanup' => CleanupRunRepository::getInstance()->latest(), ## ? The daily job (bin/cleanup.php)
             'totals' => [
                 'accounts' => count($accounts),
                 'admins' => count(array_filter($accounts, static fn (UserOverview $a): bool => $a->role === Role::Admin)),

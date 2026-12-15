@@ -16,7 +16,7 @@ require_once __DIR__ . '/Checker.php';
  *
  * Every second it takes the servers whose check is due and starts their checks. Checks run in
  * parallel with curl_multi; each result is saved as soon as it arrives, so one slow server doesn't
- * hold up the others. Once an hour, checks older than KEEP_CHECKS_DAYS are deleted.
+ * hold up the others. Old checks are deleted by the daily cleanup job (Cleanup), not here.
  *
  * When a server goes down an incident is opened (starting at its first failed check); when it comes
  * back up the incident is closed. If the server has email alerts on, a down / recovery email is
@@ -24,12 +24,9 @@ require_once __DIR__ . '/Checker.php';
  */
 final class Monitor
 {
-    public const KEEP_CHECKS_DAYS = 90;
-
     private const MAX_CONCURRENT_CHECKS = 50;
     private const EMAILS_PER_ROUND = 10;
     private const TICK_SECONDS = 1.0;
-    private const CLEANUP_EVERY_SECONDS = 3600.0;
 
     private readonly CurlMultiHandle $multi;
 
@@ -56,15 +53,9 @@ final class Monitor
     public function run(): never
     {
         $nextTickAt = 0.0;
-        $nextCleanupAt = 0.0;
 
         while (true) {
             $now = microtime(true);
-
-            if ($now >= $nextCleanupAt) {
-                $this->deleteOldChecks();
-                $nextCleanupAt = $now + self::CLEANUP_EVERY_SECONDS;
-            }
 
             if ($now >= $nextTickAt) {
                 $this->startDueChecks();
@@ -222,14 +213,6 @@ final class Monitor
                 ));
             }
         }
-    }
-
-    private function deleteOldChecks(): void
-    {
-        $deleted = $this->checks->deleteOlderThan(self::KEEP_CHECKS_DAYS);
-
-        if ($deleted > 0)
-            ($this->log)('Deleted ' . $deleted . ' checks older than ' . self::KEEP_CHECKS_DAYS . ' days');
     }
 
     /**
