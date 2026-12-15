@@ -67,6 +67,29 @@ services:
     networks:
       - dictator-network
 
+  # Scheduled jobs (docker/cron/crontab): the daily cleanup of expired data, bin/cleanup.php.
+  # Its output: docker compose logs cron. The schedule can be changed with CLEANUP_SCHEDULE in .env.
+  cron:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    command: ["sh", "/dictator/docker/cron/start.sh"]
+    init: true # stops promptly on "docker compose stop"
+    restart: unless-stopped
+    volumes:
+      - .:/dictator
+      - uploads:/var/lib/dictator/uploads # unused profile pictures are deleted too
+    environment:
+      <<: *app-environment
+      CLEANUP_SCHEDULE: ${CLEANUP_SCHEDULE:-15 3 * * *}
+    depends_on:
+      db:
+        condition: service_healthy
+      php:
+        condition: service_started # runs the migrations
+    networks:
+      - dictator-network
+
   # Fake server for trying out monitoring (development only), see docker/testtarget/server.php.
   # Inside Docker: http://testtarget:8000 — from your browser: http://localhost:8081
   testtarget:
