@@ -142,7 +142,7 @@ $link = static function (array $changes) use ($range, $filter, $search): string 
                     <th scope="col"><?= e(t('incidents.status')) ?></th>
                     <th scope="col"><?= e(t('dashboard.col_uptime', ['range' => $rangeShort])) ?></th>
                     <th scope="col"><?= e(t('dashboard.col_response')) ?></th>
-                    <th scope="col"><?= e(t('dashboard.col_alerts')) ?></th>
+                    <th scope="col" class="hide-on-tablet"><?= e(t('dashboard.col_alerts')) ?></th>
                     <th scope="col"><span class="visually-hidden"><?= e(t('dashboard.col_details')) ?></span></th>
                 </tr>
             </thead>
@@ -195,7 +195,7 @@ $link = static function (array $changes) use ($range, $filter, $search): string 
                                 </svg>
                             <?php endif; ?>
                         </td>
-                        <td class="server-table__alerts" data-label="<?= e(t('dashboard.col_alerts')) ?>">
+                        <td class="server-table__alerts hide-on-tablet" data-label="<?= e(t('dashboard.col_alerts')) ?>">
                             <span class="alerts-state<?= $server->alertsEnabled ? ' alerts-state--on' : '' ?>">
                                 <span class="icon icon--mail" aria-hidden="true"></span><?= e(t($server->alertsEnabled ? 'dashboard.alerts_on' : 'dashboard.alerts_off')) ?>
                             </span>
