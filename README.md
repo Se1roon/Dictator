@@ -109,7 +109,7 @@ Usługa `worker` (`bin/worker.php`) sprawdza każdy aktywny serwer co ustawiony 
 - HTTP/HTTPS: zapytanie `GET` (maks. 5 przekierowań); odpowiedź 2xx oznacza, że serwer działa.
 - TCP: samo nawiązanie połączenia z `host:port`.
 - Limit czasu: 30 s. Serwer jest oznaczany jako „Down” dopiero po kilku nieudanych sprawdzeniach z rzędu (domyślnie 2, do zmiany w Alert settings).
-- Wyniki trafiają do tabeli `checks`; starsze niż 90 dni są usuwane automatycznie.
+- Wyniki trafiają do tabeli `checks`; starsze niż 90 dni usuwa codzienne zadanie CRON (niżej).
 - Gdy serwer przechodzi w stan „Down”, worker otwiera incydent (od czasu pierwszego nieudanego sprawdzenia); pierwsze udane sprawdzenie go zamyka. Wstrzymanie monitoringu lub zmiana adresu serwera także zamyka trwający incydent.
 
 Worker działa cały czas, więc po zmianie kodu PHP trzeba go zrestartować. Logi pokazują zmiany statusów serwerów:
@@ -120,6 +120,58 @@ docker compose logs -f worker
 ```
 
 **Uwaga:** worker łączy się z każdym adresem podanym przez użytkownika, także wewnętrznym (`localhost`, usługi w sieci Dockera). To przydatne przy monitorowaniu własnej infrastruktury, ale w publicznej, wieloużytkownikowej instalacji pozwalałoby użytkownikom sprawdzać sieć wewnętrzną serwera (SSRF).
+
+### Zadanie CRON: codzienne czyszczenie danych
+
+Aplikacja ciągle dopisuje dane, które po czasie nie są już do niczego potrzebne: wyniki sprawdzeń, nieudane logowania, wygasłe linki i tokeny, stare e-maile, nieużywane pliki zdjęć. Zadanie `bin/cleanup.php` raz dziennie je usuwa, żeby tabele i katalog uploadów nie rosły w nieskończoność i żeby nie trzymać dłużej niż trzeba danych osobowych (adresy IP, treści e-maili).
+
+| Co | Usuwane, gdy | Dlaczego można |
+|---|---|---|
+| `checks` | starsze niż 90 dni | historia sprawdzeń w aplikacji sięga 90 dni |
+| `login_attempts` | starsze niż 1 dzień | limity logowania patrzą na ostatnie 15 minut |
+| `password_reset_requests` | starsze niż 1 dzień | limity resetu hasła patrzą na ostatnią godzinę |
+| `password_resets` | wygasły ponad dzień temu | link działa 60 minut |
+| `remember_tokens` | wygasłe | „Zapamiętaj mnie” działa 30 dni |
+| `notifications` (e-maile kont: testowe, powitalne, o haśle) | wysłane lub nieudane ponad 30 dni temu | nie są częścią historii incydentu; e-maile incydentów zostają, a oczekujące na wysłanie nigdy nie są usuwane |
+| `cleanup_runs` | starsze niż 90 dni | dziennik samego zadania |
+| pliki w `uploads/avatars` | nieużywane przez żadne konto, starsze niż godzina | np. zdjęcie, którego nie udało się usunąć przy zmianie, przerwany upload (`.part`); godzina zapasu chroni upload w toku |
+
+Żadna funkcja aplikacji nie zależy od tego, czy zadanie już działało: zapytania i tak pomijają wygasłe dane (np. stary token „Zapamiętaj mnie” nie zaloguje nikogo, nawet zanim zostanie usunięty). Reguły są w jednym miejscu: `Cleanup::standardTasks()` w `src/maintenance/Cleanup.php`.
+
+**Harmonogram.** Usługa `cron` w Docker Compose uruchamia `crond` (busybox) z plikiem `docker/cron/crontab`: codziennie o **03:15 UTC** (`15 3 * * *`). Zadanie działa jako użytkownik `www-data`, nie `root`. Godzinę można zmienić zmienną `CLEANUP_SCHEDULE` w `.env` (pięć pól crona, np. `0 */6 * * *`).
+
+**Ręczne uruchomienie:**
+
+```bash
+docker compose exec php php bin/cleanup.php --dry-run   # tylko policz, co zostałoby usunięte
+docker compose exec php php bin/cleanup.php             # wyczyść teraz
+```
+
+**Wynik i log.** Zadanie wypisuje jedną linię na każdą część, a na końcu linię JSON do logu:
+
+```text
+checks                   removed 1204
+login_attempts           removed 3
+...
+Removed: 1210 in total, 41 ms
+cleanup: {"time":"2026-12-15T03:15:00Z","status":"ok","dry_run":false,"removed":{"checks":1204,...},"total":1210,"errors":{},"duration_ms":41}
+```
+
+Uruchomienia przez crona trafiają do logu kontenera (`docker compose logs cron`), a każde prawdziwe uruchomienie jest też zapisywane w tabeli `cleanup_runs` (start, koniec, status, ile usunięto). Ostatnie widać na stronie administratora **Users** („Daily cleanup ran 3h ago: 1,210 expired items removed”). Kod wyjścia: `0` — wszystko się udało, `1` — któraś część się nie powiodła (pozostałe i tak się wykonują), `2` — błędna opcja.
+
+**Bezpieczne ponowienie.** Każda część usuwa tylko dane spełniające warunek, więc drugie uruchomienie zaraz po pierwszym nic nie usuwa i niczego nie psuje. Duże tabele są czyszczone partiami po 5000 wierszy w osobnych krótkich transakcjach, więc przerwane zadanie zostawia spójny stan i następne kończy pracę. Dwa uruchomienia nigdy nie działają naraz: blokada w bazie (`pg_try_advisory_lock`) sprawia, że drugie tylko zgłasza „Another cleanup is still running” i kończy się kodem `0`.
+
+**Jak przetestować harmonogram:**
+
+```bash
+CLEANUP_SCHEDULE="* * * * *" docker compose up -d cron   # co minutę (tylko na czas testu)
+docker compose logs -f cron                              # po chwili pojawi się wynik zadania
+docker compose up -d cron                                # z powrotem 03:15 UTC
+```
+
+W PowerShell: `$env:CLEANUP_SCHEDULE = "* * * * *"; docker compose up -d cron`, a na koniec `Remove-Item Env:CLEANUP_SCHEDULE; docker compose up -d cron`.
+
+Ostatnie uruchomienia w bazie: `SELECT started_at, status, removed FROM cleanup_runs ORDER BY started_at DESC LIMIT 5;`
 
 ### Powiadomienia e-mail (Mailpit)
 
@@ -315,6 +367,7 @@ docker compose exec php vendor/bin/phpunit --order-by=random         # losowa ko
 | `TranslatorTest`, `CatalogueTest`, `LanguageTest` | tłumaczenia: polskie liczby mnogie, daty i liczby, kompletność katalogów (te same klucze i znaczniki w obu językach), wybór języka (`Accept-Language`, ciasteczko), bezpieczny powrót po przełączeniu |
 | `RoutingTest` | dopasowanie tras i parametrów `{id}`, odrzucanie błędnych identyfikatorów, `HEAD` jak `GET`, metody dla `405` |
 | `HelpersTest` | escapowanie HTML, formatowanie czasu, procentów, czasu trwania, inicjały, adres zdjęcia profilowego, atrybuty z komunikatami walidacji |
+| `CleanupTest` | zadanie czyszczące: każda część się wykonuje, tryb `--dry-run` tylko liczy, błąd jednej części nie zatrzymuje pozostałych, drugie uruchomienie nic nie usuwa, linia logu w JSON; pliki zdjęć: usuwane tylko stare i nieużywane, nigdy cudze pliki |
 | `ServerStatusTest` | opis stanu serwera wspólny dla strony i `GET /servers/{id}/status`: etykieta statusu, ostatnie sprawdzenie, czas odpowiedzi lub błąd |
 | `tests/js/rules.test.mjs` | reguły walidacji w przeglądarce: hasło, adresy HTTP/HTTPS/TCP, nazwy hostów, pliki |
 | `AvatarProcessorTest`, `AvatarStorageTest` | upload zdjęcia: akceptowane typy, odrzucanie plików udających obraz (tekst, PHP, SVG, GIF, złe rozszerzenie), limity rozmiaru i wymiarów (także „bomba dekompresyjna”), usuwanie doklejonego kodu, przycinanie do kwadratu; zapis pod losową nazwą i brak dostępu do plików spoza katalogu |
