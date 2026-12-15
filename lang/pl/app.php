@@ -42,4 +42,8 @@ return [
     'admin.users.never' => 'Nigdy',
     'admin.users.oldest_first' => 'Od najstarszego konta',
     'admin.users.read_only' => 'Tylko do odczytu · serwery może zmieniać tylko ich właściciel',
+    
+    'admin.cleanup.never' => 'Codzienne czyszczenie nieaktualnych danych jeszcze się nie uruchomiło.',
+    'admin.cleanup.last' => ['one' => 'Codzienne czyszczenie {ago}: usunięto {count} nieaktualny element.', 'few' => 'Codzienne czyszczenie {ago}: usunięto {count} nieaktualne elementy.', 'many' => 'Codzienne czyszczenie {ago}: usunięto {count} nieaktualnych elementów.'],
+    'admin.cleanup.failed' => 'Codzienne czyszczenie {ago} zakończyło się błędami. Szczegóły: docker compose logs cron',
 ];

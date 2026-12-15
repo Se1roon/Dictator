@@ -42,4 +42,8 @@ return [
     'admin.users.never' => 'Never',
     'admin.users.oldest_first' => 'Oldest account first',
     'admin.users.read_only' => 'Read-only · servers can only be changed by their owners',
+    
+    'admin.cleanup.never' => 'The daily cleanup of expired data hasn’t run yet.',
+    'admin.cleanup.last' => ['one' => 'Daily cleanup ran {ago}: {count} expired item removed.', 'other' => 'Daily cleanup ran {ago}: {count} expired items removed.'],
+    'admin.cleanup.failed' => 'Daily cleanup ran {ago} with errors. Details: docker compose logs cron',
 ];
