@@ -52,9 +52,4 @@ final class RememberTokenRepository extends Repository
         $statement = $this->db->prepare('DELETE FROM remember_tokens WHERE user_id = :user_id');
         $statement->execute(['user_id' => $userId]);
     }
-
-    public function deleteExpired(): void
-    {
-        $this->db->exec('DELETE FROM remember_tokens WHERE expires_at <= now()');
-    }
 }

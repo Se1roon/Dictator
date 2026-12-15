@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/Repository.php';
 
+/**
+ * Failed sign-ins, for the sign-in limits (LoginThrottle). Attempts older than a day are deleted
+ * by the cleanup job (Cleanup); the limits only look at the last minutes anyway.
+ */
 final class LoginAttemptRepository extends Repository
 {
-    private const KEEP_FOR = '1 day'; ## ? Older attempts are deleted; they no longer affect any limit
-
     public function record(string $email, string $ip): void
     {
-        $this->db->exec("DELETE FROM login_attempts WHERE attempted_at < now() - interval '" . self::KEEP_FOR . "'");
-
         $statement = $this->db->prepare('INSERT INTO login_attempts (email, ip) VALUES (lower(:email), :ip)');
         $statement->execute(['email' => $email, 'ip' => $ip]);
     }

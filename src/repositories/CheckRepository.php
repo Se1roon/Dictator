@@ -75,15 +75,4 @@ final class CheckRepository extends Repository
             'day_end' => $start->modify('+1 day')->format(DateTimeInterface::ATOM),
         ];
     }
-
-    /**
-     * @return int how many checks were deleted
-     */
-    public function deleteOlderThan(int $days): int
-    {
-        $statement = $this->db->prepare('DELETE FROM checks WHERE checked_at < now() - make_interval(days => :days)');
-        $statement->execute(['days' => $days]);
-
-        return $statement->rowCount();
-    }
 }

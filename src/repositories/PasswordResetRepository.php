@@ -6,18 +6,14 @@ require_once __DIR__ . '/Repository.php';
 
 /**
  * Reset links and the requests for them. Tokens are random and only their SHA-256 hash is stored.
+ * Expired links and old requests are deleted by the cleanup job (Cleanup).
  */
 final class PasswordResetRepository extends Repository
 {
     public const LINK_MINUTES = 60;
 
-    private const KEEP_REQUESTS = '1 day'; ## ? Older requests no longer count towards any limit
-
     public function recordRequest(string $email, string $ip): void
     {
-        $this->db->exec("DELETE FROM password_reset_requests WHERE requested_at < now() - interval '" . self::KEEP_REQUESTS . "'");
-        $this->db->exec('DELETE FROM password_resets WHERE expires_at < now() - interval \'' . self::KEEP_REQUESTS . '\'');
-
         $statement = $this->db->prepare('INSERT INTO password_reset_requests (email, ip) VALUES (lower(:email), :ip)');
         $statement->execute(['email' => $email, 'ip' => $ip]);
     }

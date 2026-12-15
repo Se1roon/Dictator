@@ -11,6 +11,7 @@ require_once dirname(__DIR__) . '/repositories/NotificationRepository.php';
 require_once dirname(__DIR__) . '/repositories/AlertSettingsRepository.php';
 require_once dirname(__DIR__) . '/repositories/StatsRepository.php';
 require_once dirname(__DIR__) . '/charts/ResponseChart.php';
+require_once dirname(__DIR__) . '/maintenance/Cleanup.php';
 require_once __DIR__ . '/IncidentsController.php';
 
 /**
@@ -25,7 +26,7 @@ final class ServersController extends AppController
     private const UPTIME_BARS = 60;             ## ? 60 bars of 12 hours = 30 days
     private const UPTIME_BAR_SECONDS = 12 * 3600;
     private const CHECKS_PER_PAGE = 20;
-    private const CHECK_HISTORY_DAYS = 90;      ## ? Checks are kept this long (Monitor::KEEP_CHECKS_DAYS)
+    private const CHECK_HISTORY_DAYS = Cleanup::KEEP_CHECKS_DAYS; ## ? Older checks are deleted by the cleanup job
 
     private readonly ServerRepository $servers;
     private readonly IncidentRepository $incidents;
